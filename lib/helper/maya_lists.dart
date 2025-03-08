@@ -1,43 +1,43 @@
 class MayaLists {
   final List<String> strTone = [
-    // own      // alicia     // maya tecum
-    'Jun',      // Jun        // Jun
-    'Keb',      // Keb'       // Kab'
-    'Oxib',     // Oxib'      // Oxib'
-    'Kajib',    // Kajib'     // Kiejeb'
-    'Job',      // Job'       // Job'
-    'Waqib',    // Waqib'     // Waqib'
-    'Wuqub',    // Wuqub'     // Wukub'
-    'Wajxaqib', // Wajxaqib'  // Waqxaquib'
-    'Belejeb',  // B'elejeb'  // B'elejeb'
-    'Lajuj',    // Lajuj      // Lajuj
-    'Julajuj',  // Ju'lajuj   // Junlajuj
-    'Kablajuj', // Kab'lajuj  // Kab'lajuj
-    'Oxlajuj'   // Oxlajuj    // Oxlajuj
+    // own        // alicia     // maya tecum
+    "Jun",        // Jun        // Jun
+    "Kab'",       // Keb'       // Kab'
+    "Oxib'",      // Oxib'      // Oxib'
+    "Kajib'",     // Kajib'     // Kiejeb'
+    "Job'",       // Job'       // Job'
+    "Waqib'",     // Waqib'     // Waqib'
+    "Wuqub'",     // Wuqub'     // Wukub'
+    "Wajxaqib'",  // Wajxaqib'  // Waqxaquib'
+    "B'elejeb'",  // B'elejeb'  // B'elejeb'
+    "Lajuj",      // Lajuj      // Lajuj
+    "Junlajuj'",  // Ju'lajuj   // Junlajuj
+    "Kablajuj",   // Kab'lajuj  // Kab'lajuj / K'ablajuj
+    "Oxlajuj"     // Oxlajuj    // Oxlajuj
   ];
 
   final List<String> strNahual = [
-    // own    // alicia     // maya tecum
-    'Imox',   // Imox       // Imox,      IMIX
-    'Iq',     // Iq'        // Iq'        IQ'
-    'Aqabal', // Aq'ab'al   // Ak'ab'al   AKB'AL
-    'Kat',    // K'at       // K'at       K'AN
-    'Kan',    // Kan        // Kan        CHICHAN
-    'Kame',                 // Keme       KIMI
-    'Kej',                  // Kiej       MANIK'
-    'Qanil',                // Q'anil     LAMAT
-    'Toj',                  // Toj        MULUK
-    'Tzi',                  // Tz'i       OK'
-    'Batz',                 // B'atz'     CHUEN
-    'E',                    // E          EB'
-    'Aj',     // Aj         // Aj         B'EN
-    'Ix',     // I'x        // I'x        B'ALAM
-    'Tzikin', // Tz'ikin    // Tz'ikin    MEN
-    'Ajmaq',  // Ajmaq      // Ajmaq      KI'B'
-    'Noj',    // No'j       // N'oj       KAB'AN
-    'Tijax',  // Tijax      // Tijax      ETZ'NAB'
-    'Kawoq',  // Kawoq      // Kawok      KAWAK
-    'Ajpu'    // Ajpu       // Ajpu       AJAW
+    // own      // alicia     // maya tecum
+    "Imox",     // Imox       // Imox,      IMIX
+    "Iq'",      // Iq'        // Iq'        IQ'
+    "Aq'ab'al", // Aq'ab'al   // Ak'ab'al   AKB'AL
+    "K'at",     // K'at       // K'at       K'AN
+    "Kan",      // Kan        // Kan        CHICHAN
+    "Kame",                   // Keme       KIMI
+    "Kej",                    // Kiej       MANIK'
+    "Q'anil",                 // Q'anil     LAMAT
+    "Toj",                    // Toj        MULUK
+    "Tzi",                    // Tz'i       OK'
+    "B'atz'",                 // B'atz'     CHUEN
+    "E",                      // E          EB'
+    "Aj",       // Aj         // Aj         B'EN
+    "I'x",      // I'x        // I'x        B'ALAM
+    "Tz'ikin",  // Tz'ikin    // Tz'ikin    MEN
+    "Ajmaq",    // Ajmaq      // Ajmaq      KI'B'
+    "No'j",     // No'j       // N'oj       KAB'AN
+    "Tijax",    // Tijax      // Tijax      ETZ'NAB'
+    "Kawoq",    // Kawoq      // Kawok      KAWAK
+    "Ajpu"      // Ajpu       // Ajpu       AJAW
   ];
 
   final List<String> strWinal = [
@@ -58,8 +58,8 @@ class MayaLists {
     'Kankin', // Kankin
     'Muan',   //
     'Pax',    //
-    'Kayab',  //
-    'Cumku',  //
-    'Wayeb'   //
+    'Kayab',  // Kayab
+    'Cumku',  // Kumku
+    'Wayeb'   // Wayeb'
   ];
 }

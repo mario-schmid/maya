@@ -968,7 +968,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             SizedBox(
               height: size.width * 0.12,
               child: CheckboxListTile(
-                activeColor: mainColor.withOpacity(0.5),
+                activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
                 title: Text('English'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
                 secondary: Flag.fromCode(FlagsCode.GB, height: size.width * 0.07, width: size.width * 0.108),
@@ -988,7 +988,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             SizedBox(
               height: size.width * 0.12,
               child: CheckboxListTile(
-                activeColor: mainColor.withOpacity(0.5),
+                activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
                 title: Text('German'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
                 secondary: Flag.fromCode(FlagsCode.DE, height: size.width * 0.07, width: size.width * 0.108),
@@ -1008,7 +1008,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             SizedBox(
               height: size.width * 0.12,
               child: CheckboxListTile(
-                activeColor: mainColor.withOpacity(0.5),
+                activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
                 title: Text('French'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
                 secondary: Flag.fromCode(FlagsCode.FR, height: size.width * 0.07, width: size.width * 0.108),
@@ -1028,7 +1028,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             SizedBox(
               height: size.width * 0.12,
               child: CheckboxListTile(
-                activeColor: mainColor.withOpacity(0.5),
+                activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
                 title: Text('Spain'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
                 secondary: Flag.fromCode(FlagsCode.ES, height: size.width * 0.07, width: size.width * 0.108),
@@ -1049,7 +1049,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             Center(
               child: ToggleButtons(
                 constraints: BoxConstraints(minHeight: size.width * 0.1, minWidth: size.width * 0.3),
-                fillColor: mainColor.withOpacity(0.5),
+                fillColor: mainColor.withValues(alpha: 0.5),
                 borderColor: Colors.white,
                 selectedBorderColor: Colors.white,
                 borderRadius: BorderRadius.all(Radius.circular(size.width * 0.01)),
@@ -1098,7 +1098,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     },
                     style: ButtonStyle(
                       foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withOpacity(0.5)),
+                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
                       side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
                       shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
@@ -1132,7 +1132,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     },
                     style: ButtonStyle(
                       foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withOpacity(0.5)),
+                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
                       side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
                       shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
@@ -1238,7 +1238,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     style: ButtonStyle(
                       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
                       foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withOpacity(0.5)),
+                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
                       side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
                       shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
@@ -1263,7 +1263,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     style: ButtonStyle(
                       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
                       foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withOpacity(0.5)),
+                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
                       side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
                       shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
@@ -2494,7 +2494,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                         height: sizeSettings.height,
                         width: sizeSettings.width,
                         decoration: BoxDecoration(
-                          color: mainColor.withOpacity(0.5),
+                          color: mainColor.withValues(alpha: 0.5),
                           border: Border.all(width: 1, color: Colors.white),
                           borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
                         ),
