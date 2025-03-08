@@ -13,8 +13,6 @@ import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:matrix/matrix.dart' as matrix;
-import 'package:maya/chat/main_page.dart';
 import 'package:moon_phase_plus/moon_phase_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -2142,25 +2140,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               child: GestureDetector(
                 onTap: () {
                   reset();
-                },
-                onLongPress: () async {
-                  final client = matrix.Client(
-                    'matrix',
-                    databaseBuilder: (_) async {
-                      final dir = await getApplicationSupportDirectory();
-                      final db = matrix.MatrixSdkDatabase('matrix', database: await openDatabase('$dir/matrix.sqlite'));
-                      await db.open();
-                      return db;
-                    },
-                  );
-                  await client.init();
-
-                  Navigator.push(
-                    navigatorKey.currentContext!,
-                    PageRouteBuilder(
-                      pageBuilder: (BuildContext context, __, _) => MainPage(backgroundImage: backgroundImage, mainColor: mainColor, client: client),
-                    ),
-                  );
                 },
                 child: Image.asset(
                   "assets/images/shape_button_moon.png",

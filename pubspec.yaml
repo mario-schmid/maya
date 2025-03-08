@@ -46,7 +46,6 @@ dependencies:
   flutter_svg: ^2.0.16
   get: ^4.7.2
   intl: ^0.20.2
-  matrix: ^0.36.0
   moon_phase_plus: ^1.0.1+6
   permission_handler: ^11.3.1
   path: ^1.9.0
