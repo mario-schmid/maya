@@ -1234,7 +1234,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   height: size.width * 0.08,
                   width: size.width * 0.22,
                   child: ElevatedButton(
-                    onPressed: _launchGithub,
+                    onPressed: _launchGitLab,
                     style: ButtonStyle(
                       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
                       foregroundColor: const WidgetStatePropertyAll(Colors.white),
@@ -1248,9 +1248,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SvgPicture.asset("assets/vector/github.svg", height: size.width * 0.06, width: size.width * 0.06),
+                        SvgPicture.asset("assets/vector/gitlab.svg", height: size.width * 0.06, width: size.width * 0.06),
                         SizedBox(width: size.width * 0.01),
-                        Text('Github', style: TextStyle(fontSize: size.width * 0.034)),
+                        Text('GitLab', style: TextStyle(fontSize: size.width * 0.034)),
                       ],
                     ),
                   ),
@@ -2629,10 +2629,10 @@ Future<void> _launchPrivacyPolicy() async {
   }
 }
 
-Future<void> _launchGithub() async {
-  final Uri urlGithub = Uri.parse('https://github.com/mario-schmid/maya');
-  if (!await launchUrl(urlGithub)) {
-    throw Exception('Could not launch $urlGithub');
+Future<void> _launchGitLab() async {
+  final Uri urlGitLab = Uri.parse('https://gitlab.com/morgenfrost/maya');
+  if (!await launchUrl(urlGitLab)) {
+    throw Exception('Could not launch $urlGitLab');
   }
 }
 
