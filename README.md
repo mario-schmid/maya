@@ -27,3 +27,9 @@
     <img src=".gitlab/images/calculator.jpg" width="30%">
     <img src=".gitlab/images/calculation.jpg" width="30%">
 </p>
+
+<p align="center">
+    <a href="https://files.morgenfrost.com/maya_v1.2.3.apk">
+        <img src=".gitlab/images/download-apk.png" width="40%">
+    </a>
+</p>
