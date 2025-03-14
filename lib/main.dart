@@ -1140,10 +1140,129 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               ],
             ),
             SizedBox(height: size.width * 0.04),
-            SizedBox(height: size.height - size.width * 1.56 - statusBarHeight),
+            SizedBox(height: size.height - size.width * 1.75 - statusBarHeight),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                Padding(
+                  padding: EdgeInsets.all(size.width * 0.01),
+                  child: Container(
+                    height: size.width * 0.16,
+                    width: size.width * 0.16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: mainColor.withValues(alpha: 0.5),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: IconButton(
+                      padding: const EdgeInsets.all(10),
+                      onPressed: () {
+                        _launchUrl('https://pixelfed.social/@morgenfrost');
+                      },
+                      icon: Image.asset('assets/images/icons/pixelfed.png'),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(size.width * 0.01),
+                  child: Container(
+                    height: size.width * 0.16,
+                    width: size.width * 0.16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: mainColor.withValues(alpha: 0.5),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: IconButton(
+                      padding: const EdgeInsets.all(10),
+                      onPressed: () {
+                        _launchUrl('https://mastodon.social/@morgenfrost');
+                      },
+                      icon: Image.asset('assets/images/icons/mastodon.png'),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(size.width * 0.01),
+                  child: Container(
+                    height: size.width * 0.16,
+                    width: size.width * 0.16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: mainColor.withValues(alpha: 0.5),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: IconButton(
+                      padding: const EdgeInsets.all(10),
+                      onPressed: () {
+                        _launchUrl('https://matrix.to/#/@morgenfrost:matrix.org');
+                      },
+                      icon: Image.asset('assets/images/icons/matrix.png'),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(size.width * 0.01),
+                  child: Container(
+                    height: size.width * 0.16,
+                    width: size.width * 0.16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: mainColor.withValues(alpha: 0.5),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: IconButton(
+                      padding: const EdgeInsets.all(10),
+                      onPressed: () {
+                        _launchUrl('https://www.patreon.com/c/morgenfrost');
+                      },
+                      icon: Image.asset('assets/images/icons/patreon.png'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(size.width * 0.01),
+                  child: Container(
+                    height: size.width * 0.16,
+                    width: size.width * 0.16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: mainColor.withValues(alpha: 0.5),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: IconButton(
+                      padding: const EdgeInsets.all(10),
+                      onPressed: () {
+                        _launchUrl('https://www.paypal.com/donate/?hosted_button_id=L4F6W8ATK42K2');
+                      },
+                      icon: Image.asset('assets/images/icons/paypal.png'),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(size.width * 0.01),
+                  child: Container(
+                    height: size.width * 0.16,
+                    width: size.width * 0.16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: mainColor.withValues(alpha: 0.5),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: IconButton(
+                      padding: const EdgeInsets.all(10),
+                      onPressed: () {
+                        _launchUrl('https://buymeacoffee.com/morgenfrost');
+                      },
+                      icon: Image.asset('assets/images/icons/buy-me-a-coffee.png'),
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
@@ -1179,44 +1298,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                         _launchUrl('https://de.liberapay.com/morgenfrost');
                       },
                       icon: Image.asset('assets/images/icons/liberapay.png'),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(size.width * 0.01),
-                  child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: IconButton(
-                      padding: const EdgeInsets.all(10),
-                      onPressed: () {
-                        _launchUrl('https://www.patreon.com/c/morgenfrost');
-                      },
-                      icon: Image.asset('assets/images/icons/patreon.png'),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(size.width * 0.01),
-                  child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: IconButton(
-                      padding: const EdgeInsets.all(10),
-                      onPressed: () {
-                        _launchUrl('https://buymeacoffee.com/morgenfrost');
-                      },
-                      icon: Image.asset('assets/images/icons/buy-me-a-coffee.png'),
                     ),
                   ),
                 ),
