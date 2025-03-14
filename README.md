@@ -28,7 +28,13 @@
 </div>
 <br />
 <div align="center">
-    <a href="https://files.morgenfrost.com/maya_v1.2.4.apk">
+    <a href="https://youtube.com/shorts/q73vEcmiXDs">
+        Watch on Youtube
+    </a>
+</div>
+<br />
+<div align="center">
+    <a href="https://files.morgenfrost.com/maya_v1.2.5.apk">
         <img src=".gitlab/images/download-apk.png" width="60%">
     </a>
 </div>
