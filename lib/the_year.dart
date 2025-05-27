@@ -143,19 +143,23 @@ class _TheYearState extends State<TheYear> {
           children: [
             Container(
               height: 39,
-              width: (size.width - 100) / 4.193548387 /*62*/,
+              width: (size.width - 108) / 4.193548387 /*62*/,
               decoration: tableBoxDecoration,
-              child: Center(child: Text('$day', style: const TextStyle(color: Colors.white, fontSize: 20))),
+              child: Center(
+                child: Text('$day', style: const TextStyle(color: Colors.white, fontSize: 20)),
+              ),
             ),
+            SizedBox(width: 4),
             Container(
               height: 33,
-              width: (size.width - 100) / 3.513513514 /*74*/,
+              width: (size.width - 108) / 3.513513514 /*74*/,
               decoration: tableBoxDecoration,
               child: Center(child: Text(MayaLists().strWinal[winalNr % 19], style: tableTextStyle)),
             ),
+            SizedBox(width: 4),
             Container(
               height: 33,
-              width: (size.width - 100) / 4.193548387 /*62*/,
+              width: (size.width - 108) / 4.193548387 /*62*/,
               decoration: tableBoxDecoration,
               child: Center(child: Text('${((winalNr + 1) * 20 + day - 20) % 365 + 1}', style: tableTextStyle)),
             ),
@@ -190,7 +194,7 @@ class _TheYearState extends State<TheYear> {
             ),
             Container(
               height: 33,
-              width: (size.width - 100) / 4.193548387 /*62*/,
+              width: (size.width - 108) / 4.193548387 /*62*/,
               decoration: tableBoxDecoration,
               child: Center(child: Text('${(kinIndex - 150) % 260 + 1}', style: tableTextStyle)),
             ),
@@ -201,36 +205,43 @@ class _TheYearState extends State<TheYear> {
           children: [
             Container(
               height: 33,
-              width: (size.width - 40) / 2 /*160*/,
+              width: (size.width - 50) / 2 /*160*/,
               decoration: tableBoxDecoration,
               child: Center(child: Text('$baktun.$katun.$tun.$winal.$kin', style: tableTextStyle)),
             ),
+            SizedBox(width: 4),
             Container(
               height: 33,
-              width: (size.width - 40) / 2 /*160*/,
+              width: (size.width - 50) / 2 /*160*/,
               decoration: tableBoxDecoration,
               child: Center(child: Text(dateFormat.format(gregorianDate), style: tableTextStyle)),
             ),
-            Container(
-              height: 40,
-              width: 40,
-              decoration: addIconDecoration,
-              child: GestureDetector(
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return selectionDialog(
-                        context,
-                        widget.mainColor,
-                        (widget.chosenYear + dayIndex / 365).toInt(),
-                        dayIndex % 365,
-                        widget.chosenBeginGregorianDate.add(Duration(days: dayIndex)),
-                      );
-                    },
-                  );
-                },
-                child: Padding(padding: const EdgeInsets.all(4), child: SvgPicture.asset('assets/vector/add_icon.svg')),
+            SizedBox(width: 4),
+            SizedBox(
+              height: 42,
+              width: 42,
+              child: Material(
+                color: Color.lerp(widget.mainColor, Colors.black, 0.3),
+                shape: CircleBorder(side: BorderSide(color: Colors.white, width: 1)),
+                child: InkWell(
+                  customBorder: CircleBorder(),
+                  splashColor: widget.mainColor,
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return selectionDialog(
+                          context,
+                          widget.mainColor,
+                          (widget.chosenYear + dayIndex / 365).toInt(),
+                          dayIndex % 365,
+                          widget.chosenBeginGregorianDate.add(Duration(days: dayIndex)),
+                        );
+                      },
+                    );
+                  },
+                  child: Icon(Icons.add, color: Colors.white, size: 28.0),
+                ),
               ),
             ),
           ],
@@ -272,24 +283,30 @@ class _TheYearState extends State<TheYear> {
     /*============================================================================*/
     final Size size = MediaQuery.of(context).size;
     final double statusBarHeight = MediaQuery.of(context).viewPadding.top;
+    final double navigationBarHeight = MediaQuery.of(context).padding.bottom;
     /*============================================================================*/
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3),
+          foregroundColor: Colors.white,
+          toolbarHeight: 0,
+          bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
+        ),
         body: Container(
           height: double.infinity,
           width: double.infinity,
-          decoration: BoxDecoration(image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover)),
+          decoration: BoxDecoration(
+            image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover),
+          ),
           child: Stack(
             children: [
               Column(
                 children: [
-                  Container(
-                    height: statusBarHeight,
-                    decoration: const BoxDecoration(color: Color.fromARGB(255, 41, 41, 163), border: Border(bottom: BorderSide(color: Colors.white, width: 1))),
-                  ),
                   SizedBox(
-                    height: size.height - statusBarHeight,
+                    height: size.height - statusBarHeight - 1,
                     child: ScrollablePositionedList.builder(
                       padding: const EdgeInsets.only(top: 0),
                       scrollDirection: Axis.vertical,
@@ -303,9 +320,8 @@ class _TheYearState extends State<TheYear> {
                   ),
                 ],
               ),
-              Positioned(
-                left: size.width * 0.5 - size.width * 0.16,
-                top: statusBarHeight,
+              Align(
+                alignment: Alignment.topCenter,
                 child: ClipPath(
                   clipper: OvalBottomBorderClipper(),
                   child: Container(
@@ -314,31 +330,31 @@ class _TheYearState extends State<TheYear> {
                     decoration: const BoxDecoration(color: Color.fromARGB(200, 46, 125, 50)),
                     child: Align(
                       alignment: Alignment.topCenter,
-                      child: Text('${widget.chosenYear + 12 /* + dYear*/}', style: TextStyle(color: Colors.white, fontSize: size.width * 0.05)),
+                      child: Text(
+                        '${widget.chosenYear + 12 /* + dYear*/}',
+                        style: TextStyle(color: Colors.white, fontSize: size.width * 0.05),
+                      ),
                     ),
                   ),
                 ),
               ),
               Align(
                 alignment: Alignment.bottomCenter,
-                child: ClipPath(
-                  clipper: OvalTopBorderClipper(),
-                  child: Container(height: 37, width: size.width * 0.304, decoration: const BoxDecoration(color: Colors.white)),
-                ),
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: GestureDetector(
-                  onTap: () {
-                    _scrollToHome();
-                  },
-                  child: ClipPath(
-                    clipper: OvalTopBorderClipper(),
-                    child: Container(
-                      height: 36,
-                      width: size.width * 0.3,
-                      decoration: BoxDecoration(color: Color.lerp(widget.mainColor, Colors.black, 0.2)!),
-                      child: const Align(alignment: Alignment.center, child: Icon(Icons.unfold_less, color: Colors.white, size: 30)),
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: navigationBarHeight + 5),
+                  child: SizedBox(
+                    height: 60,
+                    width: 60,
+                    child: FloatingActionButton(
+                      backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3)!,
+                      shape: const StadiumBorder(side: BorderSide(color: Colors.white, width: 1)),
+                      onPressed: () {
+                        _scrollToHome();
+                      },
+                      child: const Align(
+                        alignment: Alignment.center,
+                        child: Icon(Icons.unfold_less, color: Colors.white, size: 30),
+                      ),
                     ),
                   ),
                 ),

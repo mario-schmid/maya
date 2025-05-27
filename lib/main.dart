@@ -227,17 +227,28 @@ Future<void> main() async {
     }
   });
 
+  Future<Object> mainColorFuture = readMainColor();
+  String strMainColor = (await mainColorFuture).toString();
+  Color mainColor = Color(int.parse(strMainColor));
+
+  ImageProvider backgroundImage = await readBgFilePath();
+
   await maya_alarm.Alarm.init();
-  runApp(const MayaApp());
+  runApp(MayaApp(mainColor: mainColor, backgroundImage: backgroundImage));
 }
 
 class MayaApp extends StatelessWidget {
-  const MayaApp({super.key});
+  final Color mainColor;
+  final ImageProvider backgroundImage;
+  const MayaApp({super.key, required this.mainColor, required this.backgroundImage});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (context) => MayaData()), ChangeNotifierProvider(create: (context) => DayItems())],
+      providers: [
+        ChangeNotifierProvider(create: (context) => MayaData()),
+        ChangeNotifierProvider(create: (context) => DayItems()),
+      ],
       child: GetMaterialApp(
         navigatorKey: navigatorKey,
         translations: LocaleString(),
@@ -249,7 +260,7 @@ class MayaApp extends StatelessWidget {
           animationDuration: Duration(milliseconds: 333),
           backgroundColor: Colors.white,
           childWidget: SizedBox(height: 160, width: 160, child: Image.asset("assets/images/icons/sign.png")),
-          nextScreen: const Home(),
+          nextScreen: Home(mainColor: mainColor, backgroundImage: backgroundImage),
         ),
       ),
     );
@@ -257,18 +268,22 @@ class MayaApp extends StatelessWidget {
 }
 
 class Home extends StatefulWidget {
-  const Home({super.key});
+  final Color mainColor;
+  final ImageProvider backgroundImage;
+  const Home({super.key, required this.mainColor, required this.backgroundImage});
 
   @override
   State<Home> createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> with TickerProviderStateMixin {
+  Color mainColor = const Color(0xff8800ff);
+  ImageProvider backgroundImage = const AssetImage('assets/images/transparent.png');
+
   final DateFormat dateTimeformat = DateFormat("dd.MM.yyyy HH:mm");
   final DateFormat dateTimeformatSeasons = DateFormat("yyyy-MM-ddTHH:mm:00.000Z");
 
   late String? bgFilePath;
-  ImageProvider backgroundImage = const AssetImage('assets/images/transparent.png');
   /* ------------------------------------------------------------------------ */
   /* Positions and Sizes                                                      */
   /*                                                                          */
@@ -518,6 +533,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   @override
   void initState() {
+    mainColor = widget.mainColor;
+    backgroundImage = widget.backgroundImage;
     // Clock
     Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       final DateTime nowClock = DateTime.now();
@@ -535,11 +552,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
 
     loadSeasonsFromAssets('assets/seasons.json');
 
-    loadMainColor();
     loadLanguage();
 
     loadTimeFormat();
-    loadBgFilePath();
     loadData();
 
     startDate = DateTime.parse('2013-02-21 00:00:00');
@@ -549,39 +564,32 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       if (await adjustDatabase) {
         await showDialog(
           context: navigatorKey.currentContext!,
-          builder:
-              (BuildContext context) => Center(
-                child: AlertDialog(
-                  insetPadding: const EdgeInsets.all(0),
-                  contentPadding: const EdgeInsets.all(0),
-                  actionsPadding: const EdgeInsets.all(0),
-                  actionsAlignment: MainAxisAlignment.center,
-                  content: Container(
-                    height: 120,
-                    width: MediaQuery.of(context).size.width * 0.7,
-                    padding: const EdgeInsets.all(20),
-                    decoration: MayaStyle().popUpDialogDecoration(mainColor),
-                    child: Text('Please restart the app to restore all data!'.tr, style: MayaStyle.popUpDialogBody),
-                  ),
-                  actions: <Widget>[
-                    RawMaterialButton(
-                      child: const Text(
-                        'Restart',
-                        style: TextStyle(
-                          fontFamily: 'Robot',
-                          color: Colors.black,
-                          fontSize: 14,
-                          fontWeight: FontWeight.normal,
-                          decoration: TextDecoration.none,
-                        ),
-                      ),
-                      onPressed: () {
-                        Restart.restartApp();
-                      },
-                    ),
-                  ],
-                ),
+          builder: (BuildContext context) => Center(
+            child: AlertDialog(
+              insetPadding: const EdgeInsets.all(0),
+              contentPadding: const EdgeInsets.all(0),
+              actionsPadding: const EdgeInsets.all(0),
+              actionsAlignment: MainAxisAlignment.center,
+              content: Container(
+                height: 120,
+                width: MediaQuery.of(context).size.width * 0.7,
+                padding: const EdgeInsets.all(20),
+                decoration: MayaStyle().popUpDialogDecoration(mainColor),
+                child: Text('Please restart the app to restore all data!'.tr, style: MayaStyle.popUpDialogBody),
               ),
+              actions: <Widget>[
+                RawMaterialButton(
+                  child: const Text(
+                    'Restart',
+                    style: TextStyle(fontFamily: 'Robot', color: Colors.black, fontSize: 14, fontWeight: FontWeight.normal, decoration: TextDecoration.none),
+                  ),
+                  onPressed: () {
+                    Restart.restartApp();
+                  },
+                ),
+              ],
+            ),
+          ),
         );
       }
     });
@@ -794,29 +802,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   /* init, load and set Language - END                                        */
   /* ------------------------------------------------------------------------ */
-  Color mainColor = const Color(0xff8800ff);
-  /* ------------------------------------------------------------------------ */
-  /* loadMainColor                                                            */
-  /*                                                                          */
-  loadMainColor() async {
-    Future<Object> mainColorFuture = readMainColor();
-    String strMainColor = (await mainColorFuture).toString();
-    mainColor = Color(int.parse(strMainColor));
-  }
-
-  /*                                                                          */
-  /* loadMainColor - END                                                      */
-  /* ------------------------------------------------------------------------ */
-  /* ------------------------------------------------------------------------ */
-  /* loadBgFilePath                                                           */
-  /*                                                                          */
-  loadBgFilePath() async {
-    backgroundImage = await readBgFilePath();
-  }
-
-  /*                                                                          */
-  /* loadBgFilePath - END                                                     */
-  /* ------------------------------------------------------------------------ */
 
   List<dynamic> seasons = [];
   /* ------------------------------------------------------------------------ */
@@ -835,7 +820,12 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /* navigateToRingScreen                                                     */
   /*                                                                          */
   Future<void> navigateToRingScreen(maya_alarm.AlarmSettings alarmSettings) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (context) => AlarmRingScreen(alarmSettings: alarmSettings)));
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AlarmRingScreen(mainColor: mainColor, backgroundImage: backgroundImage, alarmSettings: alarmSettings),
+      ),
+    );
   }
 
   /*                                                                          */
@@ -933,7 +923,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
         borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
         image: const DecorationImage(image: AssetImage('assets/images/sandstone_tun.jpg'), fit: BoxFit.cover),
       ),
-      child: Center(child: SizedBox(width: sizeNumbers.width, child: imageToneWhiteFlatBottom[value])),
+      child: Center(
+        child: SizedBox(width: sizeNumbers.width, child: imageToneWhiteFlatBottom[value]),
+      ),
     );
   }
 
@@ -949,7 +941,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     return Drawer(
       width: size.width * 0.8,
       child: Container(
-        decoration: BoxDecoration(image: DecorationImage(image: backgroundImage, fit: BoxFit.cover)),
+        decoration: BoxDecoration(
+          image: DecorationImage(image: backgroundImage, fit: BoxFit.cover),
+        ),
         child: Column(
           children: [
             SizedBox(height: statusBarHeight),
@@ -966,7 +960,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               child: CheckboxListTile(
                 activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
-                title: Text('English'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
+                title: Text(
+                  'English'.tr,
+                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                ),
                 secondary: Flag.fromCode(FlagsCode.GB, height: size.width * 0.07, width: size.width * 0.108),
                 value: isCheckedEnglish,
                 onChanged: (newValue) {
@@ -986,7 +983,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               child: CheckboxListTile(
                 activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
-                title: Text('German'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
+                title: Text(
+                  'German'.tr,
+                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                ),
                 secondary: Flag.fromCode(FlagsCode.DE, height: size.width * 0.07, width: size.width * 0.108),
                 value: isCheckedGerman,
                 onChanged: (newValue) {
@@ -1006,7 +1006,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               child: CheckboxListTile(
                 activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
-                title: Text('French'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
+                title: Text(
+                  'French'.tr,
+                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                ),
                 secondary: Flag.fromCode(FlagsCode.FR, height: size.width * 0.07, width: size.width * 0.108),
                 value: isCheckedFrance,
                 onChanged: (newValue) {
@@ -1026,7 +1029,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               child: CheckboxListTile(
                 activeColor: mainColor.withValues(alpha: 0.5),
                 side: const BorderSide(color: Colors.white),
-                title: Text('Spain'.tr, style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
+                title: Text(
+                  'Spain'.tr,
+                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                ),
                 secondary: Flag.fromCode(FlagsCode.ES, height: size.width * 0.07, width: size.width * 0.108),
                 value: isCheckedSpain,
                 onChanged: (newValue) {
@@ -1066,8 +1072,14 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   });
                 },
                 children: <Widget>[
-                  Text('12 ${'Hours'.tr}', style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
-                  Text('24 ${'Hours'.tr}', style: TextStyle(color: Colors.white, fontSize: size.width * 0.04)),
+                  Text(
+                    '12 ${'Hours'.tr}',
+                    style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                  ),
+                  Text(
+                    '24 ${'Hours'.tr}',
+                    style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                  ),
                 ],
               ),
             ),
@@ -1370,6 +1382,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
     final double statusBarHeight = MediaQuery.of(context).viewPadding.top;
+    final double navigationBarHeight = MediaQuery.of(context).padding.bottom;
 
     if (size.height / size.width >= 692 / 360) {
       //
@@ -1778,791 +1791,812 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
 
     DateTime datetimeMoon = now.add(Duration(minutes: (finalAngle * 14400 / pi).toInt()));
 
-    return Scaffold(
-      key: _scaffoldKey,
-      endDrawer: _customDrawer(context, size),
-      endDrawerEnableOpenDragGesture: false,
-      body: Container(
-        height: double.infinity,
-        width: double.infinity,
-        decoration: BoxDecoration(image: DecorationImage(image: backgroundImage, fit: BoxFit.cover)),
-        child: Stack(
-          children: [
-            Positioned(
-              top: posBoxTime.top,
-              left: posBoxTime.left,
-              child: Container(
-                height: sizeBoxTime.height,
-                width: sizeBoxTime.width,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.white, width: 2),
-                  borderRadius: BorderRadius.all(Radius.elliptical(sizeBoxTime.width, sizeBoxTime.height)),
-                  image: const DecorationImage(image: AssetImage('assets/images/sandstone_time.jpg'), fit: BoxFit.cover),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light),
+      child: Scaffold(
+        key: _scaffoldKey,
+        endDrawer: _customDrawer(context, size),
+        endDrawerEnableOpenDragGesture: false,
+        body: Container(
+          height: double.infinity,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            image: DecorationImage(image: backgroundImage, fit: BoxFit.cover),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                top: posBoxTime.top,
+                left: posBoxTime.left,
+                child: Container(
+                  height: sizeBoxTime.height,
+                  width: sizeBoxTime.width,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.white, width: 2),
+                    borderRadius: BorderRadius.all(Radius.elliptical(sizeBoxTime.width, sizeBoxTime.height)),
+                    image: const DecorationImage(image: AssetImage('assets/images/sandstone_time.jpg'), fit: BoxFit.cover),
+                  ),
+                  child: Text(currTime, textAlign: TextAlign.center, style: textStyleTime),
                 ),
-                child: Text(currTime, textAlign: TextAlign.center, style: textStyleTime),
               ),
-            ),
-            Positioned(
-              top: posSandstoneFormTop.top,
-              left: posSandstoneFormTop.left,
-              child: Image.asset('assets/images/sandstoneForm_top.png', height: sizeSandstoneFormTop.height, width: sizeSandstoneFormTop.width),
-            ),
-            Positioned(
-              top: posShapeRightTop.top,
-              left: posShapeRightTop.left,
-              child: Image.asset(
-                'assets/images/shape_right_top.png',
-                height: sizeShapeRightTop.height,
-                width: sizeShapeRightTop.width,
-                color: mainColor,
-                colorBlendMode: BlendMode.modulate,
+              Positioned(
+                top: posSandstoneFormTop.top,
+                left: posSandstoneFormTop.left,
+                child: Image.asset('assets/images/sandstoneForm_top.png', height: sizeSandstoneFormTop.height, width: sizeSandstoneFormTop.width),
               ),
-            ),
-            Positioned(
-              top: posSandstoneFormBottom.top,
-              left: posSandstoneFormBottom.left,
-              child: Image.asset('assets/images/sandstoneForm_bottom.png', height: sizeSandstoneFormBottom.height, width: sizeSandstoneFormBottom.width),
-            ),
-            Positioned(
-              top: posShapeRightBottom.top,
-              left: posShapeRightBottom.left,
-              child: Image.asset(
-                'assets/images/shape_right_bottom.png',
-                height: sizeShapeRightBottom.height,
-                width: sizeShapeRightBottom.width,
-                color: mainColor,
-                colorBlendMode: BlendMode.modulate,
+              Positioned(
+                top: posShapeRightTop.top,
+                left: posShapeRightTop.left,
+                child: Image.asset(
+                  'assets/images/shape_right_top.png',
+                  height: sizeShapeRightTop.height,
+                  width: sizeShapeRightTop.width,
+                  color: mainColor,
+                  colorBlendMode: BlendMode.modulate,
+                ),
               ),
-            ),
-            Positioned(
-              top: posWheelHaab.top,
-              left: posWheelHaab.left,
-              child: Transform.rotate(
-                angle: offsetGearHaab - 4 * (angleTime + finalAngle) / 73 + pi / 365, // [x] calculation correct
-                child: SizedBox(
-                  height: sizeWheelHaab.height,
-                  width: sizeWheelHaab.width,
-                  child: Stack(
-                    children: [
-                      for (int i = 0; i < 18; i++)
+              Positioned(
+                top: posSandstoneFormBottom.top,
+                left: posSandstoneFormBottom.left,
+                child: Image.asset('assets/images/sandstoneForm_bottom.png', height: sizeSandstoneFormBottom.height, width: sizeSandstoneFormBottom.width),
+              ),
+              Positioned(
+                top: posShapeRightBottom.top,
+                left: posShapeRightBottom.left,
+                child: Image.asset(
+                  'assets/images/shape_right_bottom.png',
+                  height: sizeShapeRightBottom.height,
+                  width: sizeShapeRightBottom.width,
+                  color: mainColor,
+                  colorBlendMode: BlendMode.modulate,
+                ),
+              ),
+              Positioned(
+                top: posWheelHaab.top,
+                left: posWheelHaab.left,
+                child: Transform.rotate(
+                  angle: offsetGearHaab - 4 * (angleTime + finalAngle) / 73 + pi / 365, // [x] calculation correct
+                  child: SizedBox(
+                    height: sizeWheelHaab.height,
+                    width: sizeWheelHaab.width,
+                    child: Stack(
+                      children: [
+                        for (int i = 0; i < 18; i++)
+                          Positioned(
+                            top: posSectionFieldWinal.top,
+                            left: posSectionFieldWinal.left,
+                            child: Transform.rotate(
+                              angle: 4 * pi * (2 * i + 1) / 73, // [x] calculation correct
+                              origin: offsetSectionFieldWinal,
+                              child: SizedBox(
+                                height: sizeSectionFieldWinal.height,
+                                width: sizeSectionFieldWinal.width,
+                                child: Stack(
+                                  children: [
+                                    Positioned(
+                                      child: Image.asset(
+                                        'assets/images/shape_section_winal.png',
+                                        height: sizeSectionWinal.height,
+                                        width: sizeSectionWinal.width,
+                                        color: mainColor,
+                                        colorBlendMode: BlendMode.modulate,
+                                      ),
+                                    ),
+                                    for (int j = 0; j < 20; j++)
+                                      Positioned(
+                                        top: posImageToneWhiteFlatCenter.top,
+                                        left: posImageToneWhiteFlatCenter.left,
+                                        child: Transform.rotate(
+                                          angle: 2 * pi * (j - 10) / 365, // [x] calculation correct
+                                          origin: offsetImageToneWhiteFlatCenter,
+                                          child: SizedBox(width: sizeImageToneWhiteFlatCenter.width, child: MayaImages().imageToneWhiteFlatCenter[j]),
+                                        ),
+                                      ),
+                                    for (int j = 0; j < 20; j++)
+                                      Positioned(
+                                        top: posBoxTextWinal.top,
+                                        left: posBoxTextWinal.left,
+                                        child: Transform.rotate(
+                                          angle: 2 * pi * (j - 10) / 365, // [x] calculation correct
+                                          origin: offsetBoxTextWinal,
+                                          child: RotatedBox(
+                                            quarterTurns: -1,
+                                            child: SizedBox(
+                                              height: sizeBoxTextWinal.height,
+                                              width: sizeBoxTextWinal.width,
+                                              child: Center(child: Text(MayaLists().strWinal[i], style: textStyleStrWinal)),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         Positioned(
-                          top: posSectionFieldWinal.top,
-                          left: posSectionFieldWinal.left,
+                          top: posSectionFieldWinalWayeb.top,
+                          left: posSectionFieldWinalWayeb.left,
                           child: Transform.rotate(
-                            angle: 4 * pi * (2 * i + 1) / 73, // [x] calculation correct
-                            origin: offsetSectionFieldWinal,
+                            angle: 145 * pi / 73, // [x] calculation correct
+                            origin: offsetSectionFieldWinalWayeb,
                             child: SizedBox(
-                              height: sizeSectionFieldWinal.height,
-                              width: sizeSectionFieldWinal.width,
+                              height: sizeSectionFieldWinalWayeb.height,
+                              width: sizeSectionFieldWinalWayeb.width,
                               child: Stack(
                                 children: [
                                   Positioned(
                                     child: Image.asset(
-                                      'assets/images/shape_section_winal.png',
-                                      height: sizeSectionWinal.height,
-                                      width: sizeSectionWinal.width,
+                                      'assets/images/shape_section_winal_wayeb.png',
+                                      height: sizeSectionWinalWayeb.height,
+                                      width: sizeSectionWinalWayeb.width,
                                       color: mainColor,
                                       colorBlendMode: BlendMode.modulate,
                                     ),
                                   ),
-                                  for (int j = 0; j < 20; j++)
+                                  for (int i = 0; i < 5; i++)
                                     Positioned(
-                                      top: posImageToneWhiteFlatCenter.top,
-                                      left: posImageToneWhiteFlatCenter.left,
+                                      top: posImageToneWhiteFlatCenterWayeb.top,
+                                      left: posImageToneWhiteFlatCenterWayeb.left,
                                       child: Transform.rotate(
-                                        angle: 2 * pi * (j - 10) / 365, // [x] calculation correct
-                                        origin: offsetImageToneWhiteFlatCenter,
-                                        child: SizedBox(width: sizeImageToneWhiteFlatCenter.width, child: MayaImages().imageToneWhiteFlatCenter[j]),
+                                        angle: pi * (2 * i - 5) / 365, // [x] calculation correct
+                                        origin: offsetImageToneWhiteFlatCenterWayeb,
+                                        child: SizedBox(width: sizeImageToneWhiteFlatCenterWayeb.width, child: MayaImages().imageToneWhiteFlatCenter[i]),
                                       ),
                                     ),
-                                  for (int j = 0; j < 20; j++)
-                                    Positioned(
-                                      top: posBoxTextWinal.top,
-                                      left: posBoxTextWinal.left,
-                                      child: Transform.rotate(
-                                        angle: 2 * pi * (j - 10) / 365, // [x] calculation correct
-                                        origin: offsetBoxTextWinal,
-                                        child: RotatedBox(
-                                          quarterTurns: -1,
-                                          child: SizedBox(
-                                            height: sizeBoxTextWinal.height,
-                                            width: sizeBoxTextWinal.width,
-                                            child: Center(child: Text(MayaLists().strWinal[i], style: textStyleStrWinal)),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      Positioned(
-                        top: posSectionFieldWinalWayeb.top,
-                        left: posSectionFieldWinalWayeb.left,
-                        child: Transform.rotate(
-                          angle: 145 * pi / 73, // [x] calculation correct
-                          origin: offsetSectionFieldWinalWayeb,
-                          child: SizedBox(
-                            height: sizeSectionFieldWinalWayeb.height,
-                            width: sizeSectionFieldWinalWayeb.width,
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  child: Image.asset(
-                                    'assets/images/shape_section_winal_wayeb.png',
-                                    height: sizeSectionWinalWayeb.height,
-                                    width: sizeSectionWinalWayeb.width,
-                                    color: mainColor,
-                                    colorBlendMode: BlendMode.modulate,
-                                  ),
-                                ),
-                                for (int i = 0; i < 5; i++)
                                   Positioned(
                                     top: posImageToneWhiteFlatCenterWayeb.top,
                                     left: posImageToneWhiteFlatCenterWayeb.left,
                                     child: Transform.rotate(
-                                      angle: pi * (2 * i - 5) / 365, // [x] calculation correct
+                                      angle: pi / 73, // [x] calculation correct
                                       origin: offsetImageToneWhiteFlatCenterWayeb,
-                                      child: SizedBox(width: sizeImageToneWhiteFlatCenterWayeb.width, child: MayaImages().imageToneWhiteFlatCenter[i]),
+                                      child: SizedBox(width: sizeImageToneWhiteFlatCenterWayeb.width, child: MayaImages().imageToneWhiteFlatCenter[0]),
                                     ),
                                   ),
-                                Positioned(
-                                  top: posImageToneWhiteFlatCenterWayeb.top,
-                                  left: posImageToneWhiteFlatCenterWayeb.left,
-                                  child: Transform.rotate(
-                                    angle: pi / 73, // [x] calculation correct
-                                    origin: offsetImageToneWhiteFlatCenterWayeb,
-                                    child: SizedBox(width: sizeImageToneWhiteFlatCenterWayeb.width, child: MayaImages().imageToneWhiteFlatCenter[0]),
-                                  ),
-                                ),
-                                for (int i = 0; i < 5; i++)
+                                  for (int i = 0; i < 5; i++)
+                                    Positioned(
+                                      top: posBoxTextWinalWayeb.top,
+                                      left: posBoxTextWinalWayeb.left,
+                                      child: Transform.rotate(
+                                        angle: pi * (2 * i - 5) / 365, // [x] calculation correct
+                                        origin: offsetBoxTextWinalWayeb,
+                                        child: RotatedBox(
+                                          quarterTurns: -1,
+                                          child: SizedBox(
+                                            height: sizeBoxTextWinalWayeb.height,
+                                            width: sizeBoxTextWinalWayeb.width,
+                                            child: Center(child: Text(MayaLists().strWinal[18], style: textStyleStrWinal)),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   Positioned(
                                     top: posBoxTextWinalWayeb.top,
                                     left: posBoxTextWinalWayeb.left,
                                     child: Transform.rotate(
-                                      angle: pi * (2 * i - 5) / 365, // [x] calculation correct
+                                      angle: pi / 73, // [x] calculation correct
                                       origin: offsetBoxTextWinalWayeb,
                                       child: RotatedBox(
                                         quarterTurns: -1,
                                         child: SizedBox(
                                           height: sizeBoxTextWinalWayeb.height,
                                           width: sizeBoxTextWinalWayeb.width,
-                                          child: Center(child: Text(MayaLists().strWinal[18], style: textStyleStrWinal)),
+                                          child: Center(child: Text(MayaLists().strWinal[0], style: textStyleStrWinal)),
                                         ),
                                       ),
                                     ),
                                   ),
-                                Positioned(
-                                  top: posBoxTextWinalWayeb.top,
-                                  left: posBoxTextWinalWayeb.left,
-                                  child: Transform.rotate(
-                                    angle: pi / 73, // [x] calculation correct
-                                    origin: offsetBoxTextWinalWayeb,
-                                    child: RotatedBox(
-                                      quarterTurns: -1,
-                                      child: SizedBox(
-                                        height: sizeBoxTextWinalWayeb.height,
-                                        width: sizeBoxTextWinalWayeb.width,
-                                        child: Center(child: Text(MayaLists().strWinal[0], style: textStyleStrWinal)),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: posWheelHaab.top,
-              left: posWheelHaab.left,
-              child: Transform.rotate(
-                angle: offsetGearHaab - 4 * (angleTime + finalAngle) / 73 + pi / 365, // [x] calculation correct
-                child: SizedBox(
-                  height: sizeWheelHaab.height,
-                  width: sizeWheelHaab.width,
-                  child: Consumer<MayaData>(
-                    builder: (context, data, child) {
-                      return Stack(
-                        children: [
-                          for (int i = -20; i < 21; i++)
-                            if (indicator(i, data.mayaData))
-                              Positioned(
-                                top: posFrame.top,
-                                left: posFrame.left,
-                                child: Transform.rotate(
-                                  angle: 360 / 365 * ((xDayTotal + i) % 365) / 180 * pi,
-                                  origin: offsetFrame,
-                                  child: Container(
-                                    height: sizeFrame.height,
-                                    width: sizeFrame.width,
-                                    decoration: BoxDecoration(
-                                      color: const Color.fromARGB(32, 255, 255, 255),
-                                      border: Border.all(color: Colors.white, width: 1),
-                                      borderRadius: BorderRadius.circular(5),
-                                      shape: BoxShape.rectangle,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: posSandstoneMoon.top,
-              left: posSandstoneMoon.left,
-              child: Image.asset("assets/images/sandstoneMoon.png", height: sizeSandstoneMoon.height, width: sizeSandstoneMoon.width),
-            ),
-            Positioned(
-              top: posWheelNahuales.top,
-              left: posWheelNahuales.left,
-              child: Transform.rotate(
-                angle: offsetGearNahuales + angleTime + finalAngle,
-                child: Image.asset(
-                  'assets/images/gearNahuales.png',
-                  height: sizeWheelNahuales.height,
-                  width: sizeWheelNahuales.width,
-                  color: mainColor,
-                  colorBlendMode: BlendMode.modulate,
-                ),
-              ),
-            ),
-            Positioned(
-              top: posWheelNahuales.top,
-              left: posWheelNahuales.left,
-              child: Transform.rotate(
-                angle: (trecenaOffsetAngle + dTrecenaAngle + angleTime + finalAngle),
-                child: SizedBox(height: sizeWheelNahuales.height, width: sizeWheelNahuales.width, child: currTrecenaMask),
-              ),
-            ),
-            Positioned(
-              top: posWheelNahuales.top,
-              left: posWheelNahuales.left,
-              child: SizedBox(
-                height: sizeWheelNahuales.height,
-                width: sizeWheelNahuales.width,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    Offset centerOfGestureDetector = Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
-                    return GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onPanStart: (details) {
-                        final touchPositionFromCenter = details.localPosition - centerOfGestureDetector;
-                        upsetAngle = oldAngle - touchPositionFromCenter.direction;
-                      },
-                      onPanUpdate: (details) {
-                        final touchPositionFromCenter = details.localPosition - centerOfGestureDetector;
-                        setState(() {
-                          prevAngle = finalAngle;
-
-                          finalAngle = touchPositionFromCenter.direction + upsetAngle;
-
-                          finalAngle = (finalAngle + 2 * pi) % (2 * pi);
-
-                          if (finalAngle + mAngle - prevAngle < -1.5 * pi) {
-                            iRounds++;
-                            mAngle = 2 * pi * iRounds;
-                          }
-
-                          if (finalAngle + mAngle - prevAngle > 1.5 * pi) {
-                            mAngle = 2 * pi * iRounds - 2 * pi;
-                            iRounds--;
-                          }
-
-                          finalAngle = finalAngle + mAngle;
-
-                          double angle = offsetGearHaab - (angleTime + finalAngle) * 20 / 365;
-
-                          // get chosenDayTotal, chosenDay
-                          int chosenDayTotal = (-angle * 180 / pi * 365 / 360).floor();
-                          chosenDay = chosenDayTotal % 365;
-
-                          // get chosenYear, chosenHaabYear
-                          chosenYear = currYear + (-angle * 180 / pi / 360).floor();
-
-                          if (chosenDayTotal % 10 == 0) {
-                            xDayTotal = chosenDayTotal;
-                          }
-
-                          // increase Tone Name, Nahual Name and the Long Count
-                          if ((angleTime + finalAngle) * 180 / pi > 18 * nAngle + 18) {
-                            sTone++;
-                            sNahual++;
-                            nAngle++;
-
-                            if (sTone > 12) {
-                              sTone = 0;
-                            }
-                            if (sNahual > 19) {
-                              sNahual = 0;
-                            }
-
-                            strTextToneNahual = '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
-
-                            sKin++;
-                            if (sKin > 19) {
-                              sKin = 0;
-                              sWinal++;
-                              if (sWinal > 17) {
-                                sWinal = 0;
-                                sTun++;
-                                if (sTun > 19) {
-                                  sTun = 0;
-                                  sKatun++;
-                                  if (sKatun > 19) {
-                                    sKatun = 0;
-                                    sBaktun++;
-                                  }
-                                }
-                              }
-                            }
-                          }
-
-                          // decrease Tone Name, Nahual Name and the Long Count
-                          if ((angleTime + finalAngle) * 180 / pi < 18 * nAngle) {
-                            sTone--;
-                            sNahual--;
-                            nAngle--;
-
-                            if (sTone < 0) {
-                              sTone = 12;
-                            }
-                            if (sNahual < 0) {
-                              sNahual = 19;
-                            }
-
-                            strTextToneNahual = '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
-
-                            sKin--;
-                            if (sKin < 0) {
-                              sKin = 19;
-                              sWinal--;
-                              if (sWinal < 0) {
-                                sWinal = 17;
-                                sTun--;
-                                if (sTun < 0) {
-                                  sTun = 19;
-                                  sKatun--;
-                                  if (sKatun < 0) {
-                                    sKatun = 19;
-                                    sBaktun--;
-                                  }
-                                }
-                              }
-                            }
-                          }
-
-                          // change Trecena
-                          if ((finalAngle + angleTime) * 180 / pi > 234 * iTrecena - diffAngle * 18) {
-                            nTrecenaColor++;
-                            if (nTrecenaColor > 3) {
-                              nTrecenaColor = 0;
-                            }
-                            if (nTrecenaColor == 0) {
-                              nTrecenaAngle++;
-                              dTrecenaAngle = 144.0 * nTrecenaAngle / 180 * pi;
-                            }
-                            currTrecenaMask = trecenaMask[nTrecenaColor];
-                            iTrecena++;
-                          }
-                          if ((finalAngle + angleTime) * 180 / pi < 234 * iTrecena - 234 - diffAngle * 18) {
-                            nTrecenaColor--;
-                            if (nTrecenaColor < 0) {
-                              nTrecenaColor = 3;
-                            }
-                            if (nTrecenaColor == 3) {
-                              nTrecenaAngle--;
-                              dTrecenaAngle = 144.0 * nTrecenaAngle / 180 * pi;
-                            }
-                            currTrecenaMask = trecenaMask[nTrecenaColor];
-                            iTrecena--;
-                          }
-                        });
-                      },
-                      onPanEnd: (details) {
-                        oldAngle = finalAngle;
-                      },
-                      child: Transform.rotate(
-                        angle: offsetGearNahuales + angleTime + finalAngle,
-                        child: Stack(
-                          children: [
-                            for (int i = 0; i < 20; i++)
-                              Align(
-                                alignment: const Alignment(0.904, 0),
-                                child: Transform.rotate(
-                                  origin: offsetSignNahual,
-                                  angle: pi * (-2 * i - 1) / 20, // [x] calculation correct
-                                  child: SizedBox(height: sizeSignNahual.height, width: sizeSignNahual.width, child: MayaImages().signNahual[i]),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            Positioned(
-              top: posButtonReset.top,
-              left: posButtonReset.left,
-              child: GestureDetector(
-                onTap: () {
-                  reset();
-                },
-                child: Image.asset(
-                  "assets/images/shape_button_moon.png",
-                  height: sizeButtonReset.height,
-                  width: sizeButtonReset.width,
-                  color: mainColor,
-                  colorBlendMode: BlendMode.modulate,
-                ),
-              ),
-            ),
-            Positioned(
-              top: posWheelTones.top,
-              left: posWheelTones.left,
-              child: Transform.rotate(
-                angle: offsetGearTones + (angleTime + finalAngle) / 13 * 20,
-                child: SizedBox(
-                  height: sizeWheelTones.height,
-                  width: sizeWheelTones.width,
-                  child: Stack(
-                    children: [
-                      Image.asset('assets/images/gearTones.png', color: mainColor, colorBlendMode: BlendMode.modulate),
-                      Stack(
-                        children: [
-                          for (int i = 0; i < 13; i++)
-                            Align(
-                              alignment: const Alignment(0.9, 0),
-                              child: Transform.rotate(
-                                origin: offsetSignTone,
-                                angle:
-                                    -2 /
-                                        13 * // -360 / 13 / 180 = -2 / 13
-                                        pi *
-                                        i -
-                                    1 / 13 * pi,
-                                child: SizedBox(height: sizeSignTone.height, width: sizeSignTone.width, child: MayaImages().imageToneWhiteVertical[i]),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: posBoxSeasons.top,
-              left: posBoxSeasons.left,
-              child: SizedBox(
-                height: sizeBoxSeasons.height,
-                width: sizeBoxSeasons.width,
-                child: GridView.count(
-                  primary: false,
-                  padding: paddingBoxSolsticesEquinoxes,
-                  mainAxisSpacing: mainAxisSpacingBoxSolsticesEquinoxes,
-                  crossAxisSpacing: crossAxisSpacingBoxSolsticesEquinoxes,
-                  crossAxisCount: 3,
-                  children: <Widget>[
-                    SizedBox(),
-                    SvgPicture.asset("assets/vector/winter_icon.svg"),
-                    SizedBox(),
-                    SvgPicture.asset("assets/vector/spring_icon.svg"),
-                    SizedBox(),
-                    SvgPicture.asset("assets/vector/fall_icon.svg"),
-                    SizedBox(),
-                    SvgPicture.asset("assets/vector/summer_icon.svg"),
-                    SizedBox(),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              top: posBoxSeasons.top,
-              left: posBoxSeasons.left,
-              child: Container(
-                height: sizeBoxSeasons.height,
-                width: sizeBoxSeasons.width,
-                padding: paddingCircleSeason,
-                alignment: Alignment.topCenter,
-                child: Transform.rotate(
-                  angle: angleSeason / 180 * pi,
-                  origin: offsetCircleSeason,
-                  child: SizedBox(height: sizeCircleSeason, width: sizeCircleSeason, child: iconSeason),
-                ),
-              ),
-            ),
-            Positioned(
-              top: posMoon.top + sizeMoon / 4,
-              left: posMoon.left + sizeMoon / 4,
-              child: MoonWidget(
-                date: datetimeMoon,
-                resolution: sizeMoon,
-                size: sizeMoon,
-                moonColor: Color.fromARGB(255, 215, 215, 215),
-                earthshineColor: Color.lerp(mainColor, Colors.black, 0.32)!,
-              ),
-            ),
-            Positioned(
-              top: posMoon.top,
-              left: posMoon.left,
-              child: Opacity(
-                opacity: 0.6,
-                child: Image.asset(
-                  'assets/images/moon_pattern.png',
-                  height: sizeMoon,
-                  width: sizeMoon,
-                  colorBlendMode: BlendMode.modulate,
-                  color: Color.lerp(mainColor, Colors.black, 0.52)!,
-                ),
-              ),
-            ),
-            Positioned(
-              top: posButtonRelationship.top,
-              left: posButtonRelationship.left,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => Relationship(backgroundImage: backgroundImage, mainColor: mainColor)));
-                },
-                onLongPress: () {
-                  int character = Random().nextInt(260);
-
-                  List<int> toneNahual = getToneNahual(character + 150 % 260);
-
-                  Navigator.push(
-                    context,
-                    PageRouteBuilder(
-                      opaque: false,
-                      pageBuilder:
-                          (BuildContext context, __, _) => RandomCharacter(backgroundImage: backgroundImage, tone: toneNahual[0], nahual: toneNahual[1]),
-                    ),
-                  );
-                },
-                child: Image.asset(
-                  'assets/images/shape_button_left_top.png',
-                  height: sizeButtonRelationship.height,
-                  width: sizeButtonRelationship.width,
-                  color: mainColor,
-                  colorBlendMode: BlendMode.modulate,
-                ),
-              ),
-            ),
-            Positioned(
-              top: posButtonTheYear.top,
-              left: posButtonTheYear.left,
-              child: GestureDetector(
-                onTap: () {
-                  int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
-                  int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
-                  int beginKinIndex = (startKinIndex + 365 * (chosenYear - 5129)) % 260;
-
-                  int cBaktun = 13 + (365 * (chosenYear - 5129) + dDays) ~/ 144000 % 14;
-                  int cKatun = (365 * (chosenYear - 5129) + dDays) ~/ 7200 % 20;
-                  int cTun = (365 * (chosenYear - 5129) + dDays - cKatun * 7200) ~/ 360 % 20;
-                  int cWinal = (365 * (chosenYear - 5129) + dDays - cKatun * 7200 - cTun * 360) ~/ 20 % 18;
-                  int cKin = (365 * (chosenYear - 5129) + dDays - cKatun * 7200 - cTun * 360 - cWinal * 20) % 20;
-
-                  DateTime chosenBeginGregorianDate = startDate.add(Duration(days: 365 * (chosenYear - 5129)));
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder:
-                          (context) => TheYear(
-                            backgroundImage: backgroundImage,
-                            mainColor: mainColor,
-                            chosenYear: chosenYear,
-                            chosenDay: chosenDay,
-                            beginTone: beginTone,
-                            beginNahual: beginNahual,
-                            beginKinIndex: beginKinIndex,
-                            beginLongCount: [cBaktun, cKatun, cTun, cWinal, cKin],
-                            chosenBeginGregorianDate: chosenBeginGregorianDate,
-                          ),
-                    ),
-                  );
-                },
-                child: Container(height: sizeButtonTheYear.height, width: sizeButtonTheYear.width, decoration: const BoxDecoration(color: Colors.transparent)),
-              ),
-            ),
-            Positioned(
-              top: posButtonDateCalculator.top,
-              left: posButtonDateCalculator.left,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => DateCalculator(backgroundImage: backgroundImage, mainColor: mainColor)));
-                },
-                child: Image.asset(
-                  'assets/images/shape_button_left_bottom.png',
-                  height: sizeButtonDateCalculator.height,
-                  width: sizeButtonDateCalculator.width,
-                  color: mainColor,
-                  colorBlendMode: BlendMode.modulate,
-                ),
-              ),
-            ),
-            Positioned(
-              top: posButtonCholqij.top,
-              left: posButtonCholqij.left,
-              child: GestureDetector(
-                onTap: () {
-                  int sTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
-                  int sNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
-                  int cKinIndex = getKinNumber(sTone, sNahual);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => Cholqij(backgroundImage: backgroundImage, mainColor: mainColor, cKinIndex: cKinIndex)),
-                  );
-                },
-                onLongPress: () {
-                  int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
-
-                  int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
-
-                  Navigator.push(
-                    context,
-                    PageRouteBuilder(
-                      opaque: false,
-                      pageBuilder:
-                          (BuildContext context, __, _) =>
-                              CharacterChoice(backgroundImage: backgroundImage, mainColor: mainColor, chosenTone: chosenTone, chosenNahual: chosenNahual),
-                    ),
-                  );
-                },
-                child: Container(height: sizeButtonCholqij.height, width: sizeButtonCholqij.width, decoration: const BoxDecoration(color: Colors.transparent)),
-              ),
-            ),
-            Positioned(
-              top: posBoxTextToneNahual.top,
-              left: posBoxTextToneNahual.left,
-              child: SizedBox(
-                height: sizeBoxTextToneNahual.height,
-                width: sizeBoxTextToneNahual.width,
-                child: Center(
-                  child: GestureDetector(
-                    onTap: () {
-                      int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
-                      int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
-
-                      int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
-
-                      int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
-
-                      int dYear = getDeltaYear((-offsetGearHaab * 9 / pi + ((angleTime + finalAngle) * 180 / pi) / 365) * 20); // [x] calculation correct
-
-                      DateTime chosenGregorianDate = startDate.add(Duration(days: 365 * (currYear - 5129 + dYear) + chosenDay));
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (context) => TheDay(
-                                backgroundImage: backgroundImage,
-                                mainColor: mainColor,
-                                chosenYear: chosenYear,
-                                chosenDay: chosenDay,
-                                chosenTone: chosenTone,
-                                chosenNahual: chosenNahual,
-                                beginTone: beginTone,
-                                beginNahual: beginNahual,
-                                chosenLongCount: [sBaktun, sKatun, sTun, sWinal, sKin],
-                                chosenGregorianDate: chosenGregorianDate,
-                              ),
-                        ),
-                      );
-                    },
-                    onLongPress: () {
-                      int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
-                      int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
-
-                      int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
-
-                      int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
-
-                      int dYear = getDeltaYear((-offsetGearHaab * 9 / pi + ((angleTime + finalAngle) * 180 / pi) / 365) * 20); // [x] calculation correct
-
-                      DateTime chosenGregorianDate = startDate.add(Duration(days: 365 * (currYear - 5129 + dYear) + chosenDay));
-
-                      Navigator.push(
-                        context,
-                        PageRouteBuilder(
-                          opaque: false,
-                          pageBuilder:
-                              (BuildContext context, __, _) => DateSelection(
-                                backgroundImage: backgroundImage,
-                                mainColor: mainColor,
-                                chosenYear: chosenYear,
-                                chosenDay: chosenDay,
-                                chosenTone: chosenTone,
-                                chosenNahual: chosenNahual,
-                                beginTone: beginTone,
-                                beginNahual: beginNahual,
-                                chosenLongCount: [sBaktun, sKatun, sTun, sWinal, sKin],
-                                chosenGregorianDate: chosenGregorianDate,
-                              ),
-                        ),
-                      );
-                    },
-                    child: Text(strTextToneNahual, textAlign: TextAlign.center, style: textStyleToneNahual),
-                  ),
-                ),
-              ),
-            ),
-            Stack(
-              children: [
-                Positioned(
-                  top: posBoxLongCount.top,
-                  left: posBoxLongCount.left,
-                  child: SizedBox(
-                    height: sizeBoxLongCount.height,
-                    width: sizeBoxLongCount.width,
-                    child: Row(
-                      children: [
-                        Padding(padding: paddingSandstones, child: tunContainer(size, sBaktun)),
-                        Padding(padding: paddingSandstones, child: tunContainer(size, sKatun)),
-                        Padding(padding: paddingSandstones, child: tunContainer(size, sTun)),
-                        Padding(padding: paddingSandstones, child: tunContainer(size, sWinal)),
-                        tunContainer(size, sKin),
                       ],
                     ),
                   ),
                 ),
-                Positioned(
-                  top: posSettings.top,
-                  left: posSettings.left,
-                  child: GestureDetector(
-                    onHorizontalDragUpdate: (details) {
-                      _scaffoldKey.currentState!.openEndDrawer();
+              ),
+              Positioned(
+                top: posWheelHaab.top,
+                left: posWheelHaab.left,
+                child: Transform.rotate(
+                  angle: offsetGearHaab - 4 * (angleTime + finalAngle) / 73 + pi / 365, // [x] calculation correct
+                  child: SizedBox(
+                    height: sizeWheelHaab.height,
+                    width: sizeWheelHaab.width,
+                    child: Consumer<MayaData>(
+                      builder: (context, data, child) {
+                        return Stack(
+                          children: [
+                            for (int i = -20; i < 21; i++)
+                              if (indicator(i, data.mayaData))
+                                Positioned(
+                                  top: posFrame.top,
+                                  left: posFrame.left,
+                                  child: Transform.rotate(
+                                    angle: 360 / 365 * ((xDayTotal + i) % 365) / 180 * pi,
+                                    origin: offsetFrame,
+                                    child: Container(
+                                      height: sizeFrame.height,
+                                      width: sizeFrame.width,
+                                      decoration: BoxDecoration(
+                                        color: const Color.fromARGB(32, 255, 255, 255),
+                                        border: Border.all(color: Colors.white, width: 1),
+                                        borderRadius: BorderRadius.circular(5),
+                                        shape: BoxShape.rectangle,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posSandstoneMoon.top,
+                left: posSandstoneMoon.left,
+                child: Image.asset("assets/images/sandstoneMoon.png", height: sizeSandstoneMoon.height, width: sizeSandstoneMoon.width),
+              ),
+              Positioned(
+                top: posWheelNahuales.top,
+                left: posWheelNahuales.left,
+                child: Transform.rotate(
+                  angle: offsetGearNahuales + angleTime + finalAngle,
+                  child: Image.asset(
+                    'assets/images/gearNahuales.png',
+                    height: sizeWheelNahuales.height,
+                    width: sizeWheelNahuales.width,
+                    color: mainColor,
+                    colorBlendMode: BlendMode.modulate,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posWheelNahuales.top,
+                left: posWheelNahuales.left,
+                child: Transform.rotate(
+                  angle: (trecenaOffsetAngle + dTrecenaAngle + angleTime + finalAngle),
+                  child: SizedBox(height: sizeWheelNahuales.height, width: sizeWheelNahuales.width, child: currTrecenaMask),
+                ),
+              ),
+              Positioned(
+                top: posWheelNahuales.top,
+                left: posWheelNahuales.left,
+                child: SizedBox(
+                  height: sizeWheelNahuales.height,
+                  width: sizeWheelNahuales.width,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      Offset centerOfGestureDetector = Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
+                      return GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onPanStart: (details) {
+                          final touchPositionFromCenter = details.localPosition - centerOfGestureDetector;
+                          upsetAngle = oldAngle - touchPositionFromCenter.direction;
+                        },
+                        onPanUpdate: (details) {
+                          final touchPositionFromCenter = details.localPosition - centerOfGestureDetector;
+                          setState(() {
+                            prevAngle = finalAngle;
+
+                            finalAngle = touchPositionFromCenter.direction + upsetAngle;
+
+                            finalAngle = (finalAngle + 2 * pi) % (2 * pi);
+
+                            if (finalAngle + mAngle - prevAngle < -1.5 * pi) {
+                              iRounds++;
+                              mAngle = 2 * pi * iRounds;
+                            }
+
+                            if (finalAngle + mAngle - prevAngle > 1.5 * pi) {
+                              mAngle = 2 * pi * iRounds - 2 * pi;
+                              iRounds--;
+                            }
+
+                            finalAngle = finalAngle + mAngle;
+
+                            double angle = offsetGearHaab - (angleTime + finalAngle) * 20 / 365;
+
+                            // get chosenDayTotal, chosenDay
+                            int chosenDayTotal = (-angle * 180 / pi * 365 / 360).floor();
+                            chosenDay = chosenDayTotal % 365;
+
+                            // get chosenYear, chosenHaabYear
+                            chosenYear = currYear + (-angle * 180 / pi / 360).floor();
+
+                            if (chosenDayTotal % 10 == 0) {
+                              xDayTotal = chosenDayTotal;
+                            }
+
+                            // increase Tone Name, Nahual Name and the Long Count
+                            if ((angleTime + finalAngle) * 180 / pi > 18 * nAngle + 18) {
+                              sTone++;
+                              sNahual++;
+                              nAngle++;
+
+                              if (sTone > 12) {
+                                sTone = 0;
+                              }
+                              if (sNahual > 19) {
+                                sNahual = 0;
+                              }
+
+                              strTextToneNahual = '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+
+                              sKin++;
+                              if (sKin > 19) {
+                                sKin = 0;
+                                sWinal++;
+                                if (sWinal > 17) {
+                                  sWinal = 0;
+                                  sTun++;
+                                  if (sTun > 19) {
+                                    sTun = 0;
+                                    sKatun++;
+                                    if (sKatun > 19) {
+                                      sKatun = 0;
+                                      sBaktun++;
+                                    }
+                                  }
+                                }
+                              }
+                            }
+
+                            // decrease Tone Name, Nahual Name and the Long Count
+                            if ((angleTime + finalAngle) * 180 / pi < 18 * nAngle) {
+                              sTone--;
+                              sNahual--;
+                              nAngle--;
+
+                              if (sTone < 0) {
+                                sTone = 12;
+                              }
+                              if (sNahual < 0) {
+                                sNahual = 19;
+                              }
+
+                              strTextToneNahual = '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+
+                              sKin--;
+                              if (sKin < 0) {
+                                sKin = 19;
+                                sWinal--;
+                                if (sWinal < 0) {
+                                  sWinal = 17;
+                                  sTun--;
+                                  if (sTun < 0) {
+                                    sTun = 19;
+                                    sKatun--;
+                                    if (sKatun < 0) {
+                                      sKatun = 19;
+                                      sBaktun--;
+                                    }
+                                  }
+                                }
+                              }
+                            }
+
+                            // change Trecena
+                            if ((finalAngle + angleTime) * 180 / pi > 234 * iTrecena - diffAngle * 18) {
+                              nTrecenaColor++;
+                              if (nTrecenaColor > 3) {
+                                nTrecenaColor = 0;
+                              }
+                              if (nTrecenaColor == 0) {
+                                nTrecenaAngle++;
+                                dTrecenaAngle = 144.0 * nTrecenaAngle / 180 * pi;
+                              }
+                              currTrecenaMask = trecenaMask[nTrecenaColor];
+                              iTrecena++;
+                            }
+                            if ((finalAngle + angleTime) * 180 / pi < 234 * iTrecena - 234 - diffAngle * 18) {
+                              nTrecenaColor--;
+                              if (nTrecenaColor < 0) {
+                                nTrecenaColor = 3;
+                              }
+                              if (nTrecenaColor == 3) {
+                                nTrecenaAngle--;
+                                dTrecenaAngle = 144.0 * nTrecenaAngle / 180 * pi;
+                              }
+                              currTrecenaMask = trecenaMask[nTrecenaColor];
+                              iTrecena--;
+                            }
+                          });
+                        },
+                        onPanEnd: (details) {
+                          oldAngle = finalAngle;
+                        },
+                        child: Transform.rotate(
+                          angle: offsetGearNahuales + angleTime + finalAngle,
+                          child: Stack(
+                            children: [
+                              for (int i = 0; i < 20; i++)
+                                Align(
+                                  alignment: const Alignment(0.904, 0),
+                                  child: Transform.rotate(
+                                    origin: offsetSignNahual,
+                                    angle: pi * (-2 * i - 1) / 20, // [x] calculation correct
+                                    child: SizedBox(height: sizeSignNahual.height, width: sizeSignNahual.width, child: MayaImages().signNahual[i]),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
                     },
-                    child: AndroidGestureExclusionContainer(
-                      child: Container(
-                        height: sizeSettings.height,
-                        width: sizeSettings.width,
-                        decoration: BoxDecoration(
-                          color: mainColor.withValues(alpha: 0.5),
-                          border: Border.all(width: 1, color: Colors.white),
-                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posButtonReset.top,
+                left: posButtonReset.left,
+                child: GestureDetector(
+                  onTap: () {
+                    reset();
+                  },
+                  child: Image.asset(
+                    "assets/images/shape_button_moon.png",
+                    height: sizeButtonReset.height,
+                    width: sizeButtonReset.width,
+                    color: mainColor,
+                    colorBlendMode: BlendMode.modulate,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posWheelTones.top,
+                left: posWheelTones.left,
+                child: Transform.rotate(
+                  angle: offsetGearTones + (angleTime + finalAngle) / 13 * 20,
+                  child: SizedBox(
+                    height: sizeWheelTones.height,
+                    width: sizeWheelTones.width,
+                    child: Stack(
+                      children: [
+                        Image.asset('assets/images/gearTones.png', color: mainColor, colorBlendMode: BlendMode.modulate),
+                        Stack(
+                          children: [
+                            for (int i = 0; i < 13; i++)
+                              Align(
+                                alignment: const Alignment(0.9, 0),
+                                child: Transform.rotate(
+                                  origin: offsetSignTone,
+                                  angle:
+                                      -2 /
+                                          13 * // -360 / 13 / 180 = -2 / 13
+                                          pi *
+                                          i -
+                                      1 / 13 * pi,
+                                  child: SizedBox(height: sizeSignTone.height, width: sizeSignTone.width, child: MayaImages().imageToneWhiteVertical[i]),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posBoxSeasons.top,
+                left: posBoxSeasons.left,
+                child: SizedBox(
+                  height: sizeBoxSeasons.height,
+                  width: sizeBoxSeasons.width,
+                  child: GridView.count(
+                    primary: false,
+                    padding: paddingBoxSolsticesEquinoxes,
+                    mainAxisSpacing: mainAxisSpacingBoxSolsticesEquinoxes,
+                    crossAxisSpacing: crossAxisSpacingBoxSolsticesEquinoxes,
+                    crossAxisCount: 3,
+                    children: <Widget>[
+                      SizedBox(),
+                      SvgPicture.asset("assets/vector/winter_icon.svg"),
+                      SizedBox(),
+                      SvgPicture.asset("assets/vector/spring_icon.svg"),
+                      SizedBox(),
+                      SvgPicture.asset("assets/vector/fall_icon.svg"),
+                      SizedBox(),
+                      SvgPicture.asset("assets/vector/summer_icon.svg"),
+                      SizedBox(),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posBoxSeasons.top,
+                left: posBoxSeasons.left,
+                child: Container(
+                  height: sizeBoxSeasons.height,
+                  width: sizeBoxSeasons.width,
+                  padding: paddingCircleSeason,
+                  alignment: Alignment.topCenter,
+                  child: Transform.rotate(
+                    angle: angleSeason / 180 * pi,
+                    origin: offsetCircleSeason,
+                    child: SizedBox(height: sizeCircleSeason, width: sizeCircleSeason, child: iconSeason),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posMoon.top + sizeMoon / 4,
+                left: posMoon.left + sizeMoon / 4,
+                child: MoonWidget(
+                  date: datetimeMoon,
+                  resolution: sizeMoon,
+                  size: sizeMoon,
+                  moonColor: Color.fromARGB(255, 215, 215, 215),
+                  earthshineColor: Color.lerp(mainColor, Colors.black, 0.32)!,
+                ),
+              ),
+              Positioned(
+                top: posMoon.top,
+                left: posMoon.left,
+                child: Opacity(
+                  opacity: 0.6,
+                  child: Image.asset(
+                    'assets/images/moon_pattern.png',
+                    height: sizeMoon,
+                    width: sizeMoon,
+                    colorBlendMode: BlendMode.modulate,
+                    color: Color.lerp(mainColor, Colors.black, 0.52)!,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posButtonRelationship.top,
+                left: posButtonRelationship.left,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Relationship(backgroundImage: backgroundImage, mainColor: mainColor),
+                      ),
+                    );
+                  },
+                  onLongPress: () {
+                    int character = Random().nextInt(260);
+
+                    List<int> toneNahual = getToneNahual(character + 150 % 260);
+
+                    Navigator.push(
+                      context,
+                      PageRouteBuilder(
+                        opaque: false,
+                        pageBuilder: (BuildContext context, __, _) =>
+                            RandomCharacter(backgroundImage: backgroundImage, tone: toneNahual[0], nahual: toneNahual[1]),
+                      ),
+                    );
+                  },
+                  child: Image.asset(
+                    'assets/images/shape_button_left_top.png',
+                    height: sizeButtonRelationship.height,
+                    width: sizeButtonRelationship.width,
+                    color: mainColor,
+                    colorBlendMode: BlendMode.modulate,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posButtonTheYear.top,
+                left: posButtonTheYear.left,
+                child: GestureDetector(
+                  onTap: () {
+                    int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
+                    int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
+                    int beginKinIndex = (startKinIndex + 365 * (chosenYear - 5129)) % 260;
+
+                    int cBaktun = 13 + (365 * (chosenYear - 5129) + dDays) ~/ 144000 % 14;
+                    int cKatun = (365 * (chosenYear - 5129) + dDays) ~/ 7200 % 20;
+                    int cTun = (365 * (chosenYear - 5129) + dDays - cKatun * 7200) ~/ 360 % 20;
+                    int cWinal = (365 * (chosenYear - 5129) + dDays - cKatun * 7200 - cTun * 360) ~/ 20 % 18;
+                    int cKin = (365 * (chosenYear - 5129) + dDays - cKatun * 7200 - cTun * 360 - cWinal * 20) % 20;
+
+                    DateTime chosenBeginGregorianDate = startDate.add(Duration(days: 365 * (chosenYear - 5129)));
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TheYear(
+                          backgroundImage: backgroundImage,
+                          mainColor: mainColor,
+                          chosenYear: chosenYear,
+                          chosenDay: chosenDay,
+                          beginTone: beginTone,
+                          beginNahual: beginNahual,
+                          beginKinIndex: beginKinIndex,
+                          beginLongCount: [cBaktun, cKatun, cTun, cWinal, cKin],
+                          chosenBeginGregorianDate: chosenBeginGregorianDate,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    height: sizeButtonTheYear.height,
+                    width: sizeButtonTheYear.width,
+                    decoration: const BoxDecoration(color: Colors.transparent),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posButtonDateCalculator.top,
+                left: posButtonDateCalculator.left,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => DateCalculator(backgroundImage: backgroundImage, mainColor: mainColor),
+                      ),
+                    );
+                  },
+                  child: Image.asset(
+                    'assets/images/shape_button_left_bottom.png',
+                    height: sizeButtonDateCalculator.height,
+                    width: sizeButtonDateCalculator.width,
+                    color: mainColor,
+                    colorBlendMode: BlendMode.modulate,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posButtonCholqij.top,
+                left: posButtonCholqij.left,
+                child: GestureDetector(
+                  onTap: () {
+                    int sTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
+                    int sNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+                    int cKinIndex = getKinNumber(sTone, sNahual);
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Cholqij(backgroundImage: backgroundImage, mainColor: mainColor, cKinIndex: cKinIndex),
+                      ),
+                    );
+                  },
+                  onLongPress: () {
+                    int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
+
+                    int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+
+                    Navigator.push(
+                      context,
+                      PageRouteBuilder(
+                        opaque: false,
+                        pageBuilder: (BuildContext context, __, _) =>
+                            CharacterChoice(backgroundImage: backgroundImage, mainColor: mainColor, chosenTone: chosenTone, chosenNahual: chosenNahual),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    height: sizeButtonCholqij.height,
+                    width: sizeButtonCholqij.width,
+                    decoration: const BoxDecoration(color: Colors.transparent),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: posBoxTextToneNahual.top,
+                left: posBoxTextToneNahual.left,
+                child: SizedBox(
+                  height: sizeBoxTextToneNahual.height,
+                  width: sizeBoxTextToneNahual.width,
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () {
+                        int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
+                        int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
+
+                        int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
+
+                        int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+
+                        int dYear = getDeltaYear((-offsetGearHaab * 9 / pi + ((angleTime + finalAngle) * 180 / pi) / 365) * 20); // [x] calculation correct
+
+                        DateTime chosenGregorianDate = startDate.add(Duration(days: 365 * (currYear - 5129 + dYear) + chosenDay));
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => TheDay(
+                              backgroundImage: backgroundImage,
+                              mainColor: mainColor,
+                              chosenYear: chosenYear,
+                              chosenDay: chosenDay,
+                              chosenTone: chosenTone,
+                              chosenNahual: chosenNahual,
+                              beginTone: beginTone,
+                              beginNahual: beginNahual,
+                              chosenLongCount: [sBaktun, sKatun, sTun, sWinal, sKin],
+                              chosenGregorianDate: chosenGregorianDate,
+                            ),
+                          ),
+                        );
+                      },
+                      onLongPress: () {
+                        int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
+                        int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
+
+                        int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
+
+                        int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+
+                        int dYear = getDeltaYear((-offsetGearHaab * 9 / pi + ((angleTime + finalAngle) * 180 / pi) / 365) * 20); // [x] calculation correct
+
+                        DateTime chosenGregorianDate = startDate.add(Duration(days: 365 * (currYear - 5129 + dYear) + chosenDay));
+
+                        Navigator.push(
+                          context,
+                          PageRouteBuilder(
+                            opaque: false,
+                            pageBuilder: (BuildContext context, __, _) => DateSelection(
+                              backgroundImage: backgroundImage,
+                              mainColor: mainColor,
+                              chosenYear: chosenYear,
+                              chosenDay: chosenDay,
+                              chosenTone: chosenTone,
+                              chosenNahual: chosenNahual,
+                              beginTone: beginTone,
+                              beginNahual: beginNahual,
+                              chosenLongCount: [sBaktun, sKatun, sTun, sWinal, sKin],
+                              chosenGregorianDate: chosenGregorianDate,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Text(strTextToneNahual, textAlign: TextAlign.center, style: textStyleToneNahual),
+                    ),
+                  ),
+                ),
+              ),
+              Stack(
+                children: [
+                  Positioned(
+                    top: posBoxLongCount.top - navigationBarHeight,
+                    left: posBoxLongCount.left,
+                    child: SizedBox(
+                      height: sizeBoxLongCount.height,
+                      width: sizeBoxLongCount.width,
+                      child: Row(
+                        children: [
+                          Padding(padding: paddingSandstones, child: tunContainer(size, sBaktun)),
+                          Padding(padding: paddingSandstones, child: tunContainer(size, sKatun)),
+                          Padding(padding: paddingSandstones, child: tunContainer(size, sTun)),
+                          Padding(padding: paddingSandstones, child: tunContainer(size, sWinal)),
+                          tunContainer(size, sKin),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: posSettings.top,
+                    left: posSettings.left,
+                    child: GestureDetector(
+                      onHorizontalDragUpdate: (details) {
+                        _scaffoldKey.currentState!.openEndDrawer();
+                      },
+                      child: AndroidGestureExclusionContainer(
+                        child: Container(
+                          height: sizeSettings.height,
+                          width: sizeSettings.width,
+                          decoration: BoxDecoration(
+                            color: mainColor.withValues(alpha: 0.5),
+                            border: Border.all(width: 1, color: Colors.white),
+                            borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -103,38 +103,48 @@ class _TheDayState extends State<TheDay> {
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
-    double statusBarHeight = MediaQuery.of(context).viewPadding.top;
+    final double statusBarHeight = MediaQuery.of(context).viewPadding.top;
+    final double navigationBarHeight = MediaQuery.of(context).padding.bottom;
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        body: Stack(
-          children: [
-            PageView.builder(
-              onPageChanged: (value) {
-                setState(() {
-                  cYear = (widget.chosenYear * 365 + widget.chosenDay + value - 20) ~/ 365;
-                  dYear = cYear - widget.chosenYear;
-                });
-              },
-              controller: _pageController,
-              itemCount: itemCountHalf * 2 + 1,
-              reverse: false,
-              itemBuilder: (context, position) {
-                final haabDate = getHaabDate((widget.chosenDay + position - itemCountHalf) % 365);
-                final dDays = position - itemCountHalf;
+        appBar: AppBar(
+          backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3),
+          foregroundColor: Colors.white,
+          toolbarHeight: 0,
+          bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
+        ),
+        body: Container(
+          height: double.infinity,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover),
+          ),
+          child: Stack(
+            children: [
+              PageView.builder(
+                onPageChanged: (value) {
+                  setState(() {
+                    cYear = (widget.chosenYear * 365 + widget.chosenDay + value - 20) ~/ 365;
+                    dYear = cYear - widget.chosenYear;
+                  });
+                },
+                controller: _pageController,
+                itemCount: itemCountHalf * 2 + 1,
+                reverse: false,
+                itemBuilder: (context, position) {
+                  final haabDate = getHaabDate((widget.chosenDay + position - itemCountHalf) % 365);
+                  final dDays = position - itemCountHalf;
 
-                baktun = (longCount + dDays) ~/ 144000 % 14;
-                katun = (longCount - baktun * 144000 + dDays) ~/ 7200 % 20;
-                tun = (longCount - baktun * 144000 - katun * 7200 + dDays) ~/ 360 % 20;
-                winal = (longCount - baktun * 144000 - katun * 7200 - tun * 360 + dDays) ~/ 20 % 18;
-                kin = (longCount - baktun * 144000 - katun * 7200 - tun * 360 - winal * 20 + dDays) % 20;
+                  baktun = (longCount + dDays) ~/ 144000 % 14;
+                  katun = (longCount - baktun * 144000 + dDays) ~/ 7200 % 20;
+                  tun = (longCount - baktun * 144000 - katun * 7200 + dDays) ~/ 360 % 20;
+                  winal = (longCount - baktun * 144000 - katun * 7200 - tun * 360 + dDays) ~/ 20 % 18;
+                  kin = (longCount - baktun * 144000 - katun * 7200 - tun * 360 - winal * 20 + dDays) % 20;
 
-                return Container(
-                  height: double.infinity,
-                  width: double.infinity,
-                  decoration: BoxDecoration(image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover)),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(10, statusBarHeight + 10, 10, 0),
+                  return Padding(
+                    padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
                     child: SizedBox(
                       height: 160,
                       child: Column(
@@ -230,26 +240,31 @@ class _TheDayState extends State<TheDay> {
                                             child: Text(dateFormat.format(widget.chosenGregorianDate.add(Duration(days: dDays))), style: textStyle),
                                           ),
                                         ),
-                                        Container(
-                                          height: 40,
-                                          width: 40,
-                                          decoration: addIconDecoration,
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              showDialog(
-                                                context: context,
-                                                builder: (BuildContext context) {
-                                                  return selectionDialog(
-                                                    context,
-                                                    widget.mainColor,
-                                                    widget.chosenYear + (position - itemCountHalf) ~/ 365,
-                                                    (widget.chosenDay + position - itemCountHalf) % 365,
-                                                    widget.chosenGregorianDate.add(Duration(days: dDays)),
-                                                  );
-                                                },
-                                              );
-                                            },
-                                            child: Padding(padding: const EdgeInsets.all(4), child: SvgPicture.asset('assets/vector/add_icon.svg')),
+                                        SizedBox(
+                                          height: 46,
+                                          width: 46,
+                                          child: Material(
+                                            color: Color.lerp(widget.mainColor, Colors.black, 0.3),
+                                            shape: CircleBorder(side: BorderSide(color: Colors.white, width: 1)),
+                                            child: InkWell(
+                                              customBorder: CircleBorder(),
+                                              splashColor: widget.mainColor,
+                                              onTap: () {
+                                                showDialog(
+                                                  context: context,
+                                                  builder: (BuildContext context) {
+                                                    return selectionDialog(
+                                                      context,
+                                                      widget.mainColor,
+                                                      widget.chosenYear + (position - itemCountHalf) ~/ 365,
+                                                      (widget.chosenDay + position - itemCountHalf) % 365,
+                                                      widget.chosenGregorianDate.add(Duration(days: dDays)),
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                              child: Icon(Icons.add, color: Colors.white, size: 32.0),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -291,54 +306,50 @@ class _TheDayState extends State<TheDay> {
                         ],
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-            Positioned(
-              left: size.width * 0.5 - size.width * 0.16,
-              top: statusBarHeight,
-              child: ClipPath(
-                clipper: OvalBottomBorderClipper(),
-                child: Container(
-                  height: size.width * 0.08,
-                  width: size.width * 0.32,
-                  decoration: const BoxDecoration(color: Color.fromARGB(200, 46, 125, 50)),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: Text('${cYear + 12}', style: TextStyle(color: Colors.white, fontSize: size.width * 0.05)),
-                  ),
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: ClipPath(
-                clipper: OvalTopBorderClipper(),
-                child: Container(height: 37, width: size.width * 0.304, decoration: const BoxDecoration(color: Colors.white)),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: GestureDetector(
-                onTap: () {
-                  _pageController.jumpToPage(20);
+                  );
                 },
+              ),
+              Align(
+                alignment: Alignment.topCenter,
                 child: ClipPath(
-                  clipper: OvalTopBorderClipper(),
+                  clipper: OvalBottomBorderClipper(),
                   child: Container(
-                    height: 36,
-                    width: size.width * 0.3,
-                    decoration: BoxDecoration(color: Color.lerp(widget.mainColor, Colors.black, 0.2)!),
-                    child: const Align(
-                      alignment: Alignment.center,
-                      child: RotatedBox(quarterTurns: 1, child: Icon(Icons.unfold_less, color: Colors.white, size: 30)),
+                    height: size.width * 0.08,
+                    width: size.width * 0.32,
+                    decoration: const BoxDecoration(color: Color.fromARGB(200, 46, 125, 50)),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: Text(
+                        '${cYear + 12}',
+                        style: TextStyle(color: Colors.white, fontSize: size.width * 0.05),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: navigationBarHeight + 5),
+                  child: SizedBox(
+                    height: 60,
+                    width: 60,
+                    child: FloatingActionButton(
+                      backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3)!,
+                      shape: const StadiumBorder(side: BorderSide(color: Colors.white, width: 1)),
+                      onPressed: () {
+                        _pageController.jumpToPage(20);
+                      },
+                      child: const Align(
+                        alignment: Alignment.center,
+                        child: RotatedBox(quarterTurns: 1, child: Icon(Icons.unfold_less, color: Colors.white, size: 30)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

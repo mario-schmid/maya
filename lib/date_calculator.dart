@@ -36,102 +36,109 @@ class _HomeState extends State<DateCalculator> {
     final Size size = MediaQuery.of(context).size;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Container(
-          height: double.infinity,
-          width: double.infinity,
-          decoration: BoxDecoration(image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover)),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 200,
-                left: size.width / 6.428571429,
-                child: SizedBox(
-                  height: 50,
-                  width: size.width / 4.5,
-                  child: TextField(
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                    style: const TextStyle(color: Colors.white),
-                    obscureText: false,
-                    decoration: InputDecoration(
-                      focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2.0)),
-                      enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24, width: 1.0)),
-                      filled: false,
-                      labelText: 'Day'.tr,
-                      labelStyle: const TextStyle(color: Colors.white24, fontWeight: FontWeight.w300),
-                      floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+      home: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light),
+        child: Scaffold(
+          body: Container(
+            height: double.infinity,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover),
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 200,
+                  left: size.width / 6.428571429,
+                  child: SizedBox(
+                    height: 50,
+                    width: size.width / 4.5,
+                    child: TextField(
+                      keyboardType: TextInputType.number,
+                      inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                      style: const TextStyle(color: Colors.white),
+                      obscureText: false,
+                      decoration: InputDecoration(
+                        focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2.0)),
+                        enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24, width: 1.0)),
+                        filled: false,
+                        labelText: 'Day'.tr,
+                        labelStyle: const TextStyle(color: Colors.white24, fontWeight: FontWeight.w300),
+                        floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+                      ),
+                      controller: controllerDay,
                     ),
-                    controller: controllerDay,
                   ),
                 ),
-              ),
-              Positioned(
-                top: 200,
-                left: size.width / 2.571428571,
-                child: SizedBox(
-                  height: 50,
-                  width: size.width / 4.5,
-                  child: TextField(
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                    style: const TextStyle(color: Colors.white),
-                    obscureText: false,
-                    decoration: InputDecoration(
-                      focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2.0)),
-                      enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24, width: 1.0)),
-                      filled: false,
-                      labelText: 'Month'.tr,
-                      labelStyle: const TextStyle(color: Colors.white24, fontWeight: FontWeight.w300),
-                      floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+                Positioned(
+                  top: 200,
+                  left: size.width / 2.571428571,
+                  child: SizedBox(
+                    height: 50,
+                    width: size.width / 4.5,
+                    child: TextField(
+                      keyboardType: TextInputType.number,
+                      inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                      style: const TextStyle(color: Colors.white),
+                      obscureText: false,
+                      decoration: InputDecoration(
+                        focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2.0)),
+                        enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24, width: 1.0)),
+                        filled: false,
+                        labelText: 'Month'.tr,
+                        labelStyle: const TextStyle(color: Colors.white24, fontWeight: FontWeight.w300),
+                        floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+                      ),
+                      controller: controllerMonth,
                     ),
-                    controller: controllerMonth,
                   ),
                 ),
-              ),
-              Positioned(
-                top: 200,
-                left: size.width / 1.607142857,
-                child: SizedBox(
-                  height: 50,
-                  width: size.width / 4.5,
-                  child: TextField(
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-                    style: const TextStyle(color: Colors.white),
-                    obscureText: false,
-                    decoration: InputDecoration(
-                      focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2.0)),
-                      enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24, width: 1.0)),
-                      filled: false,
-                      labelText: 'Year'.tr,
-                      labelStyle: const TextStyle(color: Colors.white24, fontWeight: FontWeight.w300),
-                      floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+                Positioned(
+                  top: 200,
+                  left: size.width / 1.607142857,
+                  child: SizedBox(
+                    height: 50,
+                    width: size.width / 4.5,
+                    child: TextField(
+                      keyboardType: TextInputType.number,
+                      inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                      style: const TextStyle(color: Colors.white),
+                      obscureText: false,
+                      decoration: InputDecoration(
+                        focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2.0)),
+                        enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24, width: 1.0)),
+                        filled: false,
+                        labelText: 'Year'.tr,
+                        labelStyle: const TextStyle(color: Colors.white24, fontWeight: FontWeight.w300),
+                        floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+                      ),
+                      controller: controllerYear,
                     ),
-                    controller: controllerYear,
                   ),
                 ),
-              ),
-              Positioned(
-                top: 305,
-                left: (size.width - 150) / 2,
-                child: GestureDetector(
-                  onTap: () {
-                    calculateAndShowResult(size);
-                  },
-                  child: Container(
-                    height: 150,
-                    width: 150,
-                    decoration: BoxDecoration(
-                      color: widget.mainColor.withValues(alpha: 0.5),
-                      border: Border.all(color: Colors.white, width: 1),
-                      shape: BoxShape.circle,
+                Positioned(
+                  top: 305,
+                  left: (size.width - 150) / 2,
+                  child: GestureDetector(
+                    onTap: () {
+                      calculateAndShowResult(size);
+                    },
+                    child: Container(
+                      height: 150,
+                      width: 150,
+                      decoration: BoxDecoration(
+                        color: widget.mainColor.withValues(alpha: 0.5),
+                        border: Border.all(color: Colors.white, width: 1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text('Calculate'.tr, style: const TextStyle(color: Colors.white, fontSize: 24)),
+                      ),
                     ),
-                    child: Center(child: Text('Calculate'.tr, style: const TextStyle(color: Colors.white, fontSize: 24))),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -307,19 +314,34 @@ class _HomeState extends State<DateCalculator> {
                       ],
                     ),
                     TableRow(
-                      children: <Widget>[Text('${'March'.tr}(3)', style: MayaStyle.popUpDialogBody), Text('31 ${'Days'.tr}', style: MayaStyle.popUpDialogBody)],
+                      children: <Widget>[
+                        Text('${'March'.tr}(3)', style: MayaStyle.popUpDialogBody),
+                        Text('31 ${'Days'.tr}', style: MayaStyle.popUpDialogBody),
+                      ],
                     ),
                     TableRow(
-                      children: <Widget>[Text('${'April'.tr}(4)', style: MayaStyle.popUpDialogBody), Text('30 ${'Days'.tr}', style: MayaStyle.popUpDialogBody)],
+                      children: <Widget>[
+                        Text('${'April'.tr}(4)', style: MayaStyle.popUpDialogBody),
+                        Text('30 ${'Days'.tr}', style: MayaStyle.popUpDialogBody),
+                      ],
                     ),
                     TableRow(
-                      children: <Widget>[Text('${'May'.tr}(5)', style: MayaStyle.popUpDialogBody), Text('31 ${'Days'.tr}', style: MayaStyle.popUpDialogBody)],
+                      children: <Widget>[
+                        Text('${'May'.tr}(5)', style: MayaStyle.popUpDialogBody),
+                        Text('31 ${'Days'.tr}', style: MayaStyle.popUpDialogBody),
+                      ],
                     ),
                     TableRow(
-                      children: <Widget>[Text('${'June'.tr}(6)', style: MayaStyle.popUpDialogBody), Text('30 ${'Days'.tr}', style: MayaStyle.popUpDialogBody)],
+                      children: <Widget>[
+                        Text('${'June'.tr}(6)', style: MayaStyle.popUpDialogBody),
+                        Text('30 ${'Days'.tr}', style: MayaStyle.popUpDialogBody),
+                      ],
                     ),
                     TableRow(
-                      children: <Widget>[Text('${'July'.tr}(7)', style: MayaStyle.popUpDialogBody), Text('31 ${'Days'.tr}', style: MayaStyle.popUpDialogBody)],
+                      children: <Widget>[
+                        Text('${'July'.tr}(7)', style: MayaStyle.popUpDialogBody),
+                        Text('31 ${'Days'.tr}', style: MayaStyle.popUpDialogBody),
+                      ],
                     ),
                     TableRow(
                       children: <Widget>[
