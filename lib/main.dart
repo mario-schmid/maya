@@ -937,7 +937,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /* Drawer                                                                   */
   /*                                                                          */
   Drawer _customDrawer(BuildContext context, Size size) {
-    double statusBarHeight = MediaQuery.of(context).viewPadding.top;
+    final double statusBarHeight = MediaQuery.of(context).viewPadding.top;
+    final double navigationBarHeight = MediaQuery.of(context).padding.bottom;
     return Drawer(
       width: size.width * 0.8,
       child: Container(
@@ -1152,15 +1153,15 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               ],
             ),
             SizedBox(height: size.width * 0.04),
-            SizedBox(height: size.height - size.width * 1.75 - statusBarHeight),
+            SizedBox(height: size.height - statusBarHeight - navigationBarHeight - size.width * 1.68),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
@@ -1178,8 +1179,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
@@ -1197,8 +1198,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
@@ -1216,8 +1217,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
@@ -1240,8 +1241,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
@@ -1259,8 +1260,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
@@ -1278,8 +1279,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
@@ -1297,8 +1298,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 Padding(
                   padding: EdgeInsets.all(size.width * 0.01),
                   child: Container(
-                    height: size.width * 0.16,
-                    width: size.width * 0.16,
+                    height: size.width * 0.14,
+                    width: size.width * 0.14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: mainColor.withValues(alpha: 0.5),
