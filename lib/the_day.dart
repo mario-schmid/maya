@@ -243,7 +243,7 @@ class _TheDayState extends State<TheDay> {
                                           height: 46,
                                           width: 46,
                                           child: Material(
-                                            color: Color.lerp(widget.mainColor, Colors.black, 0.3),
+                                            color: widget.mainColor.withValues(alpha: 0.5),
                                             shape: CircleBorder(side: BorderSide(color: Colors.white, width: 1)),
                                             child: InkWell(
                                               customBorder: CircleBorder(),
@@ -281,7 +281,7 @@ class _TheDayState extends State<TheDay> {
                               if (data.dayItems.containsKey(cYear)) {
                                 if (data.dayItems[cYear].containsKey(cDay)) {
                                   return SizedBox(
-                                    height: size.height - 160 - statusBarHeight - 25,
+                                    height: size.height - 160 - statusBarHeight - navigationBarHeight - 25 - 1,
                                     child: ReorderableListView(
                                       shrinkWrap: true,
                                       children: data.dayItems[cYear][cDay],
@@ -334,7 +334,7 @@ class _TheDayState extends State<TheDay> {
                     height: 60,
                     width: 60,
                     child: FloatingActionButton(
-                      backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3)!,
+                      backgroundColor: widget.mainColor.withValues(alpha: 0.5),
                       shape: const StadiumBorder(side: BorderSide(color: Colors.white, width: 1)),
                       onPressed: () {
                         _pageController.jumpToPage(20);

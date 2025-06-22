@@ -220,7 +220,7 @@ class _TheYearState extends State<TheYear> {
               height: 42,
               width: 42,
               child: Material(
-                color: Color.lerp(widget.mainColor, Colors.black, 0.3),
+                color: widget.mainColor.withValues(alpha: 0.5),
                 shape: CircleBorder(side: BorderSide(color: Colors.white, width: 1)),
                 child: InkWell(
                   customBorder: CircleBorder(),
@@ -345,7 +345,7 @@ class _TheYearState extends State<TheYear> {
                     height: 60,
                     width: 60,
                     child: FloatingActionButton(
-                      backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3)!,
+                      backgroundColor: widget.mainColor.withValues(alpha: 0.5),
                       shape: const StadiumBorder(side: BorderSide(color: Colors.white, width: 1)),
                       onPressed: () {
                         _scrollToHome();
