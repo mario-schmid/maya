@@ -27,16 +27,34 @@ class MayaItems {
   final int dayIndex;
   final bool newListItem;
   final int index;
-  MayaItems({required this.mainColor, required this.yearIndex, required this.dayIndex, required this.newListItem, required this.index});
+  MayaItems({
+    required this.mainColor,
+    required this.yearIndex,
+    required this.dayIndex,
+    required this.newListItem,
+    required this.index,
+  });
 
   Size size = MediaQuery.of(navigatorKey.currentContext!).size;
 
   init() {
     if (!Globals().arrayIndex.containsKey(yearIndex)) {
       Globals().arrayIndex[yearIndex] = <int, List<List<int>>>{};
-      Globals().arrayIndex[yearIndex][dayIndex] = [<int>[], <int>[], <int>[], <int>[], <int>[]];
+      Globals().arrayIndex[yearIndex][dayIndex] = [
+        <int>[],
+        <int>[],
+        <int>[],
+        <int>[],
+        <int>[],
+      ];
     } else if (!Globals().arrayIndex[yearIndex].containsKey(dayIndex)) {
-      Globals().arrayIndex[yearIndex][dayIndex] = [<int>[], <int>[], <int>[], <int>[], <int>[]];
+      Globals().arrayIndex[yearIndex][dayIndex] = [
+        <int>[],
+        <int>[],
+        <int>[],
+        <int>[],
+        <int>[],
+      ];
     }
 
     if (!DayItems().dayItems.containsKey(yearIndex)) {
@@ -46,8 +64,12 @@ class MayaItems {
       DayItems().dayItems[yearIndex][dayIndex] = <Dismissible>[];
     }
 
-    Globals().arrayIndex[yearIndex][dayIndex][0].add(DayItems().dayItems[yearIndex][dayIndex].length);
-    Globals().arrayIndex[yearIndex][dayIndex][1].add(DayItems().dayItems[yearIndex][dayIndex].length);
+    Globals().arrayIndex[yearIndex][dayIndex][0].add(
+      DayItems().dayItems[yearIndex][dayIndex].length,
+    );
+    Globals().arrayIndex[yearIndex][dayIndex][1].add(
+      DayItems().dayItems[yearIndex][dayIndex].length,
+    );
   }
 
   initMayaData() {
@@ -63,7 +85,12 @@ class MayaItems {
   /* ========================================================================== */
   /* ========================================================================== */
   /* -------------------------------------------------------------------------- */
-  Dismissible event(String begin, String end, String title, String description) {
+  Dismissible event(
+    String begin,
+    String end,
+    String title,
+    String description,
+  ) {
     init();
 
     Globals().arrayIndex[yearIndex][dayIndex][2].add(0);
@@ -75,25 +102,47 @@ class MayaItems {
     if (newListItem) {
       initMayaData();
 
-      Globals().arrayIndex[yearIndex][dayIndex][3].add(MayaData().mayaData[yearIndex][dayIndex].eventList.length);
+      Globals().arrayIndex[yearIndex][dayIndex][3].add(
+        MayaData().mayaData[yearIndex][dayIndex].eventList.length,
+      );
 
       eventIndex = MayaData().mayaData[yearIndex][dayIndex].eventList.length;
 
       Globals().arrayIndex[yearIndex][dayIndex][4].add(0);
       setIndex(yearIndex, dayIndex);
       /* ========================================================================== */
-      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2].where((element) => element == 0).length;
+      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2]
+          .where((element) => element == 0)
+          .length;
 
-      DatabaseHandlerEvents().insertEvent(yearIndex, dayIndex, elementIndex - 1, begin, end, title, description);
+      DatabaseHandlerEvents().insertEvent(
+        yearIndex,
+        dayIndex,
+        elementIndex - 1,
+        begin,
+        end,
+        title,
+        description,
+      );
 
       if (Globals().arrayIndex[yearIndex][dayIndex][2].length > 1) {
-        DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().updateArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       } else {
-        DatabaseHandlerArrangements().insertArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().insertArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       }
       /* ========================================================================== */
       // FIXME: move to selection_dialog
-      MayaData().mayaData[yearIndex][dayIndex].eventList.add(Event([begin, end, title, description]));
+      MayaData().mayaData[yearIndex][dayIndex].eventList.add(
+        Event([begin, end, title, description]),
+      );
     } else {
       Globals().arrayIndex[yearIndex][dayIndex][3].add(index);
       Globals().arrayIndex[yearIndex][dayIndex][4].add(index);
@@ -103,31 +152,74 @@ class MayaItems {
     return Dismissible(
       key: UniqueKey(),
       onDismissed: (direction) {
-        for (int k = 0; k < Globals().arrayIndex[yearIndex][dayIndex][1].length; k++) {
+        for (
+          int k = 0;
+          k < Globals().arrayIndex[yearIndex][dayIndex][1].length;
+          k++
+        ) {
           if (a == Globals().arrayIndex[yearIndex][dayIndex][1][k]) {
-            MayaData().mayaData[yearIndex][dayIndex].eventList[Globals().arrayIndex[yearIndex][dayIndex][3][k]].event = null;
+            MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .eventList[Globals().arrayIndex[yearIndex][dayIndex][3][k]]
+                    .event =
+                null;
 
-            Provider.of<DayItems>(navigatorKey.currentContext!, listen: false).removeAt(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
+            Provider.of<DayItems>(
+              navigatorKey.currentContext!,
+              listen: false,
+            ).removeAt(
+              yearIndex,
+              dayIndex,
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
             Globals().arrayIndex[yearIndex][dayIndex][0].removeLast();
             setIndex(yearIndex, dayIndex);
 
             DatabaseHandlerEvents().deleteEvents(yearIndex, dayIndex);
             int elementIndexEvent = 0;
             List<Map<String, dynamic>> listMapEvents = [];
-            for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
+            for (
+              int i = 0;
+              i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+              i++
+            ) {
               if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 0) {
                 listMapEvents.add({
                   'yearIndex': yearIndex,
                   'dayIndex': dayIndex,
                   'elementIndex': elementIndexEvent,
-                  'begin': MayaData().mayaData[yearIndex][dayIndex].eventList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].event[0],
-                  'end': MayaData().mayaData[yearIndex][dayIndex].eventList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].event[1],
-                  'title': MayaData().mayaData[yearIndex][dayIndex].eventList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].event[2],
-                  'description': MayaData().mayaData[yearIndex][dayIndex].eventList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].event[3],
+                  'begin': MayaData()
+                      .mayaData[yearIndex][dayIndex]
+                      .eventList[Globals()
+                          .arrayIndex[yearIndex][dayIndex][3][i]]
+                      .event[0],
+                  'end': MayaData()
+                      .mayaData[yearIndex][dayIndex]
+                      .eventList[Globals()
+                          .arrayIndex[yearIndex][dayIndex][3][i]]
+                      .event[1],
+                  'title': MayaData()
+                      .mayaData[yearIndex][dayIndex]
+                      .eventList[Globals()
+                          .arrayIndex[yearIndex][dayIndex][3][i]]
+                      .event[2],
+                  'description': MayaData()
+                      .mayaData[yearIndex][dayIndex]
+                      .eventList[Globals()
+                          .arrayIndex[yearIndex][dayIndex][3][i]]
+                      .event[3],
                 });
                 elementIndexEvent++;
               }
@@ -137,9 +229,16 @@ class MayaItems {
             }
 
             if (Globals().arrayIndex[yearIndex][dayIndex][2].isNotEmpty) {
-              DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+              DatabaseHandlerArrangements().updateArrangement(
+                yearIndex,
+                dayIndex,
+                Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+              );
             } else {
-              DatabaseHandlerArrangements().deleteArrangement(yearIndex, dayIndex);
+              DatabaseHandlerArrangements().deleteArrangement(
+                yearIndex,
+                dayIndex,
+              );
             }
             break;
           }
@@ -154,10 +253,22 @@ class MayaItems {
                 mainColor: mainColor,
                 yearIndex: yearIndex,
                 dayIndex: dayIndex,
-                begin: MayaData().mayaData[yearIndex][dayIndex].eventList[eventIndex].event[0],
-                end: MayaData().mayaData[yearIndex][dayIndex].eventList[eventIndex].event[1],
-                title: MayaData().mayaData[yearIndex][dayIndex].eventList[eventIndex].event[2],
-                description: MayaData().mayaData[yearIndex][dayIndex].eventList[eventIndex].event[3],
+                begin: MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .eventList[eventIndex]
+                    .event[0],
+                end: MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .eventList[eventIndex]
+                    .event[1],
+                title: MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .eventList[eventIndex]
+                    .event[2],
+                description: MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .eventList[eventIndex]
+                    .event[3],
                 flagCreateChange: false,
               );
             },
@@ -172,7 +283,10 @@ class MayaItems {
             height: 70,
             decoration: BoxDecoration(
               image: const DecorationImage(
-                colorFilter: ColorFilter.mode(Colors.orange, BlendMode.modulate),
+                colorFilter: ColorFilter.mode(
+                  Colors.orange,
+                  BlendMode.modulate,
+                ),
                 image: AssetImage('assets/images/bg_pattern_one.jpg'),
                 fit: BoxFit.cover,
               ),
@@ -188,12 +302,24 @@ class MayaItems {
                       alignment: const Alignment(-0.95, 0.05),
                       child: Text(
                         '${'from'.tr} ${data.mayaData[yearIndex][dayIndex].eventList[eventIndex].event[0]} ${'to'.tr} ${data.mayaData[yearIndex][dayIndex].eventList[eventIndex].event[1]}',
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(data.mayaData[yearIndex][dayIndex].eventList[eventIndex].event[2], style: const TextStyle(color: Colors.white, fontSize: 18)),
+                      child: Text(
+                        data
+                            .mayaData[yearIndex][dayIndex]
+                            .eventList[eventIndex]
+                            .event[2],
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                        ),
+                      ),
                     ),
                   ],
                 );
@@ -206,15 +332,36 @@ class MayaItems {
   }
 
   updateEvent(int yearIndex, int dayIndex, int eventIndex, List data) {
-    Provider.of<MayaData>(navigatorKey.currentContext!, listen: false).setEvent(yearIndex, dayIndex, eventIndex, data[0], data[1], data[2], data[3]);
+    Provider.of<MayaData>(navigatorKey.currentContext!, listen: false).setEvent(
+      yearIndex,
+      dayIndex,
+      eventIndex,
+      data[0],
+      data[1],
+      data[2],
+      data[3],
+    );
 
     int elementIndex = 0;
-    for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
-      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 0 && Globals().arrayIndex[yearIndex][dayIndex][3][i] == eventIndex) {
+    for (
+      int i = 0;
+      i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+      i++
+    ) {
+      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 0 &&
+          Globals().arrayIndex[yearIndex][dayIndex][3][i] == eventIndex) {
         elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
       }
     }
-    DatabaseHandlerEvents().updateEvent(yearIndex, dayIndex, elementIndex, data[0], data[1], data[2], data[3]);
+    DatabaseHandlerEvents().updateEvent(
+      yearIndex,
+      dayIndex,
+      elementIndex,
+      data[0],
+      data[1],
+      data[2],
+      data[3],
+    );
   }
 
   /* -------------------------------------------------------------------------- */
@@ -233,21 +380,38 @@ class MayaItems {
     if (newListItem) {
       initMayaData();
 
-      Globals().arrayIndex[yearIndex][dayIndex][3].add(MayaData().mayaData[yearIndex][dayIndex].noteList.length);
+      Globals().arrayIndex[yearIndex][dayIndex][3].add(
+        MayaData().mayaData[yearIndex][dayIndex].noteList.length,
+      );
 
       noteIndex = MayaData().mayaData[yearIndex][dayIndex].noteList.length;
 
       Globals().arrayIndex[yearIndex][dayIndex][4].add(0);
       setIndex(yearIndex, dayIndex);
       /* ========================================================================== */
-      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2].where((element) => element == 1).length;
+      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2]
+          .where((element) => element == 1)
+          .length;
 
-      DatabaseHandlerNotes().insertNote(yearIndex, dayIndex, elementIndex - 1, note);
+      DatabaseHandlerNotes().insertNote(
+        yearIndex,
+        dayIndex,
+        elementIndex - 1,
+        note,
+      );
 
       if (Globals().arrayIndex[yearIndex][dayIndex][2].length > 1) {
-        DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().updateArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       } else {
-        DatabaseHandlerArrangements().insertArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().insertArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       }
       /* ========================================================================== */
       // FIXME: move to selection_dialog
@@ -261,28 +425,57 @@ class MayaItems {
     return Dismissible(
       key: UniqueKey(),
       onDismissed: (direction) {
-        for (int k = 0; k < Globals().arrayIndex[yearIndex][dayIndex][1].length; k++) {
+        for (
+          int k = 0;
+          k < Globals().arrayIndex[yearIndex][dayIndex][1].length;
+          k++
+        ) {
           if (a == Globals().arrayIndex[yearIndex][dayIndex][1][k]) {
-            MayaData().mayaData[yearIndex][dayIndex].noteList[Globals().arrayIndex[yearIndex][dayIndex][3][k]] = null;
+            MayaData().mayaData[yearIndex][dayIndex].noteList[Globals()
+                    .arrayIndex[yearIndex][dayIndex][3][k]] =
+                null;
 
-            Provider.of<DayItems>(navigatorKey.currentContext!, listen: false).removeAt(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
+            Provider.of<DayItems>(
+              navigatorKey.currentContext!,
+              listen: false,
+            ).removeAt(
+              yearIndex,
+              dayIndex,
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
             Globals().arrayIndex[yearIndex][dayIndex][0].removeLast();
             setIndex(yearIndex, dayIndex);
 
             DatabaseHandlerNotes().deleteNotes(yearIndex, dayIndex);
             int elementIndexNote = 0;
             List<Map<String, dynamic>> listMapNotes = [];
-            for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
+            for (
+              int i = 0;
+              i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+              i++
+            ) {
               if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 1) {
                 listMapNotes.add({
                   'yearIndex': yearIndex,
                   'dayIndex': dayIndex,
                   'elementIndex': elementIndexNote,
-                  'note': MayaData().mayaData[yearIndex][dayIndex].noteList[Globals().arrayIndex[yearIndex][dayIndex][3][i]],
+                  'note':
+                      MayaData()
+                          .mayaData[yearIndex][dayIndex]
+                          .noteList[Globals()
+                          .arrayIndex[yearIndex][dayIndex][3][i]],
                 });
                 elementIndexNote++;
               }
@@ -292,9 +485,16 @@ class MayaItems {
             }
 
             if (Globals().arrayIndex[yearIndex][dayIndex][2].isNotEmpty) {
-              DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+              DatabaseHandlerArrangements().updateArrangement(
+                yearIndex,
+                dayIndex,
+                Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+              );
             } else {
-              DatabaseHandlerArrangements().deleteArrangement(yearIndex, dayIndex);
+              DatabaseHandlerArrangements().deleteArrangement(
+                yearIndex,
+                dayIndex,
+              );
             }
             break;
           }
@@ -309,7 +509,9 @@ class MayaItems {
                 mainColor: mainColor,
                 yearIndex: yearIndex,
                 dayIndex: dayIndex,
-                note: MayaData().mayaData[yearIndex][dayIndex].noteList[noteIndex],
+                note: MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .noteList[noteIndex],
                 flagCreateChange: false,
               );
             },
@@ -326,7 +528,10 @@ class MayaItems {
             child: Container(
               decoration: BoxDecoration(
                 image: const DecorationImage(
-                  colorFilter: ColorFilter.mode(Colors.green, BlendMode.modulate),
+                  colorFilter: ColorFilter.mode(
+                    Colors.green,
+                    BlendMode.modulate,
+                  ),
                   image: AssetImage('assets/images/bg_pattern_one.jpg'),
                   fit: BoxFit.cover,
                 ),
@@ -335,10 +540,18 @@ class MayaItems {
                 shape: BoxShape.rectangle,
               ),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(size.width * 0.013888889, 5, size.width * 0.013888889, 5),
+                padding: EdgeInsets.fromLTRB(
+                  size.width * 0.013888889,
+                  5,
+                  size.width * 0.013888889,
+                  5,
+                ),
                 child: Consumer<MayaData>(
                   builder: (context, data, child) {
-                    return Text(data.mayaData[yearIndex][dayIndex].noteList[noteIndex]!, style: const TextStyle(color: Colors.white, fontSize: 16));
+                    return Text(
+                      data.mayaData[yearIndex][dayIndex].noteList[noteIndex]!,
+                      style: const TextStyle(color: Colors.white, fontSize: 16),
+                    );
                   },
                 ),
               ),
@@ -350,11 +563,19 @@ class MayaItems {
   }
 
   updateNote(int yearIndex, int dayIndex, int noteIndex, String data) {
-    Provider.of<MayaData>(navigatorKey.currentContext!, listen: false).setNote(yearIndex, dayIndex, noteIndex, data);
+    Provider.of<MayaData>(
+      navigatorKey.currentContext!,
+      listen: false,
+    ).setNote(yearIndex, dayIndex, noteIndex, data);
 
     int elementIndex = 0;
-    for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
-      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 1 && Globals().arrayIndex[yearIndex][dayIndex][3][i] == noteIndex) {
+    for (
+      int i = 0;
+      i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+      i++
+    ) {
+      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 1 &&
+          Globals().arrayIndex[yearIndex][dayIndex][3][i] == noteIndex) {
         elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
       }
     }
@@ -377,25 +598,45 @@ class MayaItems {
     if (newListItem) {
       initMayaData();
 
-      Globals().arrayIndex[yearIndex][dayIndex][3].add(MayaData().mayaData[yearIndex][dayIndex].taskList.length);
+      Globals().arrayIndex[yearIndex][dayIndex][3].add(
+        MayaData().mayaData[yearIndex][dayIndex].taskList.length,
+      );
 
       taskIndex = MayaData().mayaData[yearIndex][dayIndex].taskList.length;
 
       Globals().arrayIndex[yearIndex][dayIndex][4].add(0);
       setIndex(yearIndex, dayIndex);
       /* ========================================================================== */
-      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2].where((element) => element == 2).length;
+      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2]
+          .where((element) => element == 2)
+          .length;
 
-      DatabaseHandlerTasks().insertTask(yearIndex, dayIndex, elementIndex - 1, task, false);
+      DatabaseHandlerTasks().insertTask(
+        yearIndex,
+        dayIndex,
+        elementIndex - 1,
+        task,
+        false,
+      );
 
       if (Globals().arrayIndex[yearIndex][dayIndex][2].length > 1) {
-        DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().updateArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       } else {
-        DatabaseHandlerArrangements().insertArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().insertArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       }
       /* ========================================================================== */
       // FIXME: move to selection_dialog
-      MayaData().mayaData[yearIndex][dayIndex].taskList.add(Task(task, isChecked));
+      MayaData().mayaData[yearIndex][dayIndex].taskList.add(
+        Task(task, isChecked),
+      );
     } else {
       Globals().arrayIndex[yearIndex][dayIndex][3].add(index);
       Globals().arrayIndex[yearIndex][dayIndex][4].add(index);
@@ -405,30 +646,71 @@ class MayaItems {
     return Dismissible(
       key: UniqueKey(),
       onDismissed: (direction) {
-        for (int k = 0; k < Globals().arrayIndex[yearIndex][dayIndex][1].length; k++) {
+        for (
+          int k = 0;
+          k < Globals().arrayIndex[yearIndex][dayIndex][1].length;
+          k++
+        ) {
           if (a == Globals().arrayIndex[yearIndex][dayIndex][1][k]) {
-            MayaData().mayaData[yearIndex][dayIndex].taskList[Globals().arrayIndex[yearIndex][dayIndex][3][k]].text = null;
-            MayaData().mayaData[yearIndex][dayIndex].taskList[Globals().arrayIndex[yearIndex][dayIndex][3][k]].isChecked = true;
+            MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .taskList[Globals().arrayIndex[yearIndex][dayIndex][3][k]]
+                    .text =
+                null;
+            MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .taskList[Globals().arrayIndex[yearIndex][dayIndex][3][k]]
+                    .isChecked =
+                true;
 
-            Provider.of<DayItems>(navigatorKey.currentContext!, listen: false).removeAt(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
+            Provider.of<DayItems>(
+              navigatorKey.currentContext!,
+              listen: false,
+            ).removeAt(
+              yearIndex,
+              dayIndex,
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
             Globals().arrayIndex[yearIndex][dayIndex][0].removeLast();
             setIndex(yearIndex, dayIndex);
 
             DatabaseHandlerTasks().deleteTasks(yearIndex, dayIndex);
             int elementIndexTask = 0;
             List<Map<String, dynamic>> listMapTasks = [];
-            for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
+            for (
+              int i = 0;
+              i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+              i++
+            ) {
               if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 2) {
                 listMapTasks.add({
                   'yearIndex': yearIndex,
                   'dayIndex': dayIndex,
                   'elementIndex': elementIndexTask,
-                  'text': MayaData().mayaData[yearIndex][dayIndex].taskList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].text,
-                  'isChecked': MayaData().mayaData[yearIndex][dayIndex].taskList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].isChecked ? 1 : 0,
+                  'text': MayaData()
+                      .mayaData[yearIndex][dayIndex]
+                      .taskList[Globals().arrayIndex[yearIndex][dayIndex][3][i]]
+                      .text,
+                  'isChecked':
+                      MayaData()
+                          .mayaData[yearIndex][dayIndex]
+                          .taskList[Globals()
+                              .arrayIndex[yearIndex][dayIndex][3][i]]
+                          .isChecked
+                      ? 1
+                      : 0,
                 });
                 elementIndexTask++;
               }
@@ -438,9 +720,16 @@ class MayaItems {
             }
 
             if (Globals().arrayIndex[yearIndex][dayIndex][2].isNotEmpty) {
-              DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+              DatabaseHandlerArrangements().updateArrangement(
+                yearIndex,
+                dayIndex,
+                Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+              );
             } else {
-              DatabaseHandlerArrangements().deleteArrangement(yearIndex, dayIndex);
+              DatabaseHandlerArrangements().deleteArrangement(
+                yearIndex,
+                dayIndex,
+              );
             }
             break;
           }
@@ -455,7 +744,10 @@ class MayaItems {
                 mainColor: mainColor,
                 yearIndex: yearIndex,
                 dayIndex: dayIndex,
-                task: MayaData().mayaData[yearIndex][dayIndex].taskList[taskIndex].text,
+                task: MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .taskList[taskIndex]
+                    .text,
                 flagCreateChange: false,
               );
             },
@@ -487,7 +779,16 @@ class MayaItems {
                   child: Center(
                     child: Consumer<MayaData>(
                       builder: (context, data, child) {
-                        return Text(data.mayaData[yearIndex][dayIndex].taskList[taskIndex].text!, style: const TextStyle(color: Colors.white, fontSize: 16));
+                        return Text(
+                          data
+                              .mayaData[yearIndex][dayIndex]
+                              .taskList[taskIndex]
+                              .text!,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                        );
                       },
                     ),
                   ),
@@ -503,16 +804,45 @@ class MayaItems {
                           side: const BorderSide(color: Colors.white),
                           activeColor: Colors.blue,
                           checkColor: Colors.white,
-                          value: data.mayaData[yearIndex][dayIndex].taskList[taskIndex].isChecked,
+                          value: data
+                              .mayaData[yearIndex][dayIndex]
+                              .taskList[taskIndex]
+                              .isChecked,
                           onChanged: (bool? value) {
-                            Provider.of<MayaData>(context, listen: false).setIsChecked(yearIndex, dayIndex, taskIndex, value);
+                            Provider.of<MayaData>(
+                              context,
+                              listen: false,
+                            ).setIsChecked(
+                              yearIndex,
+                              dayIndex,
+                              taskIndex,
+                              value,
+                            );
                             int elementIndex = 0;
-                            for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
-                              if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 2 && Globals().arrayIndex[yearIndex][dayIndex][3][i] == taskIndex) {
-                                elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
+                            for (
+                              int i = 0;
+                              i <
+                                  Globals()
+                                      .arrayIndex[yearIndex][dayIndex][2]
+                                      .length;
+                              i++
+                            ) {
+                              if (Globals()
+                                          .arrayIndex[yearIndex][dayIndex][2][i] ==
+                                      2 &&
+                                  Globals()
+                                          .arrayIndex[yearIndex][dayIndex][3][i] ==
+                                      taskIndex) {
+                                elementIndex = Globals()
+                                    .arrayIndex[yearIndex][dayIndex][4][i];
                               }
                             }
-                            DatabaseHandlerTasks().updateTaskIsChecked(yearIndex, dayIndex, elementIndex, value!);
+                            DatabaseHandlerTasks().updateTaskIsChecked(
+                              yearIndex,
+                              dayIndex,
+                              elementIndex,
+                              value!,
+                            );
                           },
                         );
                       },
@@ -528,15 +858,28 @@ class MayaItems {
   }
 
   updateTask(int yearIndex, int dayIndex, int taskIndex, String data) {
-    Provider.of<MayaData>(navigatorKey.currentContext!, listen: false).setTask(yearIndex, dayIndex, taskIndex, data);
+    Provider.of<MayaData>(
+      navigatorKey.currentContext!,
+      listen: false,
+    ).setTask(yearIndex, dayIndex, taskIndex, data);
 
     int elementIndex = 0;
-    for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
-      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 2 && Globals().arrayIndex[yearIndex][dayIndex][3][i] == taskIndex) {
+    for (
+      int i = 0;
+      i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+      i++
+    ) {
+      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 2 &&
+          Globals().arrayIndex[yearIndex][dayIndex][3][i] == taskIndex) {
         elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
       }
     }
-    DatabaseHandlerTasks().updateTaskText(yearIndex, dayIndex, elementIndex, data);
+    DatabaseHandlerTasks().updateTaskText(
+      yearIndex,
+      dayIndex,
+      elementIndex,
+      data,
+    );
   }
 
   /* -------------------------------------------------------------------------- */
@@ -565,26 +908,48 @@ class MayaItems {
     if (newListItem) {
       initMayaData();
 
-      Globals().arrayIndex[yearIndex][dayIndex][3].add(MayaData().mayaData[yearIndex][dayIndex].alarmList.length);
+      Globals().arrayIndex[yearIndex][dayIndex][3].add(
+        MayaData().mayaData[yearIndex][dayIndex].alarmList.length,
+      );
 
       alarmIndex = MayaData().mayaData[yearIndex][dayIndex].alarmList.length;
 
       Globals().arrayIndex[yearIndex][dayIndex][4].add(0);
       setIndex(yearIndex, dayIndex);
       /* ========================================================================== */
-      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2].where((element) => element == 3).length;
+      int elementIndex = Globals().arrayIndex[yearIndex][dayIndex][2]
+          .where((element) => element == 3)
+          .length;
 
-      DatabaseHandlerAlarms().insertAlarm(yearIndex, dayIndex, elementIndex - 1, alarmSettings, true);
+      DatabaseHandlerAlarms().insertAlarm(
+        yearIndex,
+        dayIndex,
+        elementIndex - 1,
+        alarmSettings,
+        true,
+      );
 
       if (Globals().arrayIndex[yearIndex][dayIndex][2].length > 1) {
-        DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().updateArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       } else {
-        DatabaseHandlerArrangements().insertArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+        DatabaseHandlerArrangements().insertArrangement(
+          yearIndex,
+          dayIndex,
+          Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+        );
       }
       /* ========================================================================== */
       // FIXME: move to selection_dialog
-      MayaData().mayaData[yearIndex][dayIndex].alarmList.add(MayaAlarm(alarmSettings, isActive));
-      SetStopAlarm().setAlarm(MayaData().mayaData[yearIndex][dayIndex].alarmList.last.alarmSettings);
+      MayaData().mayaData[yearIndex][dayIndex].alarmList.add(
+        MayaAlarm(alarmSettings, isActive),
+      );
+      SetStopAlarm().setAlarm(
+        MayaData().mayaData[yearIndex][dayIndex].alarmList.last.alarmSettings,
+      );
     } else {
       Globals().arrayIndex[yearIndex][dayIndex][3].add(index);
       Globals().arrayIndex[yearIndex][dayIndex][4].add(index);
@@ -594,31 +959,79 @@ class MayaItems {
     return Dismissible(
       key: UniqueKey(),
       onDismissed: (direction) {
-        for (int k = 0; k < Globals().arrayIndex[yearIndex][dayIndex][1].length; k++) {
+        for (
+          int k = 0;
+          k < Globals().arrayIndex[yearIndex][dayIndex][1].length;
+          k++
+        ) {
           if (a == Globals().arrayIndex[yearIndex][dayIndex][1][k]) {
-            SetStopAlarm().stopAlarm(MayaData().mayaData[yearIndex][dayIndex].alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][k]].alarmSettings.id);
-            MayaData().mayaData[yearIndex][dayIndex].alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][k]].alarmSettings = null;
-            MayaData().mayaData[yearIndex][dayIndex].alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][k]].isActive = false;
+            SetStopAlarm().stopAlarm(
+              MayaData()
+                  .mayaData[yearIndex][dayIndex]
+                  .alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][k]]
+                  .alarmSettings
+                  .id,
+            );
+            MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][k]]
+                    .alarmSettings =
+                null;
+            MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][k]]
+                    .isActive =
+                false;
 
-            Provider.of<DayItems>(navigatorKey.currentContext!, listen: false).removeAt(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
-            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(Globals().arrayIndex[yearIndex][dayIndex][0][k]);
+            Provider.of<DayItems>(
+              navigatorKey.currentContext!,
+              listen: false,
+            ).removeAt(
+              yearIndex,
+              dayIndex,
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][1].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][2].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][3].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
+            Globals().arrayIndex[yearIndex][dayIndex][4].removeAt(
+              Globals().arrayIndex[yearIndex][dayIndex][0][k],
+            );
             Globals().arrayIndex[yearIndex][dayIndex][0].removeLast();
             setIndex(yearIndex, dayIndex);
 
             DatabaseHandlerAlarms().deleteAlarms(yearIndex, dayIndex);
             int elementIndexAlarm = 0;
             List<Map<String, dynamic>> listMapAlarms = [];
-            for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
+            for (
+              int i = 0;
+              i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+              i++
+            ) {
               if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 3) {
                 listMapAlarms.add({
                   'yearIndex': yearIndex,
                   'dayIndex': dayIndex,
                   'elementIndex': elementIndexAlarm,
-                  'alarmSettings': MayaData().mayaData[yearIndex][dayIndex].alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].alarmSettings,
-                  'isActive': MayaData().mayaData[yearIndex][dayIndex].alarmList[Globals().arrayIndex[yearIndex][dayIndex][3][i]].isActive ? 1 : 0,
+                  'alarmSettings': MayaData()
+                      .mayaData[yearIndex][dayIndex]
+                      .alarmList[Globals()
+                          .arrayIndex[yearIndex][dayIndex][3][i]]
+                      .alarmSettings,
+                  'isActive':
+                      MayaData()
+                          .mayaData[yearIndex][dayIndex]
+                          .alarmList[Globals()
+                              .arrayIndex[yearIndex][dayIndex][3][i]]
+                          .isActive
+                      ? 1
+                      : 0,
                 });
                 elementIndexAlarm++;
               }
@@ -628,9 +1041,16 @@ class MayaItems {
             }
 
             if (Globals().arrayIndex[yearIndex][dayIndex][2].isNotEmpty) {
-              DatabaseHandlerArrangements().updateArrangement(yearIndex, dayIndex, Globals().arrayIndex[yearIndex][dayIndex][2].toString());
+              DatabaseHandlerArrangements().updateArrangement(
+                yearIndex,
+                dayIndex,
+                Globals().arrayIndex[yearIndex][dayIndex][2].toString(),
+              );
             } else {
-              DatabaseHandlerArrangements().deleteArrangement(yearIndex, dayIndex);
+              DatabaseHandlerArrangements().deleteArrangement(
+                yearIndex,
+                dayIndex,
+              );
             }
             break;
           }
@@ -646,7 +1066,13 @@ class MayaItems {
                 yearIndex: yearIndex,
                 dayIndex: dayIndex,
                 chosenGregorianDate: null,
-                alarmSettings: MayaData().mayaData[yearIndex][dayIndex].alarmList[alarmIndex].alarmSettings,
+                alarmSettings: MayaData()
+                    .mayaData[yearIndex][dayIndex]
+                    .alarmList[alarmIndex]
+                    .alarmSettings,
+                alarmSoundIndex: null,
+                customAlarmSoundPath: null,
+                globalAlarmSoundVolume: null,
                 flagCreateChange: false,
               );
             },
@@ -681,12 +1107,29 @@ class MayaItems {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            timeFormat.format(data.mayaData[yearIndex][dayIndex].alarmList[alarmIndex].alarmSettings.dateTime!),
-                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                            timeFormat.format(
+                              data
+                                  .mayaData[yearIndex][dayIndex]
+                                  .alarmList[alarmIndex]
+                                  .alarmSettings
+                                  .dateTime!,
+                            ),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
                           ),
                           Text(
-                            data.mayaData[yearIndex][dayIndex].alarmList[alarmIndex].alarmSettings.notificationSettings.title!,
-                            style: const TextStyle(color: Colors.white, fontSize: 16),
+                            data
+                                .mayaData[yearIndex][dayIndex]
+                                .alarmList[alarmIndex]
+                                .alarmSettings
+                                .notificationSettings
+                                .title!,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                            ),
                           ),
                         ],
                       );
@@ -704,20 +1147,60 @@ class MayaItems {
                           side: const BorderSide(color: Colors.white),
                           activeColor: Colors.blue,
                           checkColor: Colors.white,
-                          value: data.mayaData[yearIndex][dayIndex].alarmList[alarmIndex].isActive,
+                          value: data
+                              .mayaData[yearIndex][dayIndex]
+                              .alarmList[alarmIndex]
+                              .isActive,
                           onChanged: (bool? value) {
-                            Provider.of<MayaData>(context, listen: false).setIsActive(yearIndex, dayIndex, alarmIndex, value);
+                            Provider.of<MayaData>(
+                              context,
+                              listen: false,
+                            ).setIsActive(
+                              yearIndex,
+                              dayIndex,
+                              alarmIndex,
+                              value,
+                            );
                             int elementIndex = 0;
-                            for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
-                              if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 3 && Globals().arrayIndex[yearIndex][dayIndex][3][i] == alarmIndex) {
-                                elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
+                            for (
+                              int i = 0;
+                              i <
+                                  Globals()
+                                      .arrayIndex[yearIndex][dayIndex][2]
+                                      .length;
+                              i++
+                            ) {
+                              if (Globals()
+                                          .arrayIndex[yearIndex][dayIndex][2][i] ==
+                                      3 &&
+                                  Globals()
+                                          .arrayIndex[yearIndex][dayIndex][3][i] ==
+                                      alarmIndex) {
+                                elementIndex = Globals()
+                                    .arrayIndex[yearIndex][dayIndex][4][i];
                               }
                             }
-                            DatabaseHandlerAlarms().updateAlarmIsActive(yearIndex, dayIndex, elementIndex, value!);
+                            DatabaseHandlerAlarms().updateAlarmIsActive(
+                              yearIndex,
+                              dayIndex,
+                              elementIndex,
+                              value!,
+                            );
                             if (value) {
-                              SetStopAlarm().setAlarm(MayaData().mayaData[yearIndex][dayIndex].alarmList[alarmIndex].alarmSettings);
+                              SetStopAlarm().setAlarm(
+                                MayaData()
+                                    .mayaData[yearIndex][dayIndex]
+                                    .alarmList[alarmIndex]
+                                    .alarmSettings,
+                              );
                             } else {
-                              SetStopAlarm().stopAlarm(MayaData().mayaData[yearIndex][dayIndex].alarmList[alarmIndex].alarmSettings.id);
+                              SetStopAlarm().stopAlarm(
+                                MayaData()
+                                    .mayaData[yearIndex][dayIndex]
+                                    .alarmList[alarmIndex]
+                                    .alarmSettings
+                                    .id,
+                              );
                             }
                           },
                         );
@@ -733,24 +1216,61 @@ class MayaItems {
     );
   }
 
-  updateAlarm(int yearIndex, int dayIndex, int alarmIndex, AlarmSettings alarmSettings) {
-    SetStopAlarm().stopAlarm(MayaData().mayaData[yearIndex][dayIndex].alarmList[alarmIndex].alarmSettings.id);
+  updateAlarm(
+    int yearIndex,
+    int dayIndex,
+    int alarmIndex,
+    AlarmSettings alarmSettings,
+  ) {
+    SetStopAlarm().stopAlarm(
+      MayaData()
+          .mayaData[yearIndex][dayIndex]
+          .alarmList[alarmIndex]
+          .alarmSettings
+          .id,
+    );
 
-    Provider.of<MayaData>(navigatorKey.currentContext!, listen: false).setAlarm(yearIndex, dayIndex, alarmIndex, alarmSettings);
+    Provider.of<MayaData>(
+      navigatorKey.currentContext!,
+      listen: false,
+    ).setAlarm(yearIndex, dayIndex, alarmIndex, alarmSettings);
 
-    Provider.of<MayaData>(navigatorKey.currentContext!, listen: false).setIsActive(yearIndex, dayIndex, alarmIndex, true);
+    Provider.of<MayaData>(
+      navigatorKey.currentContext!,
+      listen: false,
+    ).setIsActive(yearIndex, dayIndex, alarmIndex, true);
 
     int elementIndex = 0;
-    for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
-      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 3 && Globals().arrayIndex[yearIndex][dayIndex][3][i] == alarmIndex) {
+    for (
+      int i = 0;
+      i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+      i++
+    ) {
+      if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 3 &&
+          Globals().arrayIndex[yearIndex][dayIndex][3][i] == alarmIndex) {
         elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
       }
     }
-    DatabaseHandlerAlarms().updateAlarmSettings(yearIndex, dayIndex, elementIndex, alarmSettings);
+    DatabaseHandlerAlarms().updateAlarmSettings(
+      yearIndex,
+      dayIndex,
+      elementIndex,
+      alarmSettings,
+    );
 
-    DatabaseHandlerAlarms().updateAlarmIsActive(yearIndex, dayIndex, elementIndex, true);
+    DatabaseHandlerAlarms().updateAlarmIsActive(
+      yearIndex,
+      dayIndex,
+      elementIndex,
+      true,
+    );
 
-    SetStopAlarm().setAlarm(MayaData().mayaData[yearIndex][dayIndex].alarmList[alarmIndex].alarmSettings);
+    SetStopAlarm().setAlarm(
+      MayaData()
+          .mayaData[yearIndex][dayIndex]
+          .alarmList[alarmIndex]
+          .alarmSettings,
+    );
   }
 
   /* -------------------------------------------------------------------------- */

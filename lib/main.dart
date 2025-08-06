@@ -6,10 +6,10 @@ import 'dart:math';
 import 'package:alarm/alarm.dart' as maya_alarm;
 import 'package:android_gesture_exclusion/android_gesture_exclusion.dart';
 import 'package:another_flutter_splash_screen/another_flutter_splash_screen.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -20,6 +20,7 @@ import 'package:restart_app/restart_app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../alarm_settings.dart';
 import '../character_choice.dart';
 import '../cholqij.dart';
 import '../classes/position.dart';
@@ -36,6 +37,7 @@ import '../helper/maya_images.dart';
 import '../helper/maya_lists.dart';
 import '../helper/maya_style.dart';
 import '../maya_items.dart';
+
 import '../methods/get_delta_year.dart';
 import '../methods/get_kin_number.dart';
 import '../methods/get_nahual.dart';
@@ -240,7 +242,11 @@ Future<void> main() async {
 class MayaApp extends StatelessWidget {
   final Color mainColor;
   final ImageProvider backgroundImage;
-  const MayaApp({super.key, required this.mainColor, required this.backgroundImage});
+  const MayaApp({
+    super.key,
+    required this.mainColor,
+    required this.backgroundImage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -259,8 +265,15 @@ class MayaApp extends StatelessWidget {
           duration: Duration(milliseconds: 777),
           animationDuration: Duration(milliseconds: 333),
           backgroundColor: Colors.white,
-          childWidget: SizedBox(height: 160, width: 160, child: Image.asset("assets/images/icons/sign.png")),
-          nextScreen: Home(mainColor: mainColor, backgroundImage: backgroundImage),
+          childWidget: SizedBox(
+            height: 160,
+            width: 160,
+            child: Image.asset("assets/images/icons/sign.png"),
+          ),
+          nextScreen: Home(
+            mainColor: mainColor,
+            backgroundImage: backgroundImage,
+          ),
         ),
       ),
     );
@@ -270,7 +283,11 @@ class MayaApp extends StatelessWidget {
 class Home extends StatefulWidget {
   final Color mainColor;
   final ImageProvider backgroundImage;
-  const Home({super.key, required this.mainColor, required this.backgroundImage});
+  const Home({
+    super.key,
+    required this.mainColor,
+    required this.backgroundImage,
+  });
 
   @override
   State<Home> createState() => _HomeState();
@@ -278,12 +295,16 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> with TickerProviderStateMixin {
   Color mainColor = const Color(0xff8800ff);
-  ImageProvider backgroundImage = const AssetImage('assets/images/transparent.png');
+  ImageProvider backgroundImage = const AssetImage(
+    'assets/images/transparent.png',
+  );
 
   final DateFormat dateTimeformat = DateFormat("dd.MM.yyyy HH:mm");
-  final DateFormat dateTimeformatSeasons = DateFormat("yyyy-MM-ddTHH:mm:00.000Z");
+  final DateFormat dateTimeformatSeasons = DateFormat(
+    "yyyy-MM-ddTHH:mm:00.000Z",
+  );
 
-  late String? bgFilePath;
+  late String bgFilePath;
   /* ------------------------------------------------------------------------ */
   /* Positions and Sizes                                                      */
   /*                                                                          */
@@ -417,11 +438,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   // NOTE: this code is for database adjustments
   Future<bool> adjustDatabase = updateYear();
 
-  final Future<Iterable<List<Object?>>> _eventList = DatabaseHandlerEvents().retrieveEvents();
-  final Future<Iterable<List<Object?>>> _noteList = DatabaseHandlerNotes().retrieveNotes();
-  final Future<Iterable<List<Object?>>> _taskList = DatabaseHandlerTasks().retrieveTasks();
-  final Future<Iterable<List<Object?>>> _alarmList = DatabaseHandlerAlarms().retrieveAlarms();
-  final Future<Iterable<List<Object?>>> _arrangementList = DatabaseHandlerArrangements().retrieveArrangements();
+  final Future<Iterable<List<Object?>>> _eventList = DatabaseHandlerEvents()
+      .retrieveEvents();
+  final Future<Iterable<List<Object?>>> _noteList = DatabaseHandlerNotes()
+      .retrieveNotes();
+  final Future<Iterable<List<Object?>>> _taskList = DatabaseHandlerTasks()
+      .retrieveTasks();
+  final Future<Iterable<List<Object?>>> _alarmList = DatabaseHandlerAlarms()
+      .retrieveAlarms();
+  final Future<Iterable<List<Object?>>> _arrangementList =
+      DatabaseHandlerArrangements().retrieveArrangements();
 
   List<List<dynamic>> eventList = [];
   List<List<dynamic>> noteList = [];
@@ -436,7 +462,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
 
   double angleSeason = 0.0;
 
-  SvgPicture iconSeason = SvgPicture.asset('assets/vector/transparent_icon.svg');
+  SvgPicture iconSeason = SvgPicture.asset(
+    'assets/vector/transparent_icon.svg',
+  );
 
   double finalAngle = 0.0;
   double oldAngle = 0.0;
@@ -548,7 +576,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       checkAndroidNotificationPermission();
       checkAndroidScheduleExactAlarmPermission();
     }
-    subscription ??= maya_alarm.Alarm.ringStream.stream.listen((alarmSettings) => navigateToRingScreen(alarmSettings));
+    subscription ??= maya_alarm.Alarm.ringStream.stream.listen(
+      (alarmSettings) => navigateToRingScreen(alarmSettings),
+    );
 
     loadSeasonsFromAssets('assets/seasons.json');
 
@@ -575,13 +605,22 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 width: MediaQuery.of(context).size.width * 0.7,
                 padding: const EdgeInsets.all(20),
                 decoration: MayaStyle().popUpDialogDecoration(mainColor),
-                child: Text('Please restart the app to restore all data!'.tr, style: MayaStyle.popUpDialogBody),
+                child: Text(
+                  'Please restart the app to restore all data!'.tr,
+                  style: MayaStyle.popUpDialogBody,
+                ),
               ),
               actions: <Widget>[
                 RawMaterialButton(
                   child: const Text(
                     'Restart',
-                    style: TextStyle(fontFamily: 'Robot', color: Colors.black, fontSize: 14, fontWeight: FontWeight.normal, decoration: TextDecoration.none),
+                    style: TextStyle(
+                      fontFamily: 'Robot',
+                      color: Colors.black,
+                      fontSize: 14,
+                      fontWeight: FontWeight.normal,
+                      decoration: TextDecoration.none,
+                    ),
                   ),
                   onPressed: () {
                     Restart.restartApp();
@@ -617,7 +656,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
         MayaData().mayaData[event[0]][event[1]] = Day();
       }
 
-      MayaData().mayaData[event[0]][event[1]].eventList.add(Event([event[3], event[4], event[5], event[6]]));
+      MayaData().mayaData[event[0]][event[1]].eventList.add(
+        Event([event[3], event[4], event[5], event[6]]),
+      );
     }
     for (var note in noteList) {
       if (!MayaData().mayaData.containsKey(note[0])) {
@@ -637,7 +678,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
         MayaData().mayaData[task[0]][task[1]] = Day();
       }
 
-      MayaData().mayaData[task[0]][task[1]].taskList.add(Task(task[3], task[4] == 0 ? false : true));
+      MayaData().mayaData[task[0]][task[1]].taskList.add(
+        Task(task[3], task[4] == 0 ? false : true),
+      );
     }
     for (var alarm in alarmList) {
       if (!MayaData().mayaData.containsKey(alarm[0])) {
@@ -657,7 +700,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             vibrate: alarm[7] == 0 ? false : true,
             volume: alarm[8],
             fadeDuration: alarm[9],
-            notificationSettings: maya_alarm.NotificationSettings(title: alarm[10], body: alarm[11]),
+            notificationSettings: maya_alarm.NotificationSettings(
+              title: alarm[10],
+              body: alarm[11],
+            ),
             warningNotificationOnKill: alarm[12] == 0 ? false : true,
           ),
           alarm[13] == 0 ? false : true,
@@ -669,14 +715,21 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       int m = 0;
       int n = 0;
       int o = 0;
-      String removedBrackets = arrangement[2].substring(1, arrangement[2].length - 1);
+      String removedBrackets = arrangement[2].substring(
+        1,
+        arrangement[2].length - 1,
+      );
       List<String> strArrangements = removedBrackets.split(',');
-      List<int> arrangements = strArrangements.map((data) => int.parse(data)).toList();
+      List<int> arrangements = strArrangements
+          .map((data) => int.parse(data))
+          .toList();
       for (int j = 0; j < arrangements.length; j++) {
         if (!DayItems().dayItems.containsKey(arrangement[0])) {
           DayItems().dayItems[arrangement[0]] = <int, List<Dismissible>>{};
           DayItems().dayItems[arrangement[0]][arrangement[1]] = <Dismissible>[];
-        } else if (!DayItems().dayItems[arrangement[0]].containsKey(arrangement[1])) {
+        } else if (!DayItems().dayItems[arrangement[0]].containsKey(
+          arrangement[1],
+        )) {
           DayItems().dayItems[arrangement[0]][arrangement[1]] = <Dismissible>[];
         }
 
@@ -688,13 +741,24 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               dayIndex: arrangement[1],
               newListItem: false,
               index: l,
-            ).event(eventList[l][3], eventList[l][4], eventList[l][5], eventList[l][6]),
+            ).event(
+              eventList[l][3],
+              eventList[l][4],
+              eventList[l][5],
+              eventList[l][6],
+            ),
           );
           l++;
         }
         if (arrangements[j] == 1) {
           DayItems().dayItems[arrangement[0]][arrangement[1]].add(
-            MayaItems(mainColor: mainColor, yearIndex: arrangement[0], dayIndex: arrangement[1], newListItem: false, index: m).note(noteList[m][3]),
+            MayaItems(
+              mainColor: mainColor,
+              yearIndex: arrangement[0],
+              dayIndex: arrangement[1],
+              newListItem: false,
+              index: m,
+            ).note(noteList[m][3]),
           );
           m++;
         }
@@ -712,7 +776,13 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
         }
         if (arrangements[j] == 3) {
           DayItems().dayItems[arrangement[0]][arrangement[1]].add(
-            MayaItems(mainColor: mainColor, yearIndex: arrangement[0], dayIndex: arrangement[1], newListItem: false, index: o).alarm(
+            MayaItems(
+              mainColor: mainColor,
+              yearIndex: arrangement[0],
+              dayIndex: arrangement[1],
+              newListItem: false,
+              index: o,
+            ).alarm(
               maya_alarm.AlarmSettings(
                 id: alarmList[o][3],
                 dateTime: dateTimeformat.parse(alarmList[o][4]),
@@ -721,7 +791,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 vibrate: alarmList[o][7] == 0 ? false : true,
                 volume: alarmList[o][8],
                 fadeDuration: alarmList[o][9],
-                notificationSettings: maya_alarm.NotificationSettings(title: alarmList[o][10], body: alarmList[o][11]),
+                notificationSettings: maya_alarm.NotificationSettings(
+                  title: alarmList[o][10],
+                  body: alarmList[o][11],
+                ),
                 warningNotificationOnKill: alarmList[o][12] == 0 ? false : true,
               ),
               alarmList[o][13] == 0 ? false : true,
@@ -742,7 +815,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   loadTimeFormat() async {
     Future<Object> timeFormatFuture = readTimeFormat();
-    TimeFormat().setTimeFormat = DateFormat((await timeFormatFuture).toString());
+    TimeFormat().setTimeFormat = DateFormat(
+      (await timeFormatFuture).toString(),
+    );
     switch (TimeFormat().getTimeFormat.pattern) {
       case 'h:mm a':
         isSelected = [true, false];
@@ -819,11 +894,21 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /* ------------------------------------------------------------------------ */
   /* navigateToRingScreen                                                     */
   /*                                                                          */
-  Future<void> navigateToRingScreen(maya_alarm.AlarmSettings alarmSettings) async {
+  Future<void> navigateToRingScreen(
+    maya_alarm.AlarmSettings alarmSettings,
+  ) async {
+    String alarmSnoozeIndex = await readAlarmSnoozeIndex();
+
+    if (!context.mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AlarmRingScreen(mainColor: mainColor, backgroundImage: backgroundImage, alarmSettings: alarmSettings),
+        builder: (context) => AlarmRingScreen(
+          mainColor: mainColor,
+          backgroundImage: backgroundImage,
+          alarmSnoozeIndex: alarmSnoozeIndex,
+          alarmSettings: alarmSettings,
+        ),
       ),
     );
   }
@@ -855,7 +940,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       sNahual = nahual;
       nAngle = 0;
 
-      strTextToneNahual = '${MayaLists().strTone[tone]}\n${MayaLists().strNahual[nahual]}';
+      strTextToneNahual =
+          '${MayaLists().strTone[tone]}\n${MayaLists().strNahual[nahual]}';
 
       sBaktun = baktun;
       sKatun = katun;
@@ -892,10 +978,18 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     int cDay = (xDayTotal + i) % 365;
     if (mayaData.containsKey(cYear)) {
       if (mayaData[cYear]!.containsKey(cDay)) {
-        if (mayaData[cYear]![cDay]!.eventList.any((element) => element.event != null) ||
-            mayaData[cYear]![cDay]!.noteList.any((element) => element != null) ||
-            mayaData[cYear]![cDay]!.taskList.any((element) => element.isChecked == false) ||
-            mayaData[cYear]![cDay]!.alarmList.any((element) => element.isActive == true)) {
+        if (mayaData[cYear]![cDay]!.eventList.any(
+              (element) => element.event != null,
+            ) ||
+            mayaData[cYear]![cDay]!.noteList.any(
+              (element) => element != null,
+            ) ||
+            mayaData[cYear]![cDay]!.taskList.any(
+              (element) => element.isChecked == false,
+            ) ||
+            mayaData[cYear]![cDay]!.alarmList.any(
+              (element) => element.isActive == true,
+            )) {
           return true;
         } else {
           return false;
@@ -921,10 +1015,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       width: sizeSandstones.width,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
-        image: const DecorationImage(image: AssetImage('assets/images/sandstone_tun.jpg'), fit: BoxFit.cover),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/sandstone_tun.jpg'),
+          fit: BoxFit.cover,
+        ),
       ),
       child: Center(
-        child: SizedBox(width: sizeNumbers.width, child: imageToneWhiteFlatBottom[value]),
+        child: SizedBox(
+          width: sizeNumbers.width,
+          child: imageToneWhiteFlatBottom[value],
+        ),
       ),
     );
   }
@@ -951,10 +1051,20 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             SizedBox(
               child: Padding(
                 padding: EdgeInsets.all(size.width * 0.02),
-                child: Image(image: const AssetImage("assets/images/icons/sign.png"), height: size.width * 0.3, width: size.width * 0.3),
+                child: Image(
+                  image: const AssetImage("assets/images/icons/sign.png"),
+                  height: size.width * 0.3,
+                  width: size.width * 0.3,
+                ),
               ),
             ),
-            Divider(color: Colors.white, height: 0, thickness: size.width * 0.003, indent: 0, endIndent: 0),
+            Divider(
+              color: Colors.white,
+              height: 0,
+              thickness: size.width * 0.003,
+              indent: 0,
+              endIndent: 0,
+            ),
             SizedBox(height: size.width * 0.02),
             SizedBox(
               height: size.width * 0.12,
@@ -963,9 +1073,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 side: const BorderSide(color: Colors.white),
                 title: Text(
                   'English'.tr,
-                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: size.width * 0.04,
+                  ),
                 ),
-                secondary: Flag.fromCode(FlagsCode.GB, height: size.width * 0.07, width: size.width * 0.108),
+                secondary: Flag.fromCode(
+                  FlagsCode.GB,
+                  height: size.width * 0.07,
+                  width: size.width * 0.108,
+                ),
                 value: isCheckedEnglish,
                 onChanged: (newValue) {
                   setState(() {
@@ -986,9 +1103,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 side: const BorderSide(color: Colors.white),
                 title: Text(
                   'German'.tr,
-                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: size.width * 0.04,
+                  ),
                 ),
-                secondary: Flag.fromCode(FlagsCode.DE, height: size.width * 0.07, width: size.width * 0.108),
+                secondary: Flag.fromCode(
+                  FlagsCode.DE,
+                  height: size.width * 0.07,
+                  width: size.width * 0.108,
+                ),
                 value: isCheckedGerman,
                 onChanged: (newValue) {
                   setState(() {
@@ -1009,9 +1133,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 side: const BorderSide(color: Colors.white),
                 title: Text(
                   'French'.tr,
-                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: size.width * 0.04,
+                  ),
                 ),
-                secondary: Flag.fromCode(FlagsCode.FR, height: size.width * 0.07, width: size.width * 0.108),
+                secondary: Flag.fromCode(
+                  FlagsCode.FR,
+                  height: size.width * 0.07,
+                  width: size.width * 0.108,
+                ),
                 value: isCheckedFrance,
                 onChanged: (newValue) {
                   setState(() {
@@ -1032,9 +1163,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 side: const BorderSide(color: Colors.white),
                 title: Text(
                   'Spain'.tr,
-                  style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: size.width * 0.04,
+                  ),
                 ),
-                secondary: Flag.fromCode(FlagsCode.ES, height: size.width * 0.07, width: size.width * 0.108),
+                secondary: Flag.fromCode(
+                  FlagsCode.ES,
+                  height: size.width * 0.07,
+                  width: size.width * 0.108,
+                ),
                 value: isCheckedSpain,
                 onChanged: (newValue) {
                   setState(() {
@@ -1051,11 +1189,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             SizedBox(height: size.width * 0.04),
             Center(
               child: ToggleButtons(
-                constraints: BoxConstraints(minHeight: size.width * 0.1, minWidth: size.width * 0.3),
+                constraints: BoxConstraints(
+                  minHeight: size.width * 0.1,
+                  minWidth: size.width * 0.3,
+                ),
                 fillColor: mainColor.withValues(alpha: 0.5),
                 borderColor: Colors.white,
                 selectedBorderColor: Colors.white,
-                borderRadius: BorderRadius.all(Radius.circular(size.width * 0.01)),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(size.width * 0.01),
+                ),
                 isSelected: isSelected,
                 onPressed: (int index) {
                   setState(() {
@@ -1075,11 +1218,17 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 children: <Widget>[
                   Text(
                     '12 ${'Hours'.tr}',
-                    style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: size.width * 0.04,
+                    ),
                   ),
                   Text(
                     '24 ${'Hours'.tr}',
-                    style: TextStyle(color: Colors.white, fontSize: size.width * 0.04),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: size.width * 0.04,
+                    ),
                   ),
                 ],
               ),
@@ -1106,14 +1255,30 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       deleteMainColor();
                     },
                     style: ButtonStyle(
-                      foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
+                      foregroundColor: const WidgetStatePropertyAll(
+                        Colors.white,
+                      ),
+                      backgroundColor: WidgetStateProperty.all(
+                        mainColor.withValues(alpha: 0.5),
+                      ),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
-                      side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
-                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
+                      side: WidgetStateProperty.all(
+                        const BorderSide(color: Colors.white, width: 1),
+                      ),
+                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.01,
+                          ),
+                        ),
+                      ),
                       overlayColor: WidgetStateProperty.all(mainColor),
                     ),
-                    child: SvgPicture.asset("assets/vector/rby_icon.svg", height: size.width * 0.08, width: size.width * 0.08),
+                    child: SvgPicture.asset(
+                      "assets/vector/rby_icon.svg",
+                      height: size.width * 0.08,
+                      width: size.width * 0.08,
+                    ),
                   ),
                 ),
                 SizedBox(width: size.width * 0.06),
@@ -1122,38 +1287,124 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   width: size.width * 0.2,
                   child: ElevatedButton(
                     onPressed: () async {
-                      const params = OpenFileDialogParams(dialogType: OpenFileDialogType.image, sourceType: SourceType.photoLibrary);
-                      bgFilePath = await FlutterFileDialog.pickFile(params: params);
-                      if (bgFilePath != null) {
-                        String ext = bgFilePath!.split('.').last;
-                        if (ext == 'jpg' || ext == 'jpeg' || ext == 'png') {
-                          saveBgFilePath(bgFilePath!);
-                          backgroundImage = FileImage(File(bgFilePath!));
-                        } else {
-                          if (!context.mounted) return;
-                          showImageFileFormatDialog(context, mainColor, size);
-                        }
+                      FilePickerResult? result = await FilePicker.platform
+                          .pickFiles(
+                            type: FileType.custom,
+                            allowedExtensions: ['jpg', 'png'],
+                          );
+                      if (result != null) {
+                        bgFilePath = result.files.first.path!;
+                        saveBgFilePath(bgFilePath);
+                        backgroundImage = FileImage(File(bgFilePath));
                       }
                     },
                     onLongPress: () async {
-                      backgroundImage = const AssetImage('assets/images/leaves.jpg');
+                      backgroundImage = const AssetImage(
+                        'assets/images/leaves.jpg',
+                      );
                       deleteBgImagePath();
                     },
                     style: ButtonStyle(
-                      foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
+                      foregroundColor: const WidgetStatePropertyAll(
+                        Colors.white,
+                      ),
+                      backgroundColor: WidgetStateProperty.all(
+                        mainColor.withValues(alpha: 0.5),
+                      ),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
-                      side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
-                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
+                      side: WidgetStateProperty.all(
+                        const BorderSide(color: Colors.white, width: 1),
+                      ),
+                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.01,
+                          ),
+                        ),
+                      ),
                       overlayColor: WidgetStateProperty.all(mainColor),
                     ),
-                    child: SvgPicture.asset("assets/vector/image_icon.svg", height: size.width * 0.08, width: size.width * 0.08),
+                    child: SvgPicture.asset(
+                      "assets/vector/image_icon.svg",
+                      height: size.width * 0.08,
+                      width: size.width * 0.08,
+                    ),
                   ),
                 ),
               ],
             ),
             SizedBox(height: size.width * 0.04),
-            SizedBox(height: size.height - statusBarHeight - navigationBarHeight - size.width * 1.68),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  height: size.width * 0.1,
+                  width: size.width * 0.2,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final String customAlarmSoundPath =
+                          (await readCustomAlarmSoundPath());
+                      final String alarmSoundIndex =
+                          (await readAlarmSoundIndex());
+                      final String globalAlarmSoundVolume =
+                          (await readGlobalAlarmSoundVolume());
+                      final String alarmSnoozeIndex =
+                          (await readAlarmSnoozeIndex());
+
+                      if (!context.mounted) return;
+                      Navigator.push(
+                        context,
+                        PageRouteBuilder(
+                          opaque: false,
+                          pageBuilder: (BuildContext context, __, _) =>
+                              AlarmSet(
+                                backgroundImage: backgroundImage,
+                                mainColor: mainColor,
+                                alarmSoundIndex: alarmSoundIndex,
+                                customAlarmSoundPath: customAlarmSoundPath,
+                                globalAlarmSoundVolume: globalAlarmSoundVolume,
+                                alarmSnoozeIndex: alarmSnoozeIndex,
+                              ),
+                        ),
+                      );
+                    },
+                    style: ButtonStyle(
+                      minimumSize: WidgetStateProperty.all(Size.zero),
+                      padding: WidgetStateProperty.all(EdgeInsets.zero),
+                      foregroundColor: const WidgetStatePropertyAll(
+                        Colors.white,
+                      ),
+                      backgroundColor: WidgetStateProperty.all(
+                        mainColor.withValues(alpha: 0.5),
+                      ),
+                      shadowColor: WidgetStateProperty.all(Colors.transparent),
+                      side: WidgetStateProperty.all(
+                        const BorderSide(color: Colors.white, width: 1),
+                      ),
+                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.01,
+                          ),
+                        ),
+                      ),
+                      overlayColor: WidgetStateProperty.all(mainColor),
+                    ),
+                    child: SvgPicture.asset(
+                      "assets/vector/bell_icon.svg",
+                      height: size.width * 0.08,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(
+              height:
+                  size.height -
+                  statusBarHeight -
+                  navigationBarHeight -
+                  size.width * 1.78,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1208,7 +1459,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     child: IconButton(
                       padding: const EdgeInsets.all(10),
                       onPressed: () {
-                        _launchUrl('https://matrix.to/#/@morgenfrost:matrix.org');
+                        _launchUrl(
+                          'https://matrix.to/#/@morgenfrost:matrix.org',
+                        );
                       },
                       icon: Image.asset('assets/images/icons/matrix.png'),
                     ),
@@ -1251,7 +1504,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     child: IconButton(
                       padding: const EdgeInsets.all(10),
                       onPressed: () {
-                        _launchUrl('https://www.paypal.com/donate/?hosted_button_id=L4F6W8ATK42K2');
+                        _launchUrl(
+                          'https://www.paypal.com/donate/?hosted_button_id=L4F6W8ATK42K2',
+                        );
                       },
                       icon: Image.asset('assets/images/icons/paypal.png'),
                     ),
@@ -1272,7 +1527,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       onPressed: () {
                         _launchUrl('https://buymeacoffee.com/morgenfrost');
                       },
-                      icon: Image.asset('assets/images/icons/buy-me-a-coffee.png'),
+                      icon: Image.asset(
+                        'assets/images/icons/buy-me-a-coffee.png',
+                      ),
                     ),
                   ),
                 ),
@@ -1327,20 +1584,39 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     onPressed: _launchGitLab,
                     style: ButtonStyle(
                       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                      foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
+                      foregroundColor: const WidgetStatePropertyAll(
+                        Colors.white,
+                      ),
+                      backgroundColor: WidgetStateProperty.all(
+                        mainColor.withValues(alpha: 0.5),
+                      ),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
-                      side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
-                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
+                      side: WidgetStateProperty.all(
+                        const BorderSide(color: Colors.white, width: 1),
+                      ),
+                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.01,
+                          ),
+                        ),
+                      ),
                       overlayColor: WidgetStateProperty.all(mainColor),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SvgPicture.asset("assets/vector/gitlab.svg", height: size.width * 0.06, width: size.width * 0.06),
+                        SvgPicture.asset(
+                          "assets/vector/gitlab.svg",
+                          height: size.width * 0.06,
+                          width: size.width * 0.06,
+                        ),
                         SizedBox(width: size.width * 0.01),
-                        Text('GitLab', style: TextStyle(fontSize: size.width * 0.034)),
+                        Text(
+                          'GitLab',
+                          style: TextStyle(fontSize: size.width * 0.034),
+                        ),
                       ],
                     ),
                   ),
@@ -1352,15 +1628,30 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   child: ElevatedButton(
                     style: ButtonStyle(
                       padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                      foregroundColor: const WidgetStatePropertyAll(Colors.white),
-                      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
+                      foregroundColor: const WidgetStatePropertyAll(
+                        Colors.white,
+                      ),
+                      backgroundColor: WidgetStateProperty.all(
+                        mainColor.withValues(alpha: 0.5),
+                      ),
                       shadowColor: WidgetStateProperty.all(Colors.transparent),
-                      side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
-                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.01))),
+                      side: WidgetStateProperty.all(
+                        const BorderSide(color: Colors.white, width: 1),
+                      ),
+                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.01,
+                          ),
+                        ),
+                      ),
                       overlayColor: WidgetStateProperty.all(mainColor),
                     ),
                     onPressed: _launchPrivacyPolicy,
-                    child: Text('Privacy Policy', style: TextStyle(fontSize: size.width * 0.034)),
+                    child: Text(
+                      'Privacy Policy',
+                      style: TextStyle(fontSize: size.width * 0.034),
+                    ),
                   ),
                 ),
               ],
@@ -1389,90 +1680,190 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       //
       // TODO: calculate the size based on the display size
       sizeSettings = const Size(16, 120);
-      posSettings = Position(statusBarHeight + 10, size.width - sizeSettings.width);
+      posSettings = Position(
+        statusBarHeight + 10,
+        size.width - sizeSettings.width,
+      );
       //
       sizeBoxTime = Size(size.width * 0.52, size.width * 0.1);
-      posBoxTime = Position(size.height / 2 - size.width * 0.84, size.width - sizeBoxTime.width - size.width * 0.4);
+      posBoxTime = Position(
+        size.height / 2 - size.width * 0.84,
+        size.width - sizeBoxTime.width - size.width * 0.4,
+      );
       //
       sizeIconNotification = size.width * 0.067;
       //
       sizePaddingNotificationTime = size.width * 0.014;
       //
-      textStyleTime = TextStyle(color: Colors.white, fontSize: size.width * 0.06, fontWeight: FontWeight.normal);
+      textStyleTime = TextStyle(
+        color: Colors.white,
+        fontSize: size.width * 0.06,
+        fontWeight: FontWeight.normal,
+      );
       //
-      sizeSandstoneFormTop = Size(size.width * 0.776591667, size.width * 0.417247222);
-      posSandstoneFormTop = Position(size.height / 2 - size.width * 0.793058333, size.width - size.width * 0.949322222);
+      sizeSandstoneFormTop = Size(
+        size.width * 0.776591667,
+        size.width * 0.417247222,
+      );
+      posSandstoneFormTop = Position(
+        size.height / 2 - size.width * 0.793058333,
+        size.width - size.width * 0.949322222,
+      );
       //
-      sizeShapeRightTop = Size(size.width * 0.403827667, size.width * 0.317301957);
-      posShapeRightTop = Position(size.height / 2 - size.width * 0.748390489, size.width - size.width * 0.602768191);
+      sizeShapeRightTop = Size(
+        size.width * 0.403827667,
+        size.width * 0.317301957,
+      );
+      posShapeRightTop = Position(
+        size.height / 2 - size.width * 0.748390489,
+        size.width - size.width * 0.602768191,
+      );
       //
-      sizeSandstoneFormBottom = Size(size.width * 0.776591667, size.width * 0.417247222);
-      posSandstoneFormBottom = Position(size.height / 2 + size.width * 0.375811111, size.width - size.width * 0.949322222);
+      sizeSandstoneFormBottom = Size(
+        size.width * 0.776591667,
+        size.width * 0.417247222,
+      );
+      posSandstoneFormBottom = Position(
+        size.height / 2 + size.width * 0.375811111,
+        size.width - size.width * 0.949322222,
+      );
       //
-      sizeShapeRightBottom = Size(size.width * 0.403827667, size.width * 0.317301957);
-      posShapeRightBottom = Position(size.height / 2 + size.width * 0.431143267, size.width - size.width * 0.602768191);
+      sizeShapeRightBottom = Size(
+        size.width * 0.403827667,
+        size.width * 0.317301957,
+      );
+      posShapeRightBottom = Position(
+        size.height / 2 + size.width * 0.431143267,
+        size.width - size.width * 0.602768191,
+      );
       //
-      sizeWheelNahuales = Size(size.width * 1.092592593, size.width * 1.092592593);
-      posWheelNahuales = Position((size.height - sizeWheelNahuales.height) / 2, size.width - sizeWheelNahuales.width - size.width * 0.113888889);
+      sizeWheelNahuales = Size(
+        size.width * 1.092592593,
+        size.width * 1.092592593,
+      );
+      posWheelNahuales = Position(
+        (size.height - sizeWheelNahuales.height) / 2,
+        size.width - sizeWheelNahuales.width - size.width * 0.113888889,
+      );
       //
       sizeSignNahual = Size(size.width * 0.128, size.width * 0.117333333);
       offsetSignNahual = Offset(-size.width * 0.435995852, 0);
       //
-      sizeWheelHaab = Size(size.width * 18.503703704, size.width * 18.503703704);
-      posWheelHaab = Position((size.height - sizeWheelHaab.height) / 2, size.width - size.width * 0.155555556);
+      sizeWheelHaab = Size(
+        size.width * 18.503703704,
+        size.width * 18.503703704,
+      );
+      posWheelHaab = Position(
+        (size.height - sizeWheelHaab.height) / 2,
+        size.width - size.width * 0.155555556,
+      );
       //
-      sizeSectionFieldWinal = Size(size.width * 9.251851852, size.width * 3.169558333);
+      sizeSectionFieldWinal = Size(
+        size.width * 9.251851852,
+        size.width * 3.169558333,
+      );
       posSectionFieldWinal = Position(size.width * 7.667072685, 0);
-      sizeSectionWinal = Size(size.width * 0.375630556, size.width * 3.169558333);
+      sizeSectionWinal = Size(
+        size.width * 0.375630556,
+        size.width * 3.169558333,
+      );
       offsetSectionFieldWinal = Offset(size.width * 4.625925926, 0);
       //
       sizeImageToneWhiteFlatCenter = Size(size.width * 0.086111111, 0);
-      posImageToneWhiteFlatCenter = Position(size.width * 1.557425, size.width * 0.009702778);
+      posImageToneWhiteFlatCenter = Position(
+        size.width * 1.557425,
+        size.width * 0.009702778,
+      );
       offsetImageToneWhiteFlatCenter = Offset(size.width * 9.199093519, 0);
       //
       sizeBoxTextWinal = Size(size.width * 0.166666667, size.width * 0.05);
-      posBoxTextWinal = Position(size.width * 1.501447222, size.width * 0.099958333);
+      posBoxTextWinal = Position(
+        size.width * 1.501447222,
+        size.width * 0.099958333,
+      );
       offsetBoxTextWinal = Offset(size.width * 9.126893519, 0);
       //
-      sizeSectionFieldWinalWayeb = Size(size.width * 9.251851852, size.width * 0.796069444);
+      sizeSectionFieldWinalWayeb = Size(
+        size.width * 9.251851852,
+        size.width * 0.796069444,
+      );
       posSectionFieldWinalWayeb = Position(size.width * 8.853816667, 0);
-      sizeSectionWinalWayeb = Size(size.width * 0.260044444, size.width * 0.796069444);
+      sizeSectionWinalWayeb = Size(
+        size.width * 0.260044444,
+        size.width * 0.796069444,
+      );
       offsetSectionFieldWinalWayeb = Offset(size.width * 4.625925926, 0);
       //
       sizeImageToneWhiteFlatCenterWayeb = Size(size.width * 0.086111111, 0);
-      posImageToneWhiteFlatCenterWayeb = Position(size.width * 0.370680556, size.width * 0.009702778);
+      posImageToneWhiteFlatCenterWayeb = Position(
+        size.width * 0.370680556,
+        size.width * 0.009702778,
+      );
       offsetImageToneWhiteFlatCenterWayeb = Offset(size.width * 9.199093519, 0);
       //
       sizeBoxTextWinalWayeb = Size(size.width * 0.166666667, size.width * 0.05);
-      posBoxTextWinalWayeb = Position(size.width * 0.314702778, size.width * 0.099958333);
+      posBoxTextWinalWayeb = Position(
+        size.width * 0.314702778,
+        size.width * 0.099958333,
+      );
       offsetBoxTextWinalWayeb = Offset(size.width * 9.126893519, 0);
       //
-      textStyleStrWinal = TextStyle(color: Colors.white, fontSize: size.width * 0.044444444);
+      textStyleStrWinal = TextStyle(
+        color: Colors.white,
+        fontSize: size.width * 0.044444444,
+      );
       //
       sizeFrame = Size(size.width * 0.099958333, size.width * 0.099958333);
-      posFrame = Position(sizeWheelHaab.height / 2 - size.width * 0.049980556, size.width * 0.002777778);
+      posFrame = Position(
+        sizeWheelHaab.height / 2 - size.width * 0.049980556,
+        size.width * 0.002777778,
+      );
       offsetFrame = Offset(size.width * 9.199093519, 0);
       //
-      sizeSandstoneMoon = Size(size.width * 0.398594444, size.width * 0.629252778);
-      posSandstoneMoon = Position((size.height - size.width * 0.629252778) / 2, size.width - size.width * 0.977588889);
+      sizeSandstoneMoon = Size(
+        size.width * 0.398594444,
+        size.width * 0.629252778,
+      );
+      posSandstoneMoon = Position(
+        (size.height - size.width * 0.629252778) / 2,
+        size.width - size.width * 0.977588889,
+      );
       //
-      sizeButtonReset = Size(size.width * 0.274891667, size.width * 0.581611111);
-      posButtonReset = Position((size.height - size.width * 0.581611111) / 2, size.width - size.width * 0.954027778);
+      sizeButtonReset = Size(
+        size.width * 0.274891667,
+        size.width * 0.581611111,
+      );
+      posButtonReset = Position(
+        (size.height - size.width * 0.581611111) / 2,
+        size.width - size.width * 0.954027778,
+      );
       //
       sizeWheelTones = Size(size.width * 0.496296296, size.width * 0.496296296);
-      posWheelTones = Position((size.height - sizeWheelTones.height) / 2, size.width - sizeWheelTones.width - size.width * 0.277777778);
+      posWheelTones = Position(
+        (size.height - sizeWheelTones.height) / 2,
+        size.width - sizeWheelTones.width - size.width * 0.277777778,
+      );
       //
       sizeSignTone = Size(size.width * 0.048, size.width * 0.1);
       offsetSignTone = Offset(-size.width * 0.201733333, 0);
       //
       sizeBoxSeasons = Size(size.width * 0.496296296, size.width * 0.496296296);
-      posBoxSeasons = Position((size.height - sizeBoxSeasons.height) / 2, size.width - sizeBoxSeasons.width - size.width * 0.277777778);
+      posBoxSeasons = Position(
+        (size.height - sizeBoxSeasons.height) / 2,
+        size.width - sizeBoxSeasons.width - size.width * 0.277777778,
+      );
       //
       sizeMoon = size.width * 0.231965889;
-      posMoon = Position((size.height - sizeMoon) / 2, size.width - sizeMoon - size.width * 0.409942981);
+      posMoon = Position(
+        (size.height - sizeMoon) / 2,
+        size.width - sizeMoon - size.width * 0.409942981,
+      );
       //
       sizeBoxSolsticesEquinoxes = size.width * 0.269727778;
-      posBoxSolsticesEquinoxes = Position((size.height - sizeBoxSolsticesEquinoxes) / 2, size.width - sizeBoxSolsticesEquinoxes - size.width * 0.391062037);
+      posBoxSolsticesEquinoxes = Position(
+        (size.height - sizeBoxSolsticesEquinoxes) / 2,
+        size.width - sizeBoxSolsticesEquinoxes - size.width * 0.391062037,
+      );
       //
       paddingBoxSolsticesEquinoxes = EdgeInsets.all(size.width * 0.072222222);
       mainAxisSpacingBoxSolsticesEquinoxes = size.width * 0.066666667;
@@ -1482,122 +1873,305 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       paddingCircleSeason = EdgeInsets.all(size.width * 0.077);
       offsetCircleSeason = Offset(0, size.width * 0.1396);
       //
-      sizeButtonRelationship = Size(size.width * 0.214533333, size.width * 0.102897222);
-      posButtonRelationship = Position(size.height / 2 - size.width * 0.659097222, size.width - size.width * 0.926025);
+      sizeButtonRelationship = Size(
+        size.width * 0.214533333,
+        size.width * 0.102897222,
+      );
+      posButtonRelationship = Position(
+        size.height / 2 - size.width * 0.659097222,
+        size.width - size.width * 0.926025,
+      );
       //
-      sizeButtonTheYear = Size(size.width * 0.207738889, size.width * 0.192205556);
-      posButtonTheYear = Position(size.height / 2 - size.width * 0.692102778, size.width - size.width * 0.441625);
+      sizeButtonTheYear = Size(
+        size.width * 0.207738889,
+        size.width * 0.192205556,
+      );
+      posButtonTheYear = Position(
+        size.height / 2 - size.width * 0.692102778,
+        size.width - size.width * 0.441625,
+      );
       //
-      sizeButtonDateCalculator = Size(size.width * 0.214533333, size.width * 0.102897222);
-      posButtonDateCalculator = Position(size.height / 2 + size.width * 0.556369444, size.width - size.width * 0.926025);
+      sizeButtonDateCalculator = Size(
+        size.width * 0.214533333,
+        size.width * 0.102897222,
+      );
+      posButtonDateCalculator = Position(
+        size.height / 2 + size.width * 0.556369444,
+        size.width - size.width * 0.926025,
+      );
       //
-      sizeButtonCholqij = Size(size.width * 0.207738889, size.width * 0.192205556);
-      posButtonCholqij = Position(size.height / 2 + size.width * 0.500066667, size.width - size.width * 0.441625);
+      sizeButtonCholqij = Size(
+        size.width * 0.207738889,
+        size.width * 0.192205556,
+      );
+      posButtonCholqij = Position(
+        size.height / 2 + size.width * 0.500066667,
+        size.width - size.width * 0.441625,
+      );
       //5
-      sizeBoxTextToneNahual = Size(size.width * 0.269727778, size.width * 0.269727778);
-      posBoxTextToneNahual = Position((size.height - sizeBoxTextToneNahual.height) / 2, size.width - sizeBoxTextToneNahual.width - size.width * 0.391062037);
+      sizeBoxTextToneNahual = Size(
+        size.width * 0.269727778,
+        size.width * 0.269727778,
+      );
+      posBoxTextToneNahual = Position(
+        (size.height - sizeBoxTextToneNahual.height) / 2,
+        size.width - sizeBoxTextToneNahual.width - size.width * 0.391062037,
+      );
       //
-      textStyleToneNahual = TextStyle(color: Color.lerp(mainColor, Colors.black, 0.74)!, fontSize: size.width * 0.044, height: size.width * 0.0028);
+      textStyleToneNahual = TextStyle(
+        color: Color.lerp(mainColor, Colors.black, 0.74)!,
+        fontSize: size.width * 0.044,
+        height: size.width * 0.0028,
+      );
       //
-      sizeBoxLongCount = Size(size.width * 0.738888889, size.width * 0.138888889);
-      posBoxLongCount = Position(size.height - size.width * 0.152777778, size.width - size.width * 0.927777778);
+      sizeBoxLongCount = Size(
+        size.width * 0.738888889,
+        size.width * 0.138888889,
+      );
+      posBoxLongCount = Position(
+        size.height - size.width * 0.152777778,
+        size.width - size.width * 0.927777778,
+      );
       sizeSandstones = Size(size.width * 0.138888889, size.width * 0.138888889);
       sizeNumbers = Size(size.width * 0.111111111, 0);
       paddingSandstones = EdgeInsets.only(right: size.width * 0.011111111);
-      paddingNumbersBaktun = EdgeInsets.fromLTRB(size.width * 0.013888889, 0, size.width * 0.019444444, 0);
-      paddingNumbersKatun = EdgeInsets.fromLTRB(size.width * 0.019444444, 0, size.width * 0.019444444, 0);
-      paddingNumbersTun = EdgeInsets.fromLTRB(size.width * 0.019444444, 0, size.width * 0.019444444, 0);
-      paddingNumbersWinal = EdgeInsets.fromLTRB(size.width * 0.019444444, 0, size.width * 0.019444444, 0);
-      paddingNumbersKin = EdgeInsets.fromLTRB(size.width * 0.019444444, 0, size.width * 0.013888889, 0);
+      paddingNumbersBaktun = EdgeInsets.fromLTRB(
+        size.width * 0.013888889,
+        0,
+        size.width * 0.019444444,
+        0,
+      );
+      paddingNumbersKatun = EdgeInsets.fromLTRB(
+        size.width * 0.019444444,
+        0,
+        size.width * 0.019444444,
+        0,
+      );
+      paddingNumbersTun = EdgeInsets.fromLTRB(
+        size.width * 0.019444444,
+        0,
+        size.width * 0.019444444,
+        0,
+      );
+      paddingNumbersWinal = EdgeInsets.fromLTRB(
+        size.width * 0.019444444,
+        0,
+        size.width * 0.019444444,
+        0,
+      );
+      paddingNumbersKin = EdgeInsets.fromLTRB(
+        size.width * 0.019444444,
+        0,
+        size.width * 0.013888889,
+        0,
+      );
       //
     } else {
       //
       // TODO: calculate the size based on the display size
       sizeSettings = const Size(16, 120);
-      posSettings = Position(statusBarHeight + 10, size.width - sizeSettings.width);
+      posSettings = Position(
+        statusBarHeight + 10,
+        size.width - sizeSettings.width,
+      );
       //
       sizeBoxTime = Size(size.height * 0.270520231, size.height * 0.052023121);
-      posBoxTime = Position(size.height / 2 - size.height * 0.436994220, size.width - sizeBoxTime.width - size.height * 0.208092486);
+      posBoxTime = Position(
+        size.height / 2 - size.height * 0.436994220,
+        size.width - sizeBoxTime.width - size.height * 0.208092486,
+      );
       //
       sizeIconNotification = size.height * 0.034855491;
       //
       sizePaddingNotificationTime = size.height * 0.007283237;
       //
-      textStyleTime = TextStyle(color: Colors.white, fontSize: size.height * 0.031213873, fontWeight: FontWeight.normal);
+      textStyleTime = TextStyle(
+        color: Colors.white,
+        fontSize: size.height * 0.031213873,
+        fontWeight: FontWeight.normal,
+      );
       //
-      sizeSandstoneFormTop = Size(size.height * 0.404007225, size.height * 0.217065029);
-      posSandstoneFormTop = Position(size.height / 2 - size.height * 0.412573699, size.width - size.height * 0.493867052);
+      sizeSandstoneFormTop = Size(
+        size.height * 0.404007225,
+        size.height * 0.217065029,
+      );
+      posSandstoneFormTop = Position(
+        size.height / 2 - size.height * 0.412573699,
+        size.width - size.height * 0.493867052,
+      );
       //
-      sizeShapeRightTop = Size(size.height * 0.210083757, size.height * 0.1650703825);
-      posShapeRightTop = Position(size.height / 2 - size.height * 0.389336093, size.width - size.height * 0.313578828);
+      sizeShapeRightTop = Size(
+        size.height * 0.210083757,
+        size.height * 0.1650703825,
+      );
+      posShapeRightTop = Position(
+        size.height / 2 - size.height * 0.389336093,
+        size.width - size.height * 0.313578828,
+      );
       //
-      sizeSandstoneFormBottom = Size(size.height * 0.404007225, size.height * 0.217065029);
-      posSandstoneFormBottom = Position(size.height / 2 + size.height * 0.195508671, size.width - size.height * 0.493867052);
+      sizeSandstoneFormBottom = Size(
+        size.height * 0.404007225,
+        size.height * 0.217065029,
+      );
+      posSandstoneFormBottom = Position(
+        size.height / 2 + size.height * 0.195508671,
+        size.width - size.height * 0.493867052,
+      );
       //
-      sizeShapeRightBottom = Size(size.height * 0.210083757, size.height * 0.1650703825);
-      posShapeRightBottom = Position(size.height / 2 + size.height * 0.224294185, size.width - size.height * 0.313578828);
+      sizeShapeRightBottom = Size(
+        size.height * 0.210083757,
+        size.height * 0.1650703825,
+      );
+      posShapeRightBottom = Position(
+        size.height / 2 + size.height * 0.224294185,
+        size.width - size.height * 0.313578828,
+      );
       //
-      sizeWheelNahuales = Size(size.height * 0.568400771, size.height * 0.568400771);
-      posWheelNahuales = Position((size.height - sizeWheelNahuales.height) / 2, size.width - sizeWheelNahuales.width - size.height * 0.059248555);
+      sizeWheelNahuales = Size(
+        size.height * 0.568400771,
+        size.height * 0.568400771,
+      );
+      posWheelNahuales = Position(
+        (size.height - sizeWheelNahuales.height) / 2,
+        size.width - sizeWheelNahuales.width - size.height * 0.059248555,
+      );
       //
-      sizeSignNahual = Size(size.height * 0.066589595, size.height * 0.061040462);
+      sizeSignNahual = Size(
+        size.height * 0.066589595,
+        size.height * 0.061040462,
+      );
       offsetSignNahual = Offset(-size.height * 0.226818651, 0);
       //
-      sizeWheelHaab = Size(size.height * 9.626204239, size.height * 9.626204239);
-      posWheelHaab = Position((size.height - sizeWheelHaab.height) / 2, size.width - size.height * 0.080924855);
+      sizeWheelHaab = Size(
+        size.height * 9.626204239,
+        size.height * 9.626204239,
+      );
+      posWheelHaab = Position(
+        (size.height - sizeWheelHaab.height) / 2,
+        size.width - size.height * 0.080924855,
+      );
       //
-      sizeSectionFieldWinal = Size(size.height * 4.813102119, size.height * 1.648903179);
+      sizeSectionFieldWinal = Size(
+        size.height * 4.813102119,
+        size.height * 1.648903179,
+      );
       posSectionFieldWinal = Position(size.height * 3.98865053, 0);
-      sizeSectionWinal = Size(size.height * 0.19541474, size.height * 1.648903179);
+      sizeSectionWinal = Size(
+        size.height * 0.19541474,
+        size.height * 1.648903179,
+      );
       offsetSectionFieldWinal = Offset(size.height * 2.40655106, 0);
       //
       sizeImageToneWhiteFlatCenter = Size(size.height * 0.044797688, 0);
-      posImageToneWhiteFlatCenter = Position(size.height * 0.810221098, size.height * 0.005047688);
+      posImageToneWhiteFlatCenter = Position(
+        size.height * 0.810221098,
+        size.height * 0.005047688,
+      );
       offsetImageToneWhiteFlatCenter = Offset(size.height * 4.785655588, 0);
       //
-      sizeBoxTextWinal = Size(size.height * 0.086705202, size.height * 0.026011561);
-      posBoxTextWinal = Position(size.height * 0.781099711, size.height * 0.052001445);
+      sizeBoxTextWinal = Size(
+        size.height * 0.086705202,
+        size.height * 0.026011561,
+      );
+      posBoxTextWinal = Position(
+        size.height * 0.781099711,
+        size.height * 0.052001445,
+      );
       offsetBoxTextWinal = Offset(size.height * 4.748094894, 0);
       //
-      sizeSectionFieldWinalWayeb = Size(size.height * 4.813102119, size.height * 0.414140173);
+      sizeSectionFieldWinalWayeb = Size(
+        size.height * 4.813102119,
+        size.height * 0.414140173,
+      );
       posSectionFieldWinalWayeb = Position(size.height * 4.606031792, 0);
-      sizeSectionWinalWayeb = Size(size.height * 0.135283237, size.height * 0.414140173);
+      sizeSectionWinalWayeb = Size(
+        size.height * 0.135283237,
+        size.height * 0.414140173,
+      );
       offsetSectionFieldWinalWayeb = Offset(size.height * 2.40655106, 0);
       //
       sizeImageToneWhiteFlatCenterWayeb = Size(size.height * 0.044797688, 0);
-      posImageToneWhiteFlatCenterWayeb = Position(size.height * 0.192839595, size.height * 0.005047688);
-      offsetImageToneWhiteFlatCenterWayeb = Offset(size.height * 4.785655588, 0);
+      posImageToneWhiteFlatCenterWayeb = Position(
+        size.height * 0.192839595,
+        size.height * 0.005047688,
+      );
+      offsetImageToneWhiteFlatCenterWayeb = Offset(
+        size.height * 4.785655588,
+        0,
+      );
       //
-      sizeBoxTextWinalWayeb = Size(size.height * 0.086705202, size.height * 0.026011561);
-      posBoxTextWinalWayeb = Position(size.height * 0.163718208, size.height * 0.052001445);
+      sizeBoxTextWinalWayeb = Size(
+        size.height * 0.086705202,
+        size.height * 0.026011561,
+      );
+      posBoxTextWinalWayeb = Position(
+        size.height * 0.163718208,
+        size.height * 0.052001445,
+      );
       offsetBoxTextWinalWayeb = Offset(size.height * 4.748094894, 0);
       //
-      textStyleStrWinal = TextStyle(color: Colors.white, fontSize: size.height * 0.023121387);
+      textStyleStrWinal = TextStyle(
+        color: Colors.white,
+        fontSize: size.height * 0.023121387,
+      );
       //
       sizeFrame = Size(size.height * 0.052001445, size.height * 0.052001445);
-      posFrame = Position(sizeWheelHaab.height / 2 - size.height * 0.026001445, size.height * 0.001445087);
+      posFrame = Position(
+        sizeWheelHaab.height / 2 - size.height * 0.026001445,
+        size.height * 0.001445087,
+      );
       offsetFrame = Offset(size.height * 4.785655588, 0);
       //
-      sizeSandstoneMoon = Size(size.height * 0.207361272, size.height * 0.327356936);
-      posSandstoneMoon = Position((size.height - size.height * 0.327356936) / 2, size.width - size.height * 0.508572254);
+      sizeSandstoneMoon = Size(
+        size.height * 0.207361272,
+        size.height * 0.327356936,
+      );
+      posSandstoneMoon = Position(
+        (size.height - size.height * 0.327356936) / 2,
+        size.width - size.height * 0.508572254,
+      );
       //
-      sizeButtonReset = Size(size.height * 0.143007225, size.height * 0.302572254);
-      posButtonReset = Position((size.height - size.height * 0.302572254) / 2, size.width - size.height * 0.496315029);
+      sizeButtonReset = Size(
+        size.height * 0.143007225,
+        size.height * 0.302572254,
+      );
+      posButtonReset = Position(
+        (size.height - size.height * 0.302572254) / 2,
+        size.width - size.height * 0.496315029,
+      );
       //
-      sizeWheelTones = Size(size.height * 0.258188825, size.height * 0.258188825);
-      posWheelTones = Position((size.height - sizeWheelTones.height) / 2, size.width - sizeWheelTones.width - size.height * 0.144508671);
+      sizeWheelTones = Size(
+        size.height * 0.258188825,
+        size.height * 0.258188825,
+      );
+      posWheelTones = Position(
+        (size.height - sizeWheelTones.height) / 2,
+        size.width - sizeWheelTones.width - size.height * 0.144508671,
+      );
       //
       sizeSignTone = Size(size.height * 0.024971098, size.height * 0.052023121);
       offsetSignTone = Offset(-size.height * 0.104947977, 0);
       //
-      sizeBoxSeasons = Size(size.height * 0.258188825, size.height * 0.258188825);
-      posBoxSeasons = Position((size.height - sizeBoxSeasons.height) / 2, size.width - sizeBoxSeasons.width - size.height * 0.144508671);
+      sizeBoxSeasons = Size(
+        size.height * 0.258188825,
+        size.height * 0.258188825,
+      );
+      posBoxSeasons = Position(
+        (size.height - sizeBoxSeasons.height) / 2,
+        size.width - sizeBoxSeasons.width - size.height * 0.144508671,
+      );
       //
       sizeMoon = size.height * 0.120675896;
-      posMoon = Position((size.height - sizeMoon) / 2, size.width - sizeMoon - size.height * 0.213265135);
+      posMoon = Position(
+        (size.height - sizeMoon) / 2,
+        size.width - sizeMoon - size.height * 0.213265135,
+      );
       //
       sizeBoxSolsticesEquinoxes = size.width * 0.140320809;
-      posBoxSolsticesEquinoxes = Position((size.height - sizeBoxSolsticesEquinoxes) / 2, size.width - sizeBoxSolsticesEquinoxes - size.width * 0.203442678);
+      posBoxSolsticesEquinoxes = Position(
+        (size.height - sizeBoxSolsticesEquinoxes) / 2,
+        size.width - sizeBoxSolsticesEquinoxes - size.width * 0.203442678,
+      );
       //
       paddingBoxSolsticesEquinoxes = EdgeInsets.all(size.height * 0.037572254);
       mainAxisSpacingBoxSolsticesEquinoxes = size.height * 0.034682081;
@@ -1607,40 +2181,110 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       paddingCircleSeason = EdgeInsets.all(size.height * 0.040058);
       offsetCircleSeason = Offset(0, size.height * 0.072624);
       //
-      sizeButtonRelationship = Size(size.height * 0.111606936, size.height * 0.053530347);
-      posButtonRelationship = Position(size.height / 2 - size.height * 0.342882948, size.width - size.height * 0.48174711);
+      sizeButtonRelationship = Size(
+        size.height * 0.111606936,
+        size.height * 0.053530347,
+      );
+      posButtonRelationship = Position(
+        size.height / 2 - size.height * 0.342882948,
+        size.width - size.height * 0.48174711,
+      );
       //
-      sizeButtonTheYear = Size(size.height * 0.108072254, size.height * 0.099991329);
-      posButtonTheYear = Position(size.height / 2 - size.height * 0.360053468, size.width - size.height * 0.22974711);
+      sizeButtonTheYear = Size(
+        size.height * 0.108072254,
+        size.height * 0.099991329,
+      );
+      posButtonTheYear = Position(
+        size.height / 2 - size.height * 0.360053468,
+        size.width - size.height * 0.22974711,
+      );
       //
-      sizeButtonDateCalculator = Size(size.height * 0.111606936, size.height * 0.053530347);
-      posButtonDateCalculator = Position(size.height / 2 + size.height * 0.289440751, size.width - size.height * 0.48174711);
+      sizeButtonDateCalculator = Size(
+        size.height * 0.111606936,
+        size.height * 0.053530347,
+      );
+      posButtonDateCalculator = Position(
+        size.height / 2 + size.height * 0.289440751,
+        size.width - size.height * 0.48174711,
+      );
       //
-      sizeButtonCholqij = Size(size.height * 0.108072254, size.height * 0.099991329);
-      posButtonCholqij = Position(size.height / 2 + size.height * 0.260150289, size.width - size.height * 0.22974711);
+      sizeButtonCholqij = Size(
+        size.height * 0.108072254,
+        size.height * 0.099991329,
+      );
+      posButtonCholqij = Position(
+        size.height / 2 + size.height * 0.260150289,
+        size.width - size.height * 0.22974711,
+      );
       //
-      sizeBoxTextToneNahual = Size(size.height * 0.140320809, size.height * 0.140320809);
-      posBoxTextToneNahual = Position((size.height - sizeBoxTextToneNahual.height) / 2, size.width - sizeBoxTextToneNahual.width - size.height * 0.203442678);
+      sizeBoxTextToneNahual = Size(
+        size.height * 0.140320809,
+        size.height * 0.140320809,
+      );
+      posBoxTextToneNahual = Position(
+        (size.height - sizeBoxTextToneNahual.height) / 2,
+        size.width - sizeBoxTextToneNahual.width - size.height * 0.203442678,
+      );
       //
-      textStyleToneNahual = TextStyle(color: Color.lerp(mainColor, Colors.black, 0.74)!, fontSize: size.height * 0.022890173, height: size.width * 0.001456647);
+      textStyleToneNahual = TextStyle(
+        color: Color.lerp(mainColor, Colors.black, 0.74)!,
+        fontSize: size.height * 0.022890173,
+        height: size.width * 0.001456647,
+      );
       //
-      sizeBoxLongCount = Size(size.height * 0.384393064, size.height * 0.072254335);
-      posBoxLongCount = Position(size.height - size.height * 0.079479769, size.width - size.height * 0.48265896);
-      sizeSandstones = Size(size.height * 0.072254335, size.height * 0.072254335);
+      sizeBoxLongCount = Size(
+        size.height * 0.384393064,
+        size.height * 0.072254335,
+      );
+      posBoxLongCount = Position(
+        size.height - size.height * 0.079479769,
+        size.width - size.height * 0.48265896,
+      );
+      sizeSandstones = Size(
+        size.height * 0.072254335,
+        size.height * 0.072254335,
+      );
       sizeNumbers = Size(size.height * 0.057803468, 0);
       paddingSandstones = EdgeInsets.only(right: size.height * 0.005780347);
-      paddingNumbersBaktun = EdgeInsets.fromLTRB(size.height * 0.007225434, 0, size.height * 0.010115607, 0);
-      paddingNumbersKatun = EdgeInsets.fromLTRB(size.height * 0.010115607, 0, size.height * 0.010115607, 0);
-      paddingNumbersTun = EdgeInsets.fromLTRB(size.height * 0.010115607, 0, size.height * 0.010115607, 0);
-      paddingNumbersWinal = EdgeInsets.fromLTRB(size.height * 0.010115607, 0, size.height * 0.010115607, 0);
-      paddingNumbersKin = EdgeInsets.fromLTRB(size.height * 0.010115607, 0, size.height * 0.007225434, 0);
+      paddingNumbersBaktun = EdgeInsets.fromLTRB(
+        size.height * 0.007225434,
+        0,
+        size.height * 0.010115607,
+        0,
+      );
+      paddingNumbersKatun = EdgeInsets.fromLTRB(
+        size.height * 0.010115607,
+        0,
+        size.height * 0.010115607,
+        0,
+      );
+      paddingNumbersTun = EdgeInsets.fromLTRB(
+        size.height * 0.010115607,
+        0,
+        size.height * 0.010115607,
+        0,
+      );
+      paddingNumbersWinal = EdgeInsets.fromLTRB(
+        size.height * 0.010115607,
+        0,
+        size.height * 0.010115607,
+        0,
+      );
+      paddingNumbersKin = EdgeInsets.fromLTRB(
+        size.height * 0.010115607,
+        0,
+        size.height * 0.007225434,
+        0,
+      );
       //
     }
 
     if (finalAngle == 0.0) {
       now = DateTime.now();
 
-      final int daysGoneBy = (now.millisecondsSinceEpoch - startDate.millisecondsSinceEpoch) ~/ 86400000;
+      final int daysGoneBy =
+          (now.millisecondsSinceEpoch - startDate.millisecondsSinceEpoch) ~/
+          86400000;
 
       // FIXME: calculate with floor(), because of daysGoneBy could be negative
       baktun = 13 + (daysGoneBy + dDays) ~/ 144000 % 14;
@@ -1686,10 +2330,13 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
 
       angleTime = (now.hour * 60 + now.minute) / 14400 * pi;
 
-      strTextToneNahual = '${MayaLists().strTone[tone]}\n${MayaLists().strNahual[nahual]}';
+      strTextToneNahual =
+          '${MayaLists().strTone[tone]}\n${MayaLists().strNahual[nahual]}';
     }
     if (seasons.isNotEmpty) {
-      DateTime nowSeasons = now.toUtc().add(Duration(minutes: (finalAngle * 14400 / pi).toInt()));
+      DateTime nowSeasons = now.toUtc().add(
+        Duration(minutes: (finalAngle * 14400 / pi).toInt()),
+      );
       int index = nowSeasons.year - 2001;
 
       List<String> strDateTimeSeasons = [
@@ -1717,16 +2364,30 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
         nowSeasons.difference(dateTimeSolsticesEquinoxes[4]),
       ];
 
-      List<int> diffSeasons = [durations[0].inMinutes, durations[1].inMinutes, durations[2].inMinutes, durations[3].inMinutes];
+      List<int> diffSeasons = [
+        durations[0].inMinutes,
+        durations[1].inMinutes,
+        durations[2].inMinutes,
+        durations[3].inMinutes,
+      ];
 
-      List<int> diffSeasonsAbs = [durations[0].inMinutes.abs(), durations[1].inMinutes.abs(), durations[2].inMinutes.abs(), durations[3].inMinutes.abs()];
+      List<int> diffSeasonsAbs = [
+        durations[0].inMinutes.abs(),
+        durations[1].inMinutes.abs(),
+        durations[2].inMinutes.abs(),
+        durations[3].inMinutes.abs(),
+      ];
 
       int minimum = diffSeasonsAbs.reduce(min);
 
-      int indexMinimum = diffSeasonsAbs.indexWhere((element) => element == minimum);
+      int indexMinimum = diffSeasonsAbs.indexWhere(
+        (element) => element == minimum,
+      );
 
       if (diffSeasons[indexMinimum] < 0) {
-        int seasonTime = dateTimeSolsticesEquinoxes[indexMinimum + 1].difference(dateTimeSolsticesEquinoxes[indexMinimum]).inMinutes;
+        int seasonTime = dateTimeSolsticesEquinoxes[indexMinimum + 1]
+            .difference(dateTimeSolsticesEquinoxes[indexMinimum])
+            .inMinutes;
 
         double angle = (90 / seasonTime) * -diffSeasons[indexMinimum];
 
@@ -1756,7 +2417,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             iconSeason = SvgPicture.asset('assets/vector/winter_icon_dark.svg');
         }
       } else {
-        int seasonTime = dateTimeSolsticesEquinoxes[indexMinimum + 1].difference(dateTimeSolsticesEquinoxes[indexMinimum + 2]).inMinutes;
+        int seasonTime = dateTimeSolsticesEquinoxes[indexMinimum + 1]
+            .difference(dateTimeSolsticesEquinoxes[indexMinimum + 2])
+            .inMinutes;
 
         double angle = (90 / seasonTime) * -diffSeasons[indexMinimum];
 
@@ -1788,9 +2451,12 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       }
     }
 
-    strTextToneNahual = '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+    strTextToneNahual =
+        '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
 
-    DateTime datetimeMoon = now.add(Duration(minutes: (finalAngle * 14400 / pi).toInt()));
+    DateTime datetimeMoon = now.add(
+      Duration(minutes: (finalAngle * 14400 / pi).toInt()),
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light),
@@ -1814,16 +2480,29 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   width: sizeBoxTime.width,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.white, width: 2),
-                    borderRadius: BorderRadius.all(Radius.elliptical(sizeBoxTime.width, sizeBoxTime.height)),
-                    image: const DecorationImage(image: AssetImage('assets/images/sandstone_time.jpg'), fit: BoxFit.cover),
+                    borderRadius: BorderRadius.all(
+                      Radius.elliptical(sizeBoxTime.width, sizeBoxTime.height),
+                    ),
+                    image: const DecorationImage(
+                      image: AssetImage('assets/images/sandstone_time.jpg'),
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                  child: Text(currTime, textAlign: TextAlign.center, style: textStyleTime),
+                  child: Text(
+                    currTime,
+                    textAlign: TextAlign.center,
+                    style: textStyleTime,
+                  ),
                 ),
               ),
               Positioned(
                 top: posSandstoneFormTop.top,
                 left: posSandstoneFormTop.left,
-                child: Image.asset('assets/images/sandstoneForm_top.png', height: sizeSandstoneFormTop.height, width: sizeSandstoneFormTop.width),
+                child: Image.asset(
+                  'assets/images/sandstoneForm_top.png',
+                  height: sizeSandstoneFormTop.height,
+                  width: sizeSandstoneFormTop.width,
+                ),
               ),
               Positioned(
                 top: posShapeRightTop.top,
@@ -1839,7 +2518,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               Positioned(
                 top: posSandstoneFormBottom.top,
                 left: posSandstoneFormBottom.left,
-                child: Image.asset('assets/images/sandstoneForm_bottom.png', height: sizeSandstoneFormBottom.height, width: sizeSandstoneFormBottom.width),
+                child: Image.asset(
+                  'assets/images/sandstoneForm_bottom.png',
+                  height: sizeSandstoneFormBottom.height,
+                  width: sizeSandstoneFormBottom.width,
+                ),
               ),
               Positioned(
                 top: posShapeRightBottom.top,
@@ -1856,7 +2539,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 top: posWheelHaab.top,
                 left: posWheelHaab.left,
                 child: Transform.rotate(
-                  angle: offsetGearHaab - 4 * (angleTime + finalAngle) / 73 + pi / 365, // [x] calculation correct
+                  angle:
+                      offsetGearHaab -
+                      4 * (angleTime + finalAngle) / 73 +
+                      pi / 365, // [x] calculation correct
                   child: SizedBox(
                     height: sizeWheelHaab.height,
                     width: sizeWheelHaab.width,
@@ -1867,7 +2553,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                             top: posSectionFieldWinal.top,
                             left: posSectionFieldWinal.left,
                             child: Transform.rotate(
-                              angle: 4 * pi * (2 * i + 1) / 73, // [x] calculation correct
+                              angle:
+                                  4 *
+                                  pi *
+                                  (2 * i + 1) /
+                                  73, // [x] calculation correct
                               origin: offsetSectionFieldWinal,
                               child: SizedBox(
                                 height: sizeSectionFieldWinal.height,
@@ -1888,9 +2578,19 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                         top: posImageToneWhiteFlatCenter.top,
                                         left: posImageToneWhiteFlatCenter.left,
                                         child: Transform.rotate(
-                                          angle: 2 * pi * (j - 10) / 365, // [x] calculation correct
-                                          origin: offsetImageToneWhiteFlatCenter,
-                                          child: SizedBox(width: sizeImageToneWhiteFlatCenter.width, child: MayaImages().imageToneWhiteFlatCenter[j]),
+                                          angle:
+                                              2 *
+                                              pi *
+                                              (j - 10) /
+                                              365, // [x] calculation correct
+                                          origin:
+                                              offsetImageToneWhiteFlatCenter,
+                                          child: SizedBox(
+                                            width: sizeImageToneWhiteFlatCenter
+                                                .width,
+                                            child: MayaImages()
+                                                .imageToneWhiteFlatCenter[j],
+                                          ),
                                         ),
                                       ),
                                     for (int j = 0; j < 20; j++)
@@ -1898,14 +2598,23 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                         top: posBoxTextWinal.top,
                                         left: posBoxTextWinal.left,
                                         child: Transform.rotate(
-                                          angle: 2 * pi * (j - 10) / 365, // [x] calculation correct
+                                          angle:
+                                              2 *
+                                              pi *
+                                              (j - 10) /
+                                              365, // [x] calculation correct
                                           origin: offsetBoxTextWinal,
                                           child: RotatedBox(
                                             quarterTurns: -1,
                                             child: SizedBox(
                                               height: sizeBoxTextWinal.height,
                                               width: sizeBoxTextWinal.width,
-                                              child: Center(child: Text(MayaLists().strWinal[i], style: textStyleStrWinal)),
+                                              child: Center(
+                                                child: Text(
+                                                  MayaLists().strWinal[i],
+                                                  style: textStyleStrWinal,
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -1938,11 +2647,22 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                   for (int i = 0; i < 5; i++)
                                     Positioned(
                                       top: posImageToneWhiteFlatCenterWayeb.top,
-                                      left: posImageToneWhiteFlatCenterWayeb.left,
+                                      left:
+                                          posImageToneWhiteFlatCenterWayeb.left,
                                       child: Transform.rotate(
-                                        angle: pi * (2 * i - 5) / 365, // [x] calculation correct
-                                        origin: offsetImageToneWhiteFlatCenterWayeb,
-                                        child: SizedBox(width: sizeImageToneWhiteFlatCenterWayeb.width, child: MayaImages().imageToneWhiteFlatCenter[i]),
+                                        angle:
+                                            pi *
+                                            (2 * i - 5) /
+                                            365, // [x] calculation correct
+                                        origin:
+                                            offsetImageToneWhiteFlatCenterWayeb,
+                                        child: SizedBox(
+                                          width:
+                                              sizeImageToneWhiteFlatCenterWayeb
+                                                  .width,
+                                          child: MayaImages()
+                                              .imageToneWhiteFlatCenter[i],
+                                        ),
                                       ),
                                     ),
                                   Positioned(
@@ -1950,8 +2670,14 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                     left: posImageToneWhiteFlatCenterWayeb.left,
                                     child: Transform.rotate(
                                       angle: pi / 73, // [x] calculation correct
-                                      origin: offsetImageToneWhiteFlatCenterWayeb,
-                                      child: SizedBox(width: sizeImageToneWhiteFlatCenterWayeb.width, child: MayaImages().imageToneWhiteFlatCenter[0]),
+                                      origin:
+                                          offsetImageToneWhiteFlatCenterWayeb,
+                                      child: SizedBox(
+                                        width: sizeImageToneWhiteFlatCenterWayeb
+                                            .width,
+                                        child: MayaImages()
+                                            .imageToneWhiteFlatCenter[0],
+                                      ),
                                     ),
                                   ),
                                   for (int i = 0; i < 5; i++)
@@ -1959,14 +2685,23 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                       top: posBoxTextWinalWayeb.top,
                                       left: posBoxTextWinalWayeb.left,
                                       child: Transform.rotate(
-                                        angle: pi * (2 * i - 5) / 365, // [x] calculation correct
+                                        angle:
+                                            pi *
+                                            (2 * i - 5) /
+                                            365, // [x] calculation correct
                                         origin: offsetBoxTextWinalWayeb,
                                         child: RotatedBox(
                                           quarterTurns: -1,
                                           child: SizedBox(
-                                            height: sizeBoxTextWinalWayeb.height,
+                                            height:
+                                                sizeBoxTextWinalWayeb.height,
                                             width: sizeBoxTextWinalWayeb.width,
-                                            child: Center(child: Text(MayaLists().strWinal[18], style: textStyleStrWinal)),
+                                            child: Center(
+                                              child: Text(
+                                                MayaLists().strWinal[18],
+                                                style: textStyleStrWinal,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -1982,7 +2717,12 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                         child: SizedBox(
                                           height: sizeBoxTextWinalWayeb.height,
                                           width: sizeBoxTextWinalWayeb.width,
-                                          child: Center(child: Text(MayaLists().strWinal[0], style: textStyleStrWinal)),
+                                          child: Center(
+                                            child: Text(
+                                              MayaLists().strWinal[0],
+                                              style: textStyleStrWinal,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -2001,7 +2741,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 top: posWheelHaab.top,
                 left: posWheelHaab.left,
                 child: Transform.rotate(
-                  angle: offsetGearHaab - 4 * (angleTime + finalAngle) / 73 + pi / 365, // [x] calculation correct
+                  angle:
+                      offsetGearHaab -
+                      4 * (angleTime + finalAngle) / 73 +
+                      pi / 365, // [x] calculation correct
                   child: SizedBox(
                     height: sizeWheelHaab.height,
                     width: sizeWheelHaab.width,
@@ -2015,14 +2758,27 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                   top: posFrame.top,
                                   left: posFrame.left,
                                   child: Transform.rotate(
-                                    angle: 360 / 365 * ((xDayTotal + i) % 365) / 180 * pi,
+                                    angle:
+                                        360 /
+                                        365 *
+                                        ((xDayTotal + i) % 365) /
+                                        180 *
+                                        pi,
                                     origin: offsetFrame,
                                     child: Container(
                                       height: sizeFrame.height,
                                       width: sizeFrame.width,
                                       decoration: BoxDecoration(
-                                        color: const Color.fromARGB(32, 255, 255, 255),
-                                        border: Border.all(color: Colors.white, width: 1),
+                                        color: const Color.fromARGB(
+                                          32,
+                                          255,
+                                          255,
+                                          255,
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 1,
+                                        ),
                                         borderRadius: BorderRadius.circular(5),
                                         shape: BoxShape.rectangle,
                                       ),
@@ -2039,7 +2795,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               Positioned(
                 top: posSandstoneMoon.top,
                 left: posSandstoneMoon.left,
-                child: Image.asset("assets/images/sandstoneMoon.png", height: sizeSandstoneMoon.height, width: sizeSandstoneMoon.width),
+                child: Image.asset(
+                  "assets/images/sandstoneMoon.png",
+                  height: sizeSandstoneMoon.height,
+                  width: sizeSandstoneMoon.width,
+                ),
               ),
               Positioned(
                 top: posWheelNahuales.top,
@@ -2059,8 +2819,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 top: posWheelNahuales.top,
                 left: posWheelNahuales.left,
                 child: Transform.rotate(
-                  angle: (trecenaOffsetAngle + dTrecenaAngle + angleTime + finalAngle),
-                  child: SizedBox(height: sizeWheelNahuales.height, width: sizeWheelNahuales.width, child: currTrecenaMask),
+                  angle:
+                      (trecenaOffsetAngle +
+                      dTrecenaAngle +
+                      angleTime +
+                      finalAngle),
+                  child: SizedBox(
+                    height: sizeWheelNahuales.height,
+                    width: sizeWheelNahuales.width,
+                    child: currTrecenaMask,
+                  ),
                 ),
               ),
               Positioned(
@@ -2071,19 +2839,26 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   width: sizeWheelNahuales.width,
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      Offset centerOfGestureDetector = Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
+                      Offset centerOfGestureDetector = Offset(
+                        constraints.maxWidth / 2,
+                        constraints.maxHeight / 2,
+                      );
                       return GestureDetector(
                         behavior: HitTestBehavior.translucent,
                         onPanStart: (details) {
-                          final touchPositionFromCenter = details.localPosition - centerOfGestureDetector;
-                          upsetAngle = oldAngle - touchPositionFromCenter.direction;
+                          final touchPositionFromCenter =
+                              details.localPosition - centerOfGestureDetector;
+                          upsetAngle =
+                              oldAngle - touchPositionFromCenter.direction;
                         },
                         onPanUpdate: (details) {
-                          final touchPositionFromCenter = details.localPosition - centerOfGestureDetector;
+                          final touchPositionFromCenter =
+                              details.localPosition - centerOfGestureDetector;
                           setState(() {
                             prevAngle = finalAngle;
 
-                            finalAngle = touchPositionFromCenter.direction + upsetAngle;
+                            finalAngle =
+                                touchPositionFromCenter.direction + upsetAngle;
 
                             finalAngle = (finalAngle + 2 * pi) % (2 * pi);
 
@@ -2099,21 +2874,26 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
 
                             finalAngle = finalAngle + mAngle;
 
-                            double angle = offsetGearHaab - (angleTime + finalAngle) * 20 / 365;
+                            double angle =
+                                offsetGearHaab -
+                                (angleTime + finalAngle) * 20 / 365;
 
                             // get chosenDayTotal, chosenDay
-                            int chosenDayTotal = (-angle * 180 / pi * 365 / 360).floor();
+                            int chosenDayTotal = (-angle * 180 / pi * 365 / 360)
+                                .floor();
                             chosenDay = chosenDayTotal % 365;
 
                             // get chosenYear, chosenHaabYear
-                            chosenYear = currYear + (-angle * 180 / pi / 360).floor();
+                            chosenYear =
+                                currYear + (-angle * 180 / pi / 360).floor();
 
                             if (chosenDayTotal % 10 == 0) {
                               xDayTotal = chosenDayTotal;
                             }
 
                             // increase Tone Name, Nahual Name and the Long Count
-                            if ((angleTime + finalAngle) * 180 / pi > 18 * nAngle + 18) {
+                            if ((angleTime + finalAngle) * 180 / pi >
+                                18 * nAngle + 18) {
                               sTone++;
                               sNahual++;
                               nAngle++;
@@ -2125,7 +2905,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                 sNahual = 0;
                               }
 
-                              strTextToneNahual = '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+                              strTextToneNahual =
+                                  '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
 
                               sKin++;
                               if (sKin > 19) {
@@ -2147,7 +2928,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                             }
 
                             // decrease Tone Name, Nahual Name and the Long Count
-                            if ((angleTime + finalAngle) * 180 / pi < 18 * nAngle) {
+                            if ((angleTime + finalAngle) * 180 / pi <
+                                18 * nAngle) {
                               sTone--;
                               sNahual--;
                               nAngle--;
@@ -2159,7 +2941,8 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                 sNahual = 19;
                               }
 
-                              strTextToneNahual = '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+                              strTextToneNahual =
+                                  '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
 
                               sKin--;
                               if (sKin < 0) {
@@ -2181,26 +2964,30 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                             }
 
                             // change Trecena
-                            if ((finalAngle + angleTime) * 180 / pi > 234 * iTrecena - diffAngle * 18) {
+                            if ((finalAngle + angleTime) * 180 / pi >
+                                234 * iTrecena - diffAngle * 18) {
                               nTrecenaColor++;
                               if (nTrecenaColor > 3) {
                                 nTrecenaColor = 0;
                               }
                               if (nTrecenaColor == 0) {
                                 nTrecenaAngle++;
-                                dTrecenaAngle = 144.0 * nTrecenaAngle / 180 * pi;
+                                dTrecenaAngle =
+                                    144.0 * nTrecenaAngle / 180 * pi;
                               }
                               currTrecenaMask = trecenaMask[nTrecenaColor];
                               iTrecena++;
                             }
-                            if ((finalAngle + angleTime) * 180 / pi < 234 * iTrecena - 234 - diffAngle * 18) {
+                            if ((finalAngle + angleTime) * 180 / pi <
+                                234 * iTrecena - 234 - diffAngle * 18) {
                               nTrecenaColor--;
                               if (nTrecenaColor < 0) {
                                 nTrecenaColor = 3;
                               }
                               if (nTrecenaColor == 3) {
                                 nTrecenaAngle--;
-                                dTrecenaAngle = 144.0 * nTrecenaAngle / 180 * pi;
+                                dTrecenaAngle =
+                                    144.0 * nTrecenaAngle / 180 * pi;
                               }
                               currTrecenaMask = trecenaMask[nTrecenaColor];
                               iTrecena--;
@@ -2219,8 +3006,15 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                   alignment: const Alignment(0.904, 0),
                                   child: Transform.rotate(
                                     origin: offsetSignNahual,
-                                    angle: pi * (-2 * i - 1) / 20, // [x] calculation correct
-                                    child: SizedBox(height: sizeSignNahual.height, width: sizeSignNahual.width, child: MayaImages().signNahual[i]),
+                                    angle:
+                                        pi *
+                                        (-2 * i - 1) /
+                                        20, // [x] calculation correct
+                                    child: SizedBox(
+                                      height: sizeSignNahual.height,
+                                      width: sizeSignNahual.width,
+                                      child: MayaImages().signNahual[i],
+                                    ),
                                   ),
                                 ),
                             ],
@@ -2257,7 +3051,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     width: sizeWheelTones.width,
                     child: Stack(
                       children: [
-                        Image.asset('assets/images/gearTones.png', color: mainColor, colorBlendMode: BlendMode.modulate),
+                        Image.asset(
+                          'assets/images/gearTones.png',
+                          color: mainColor,
+                          colorBlendMode: BlendMode.modulate,
+                        ),
                         Stack(
                           children: [
                             for (int i = 0; i < 13; i++)
@@ -2271,7 +3069,12 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                           pi *
                                           i -
                                       1 / 13 * pi,
-                                  child: SizedBox(height: sizeSignTone.height, width: sizeSignTone.width, child: MayaImages().imageToneWhiteVertical[i]),
+                                  child: SizedBox(
+                                    height: sizeSignTone.height,
+                                    width: sizeSignTone.width,
+                                    child:
+                                        MayaImages().imageToneWhiteVertical[i],
+                                  ),
                                 ),
                               ),
                           ],
@@ -2318,7 +3121,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   child: Transform.rotate(
                     angle: angleSeason / 180 * pi,
                     origin: offsetCircleSeason,
-                    child: SizedBox(height: sizeCircleSeason, width: sizeCircleSeason, child: iconSeason),
+                    child: SizedBox(
+                      height: sizeCircleSeason,
+                      width: sizeCircleSeason,
+                      child: iconSeason,
+                    ),
                   ),
                 ),
               ),
@@ -2355,7 +3162,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => Relationship(backgroundImage: backgroundImage, mainColor: mainColor),
+                        builder: (context) => Relationship(
+                          backgroundImage: backgroundImage,
+                          mainColor: mainColor,
+                        ),
                       ),
                     );
                   },
@@ -2369,7 +3179,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       PageRouteBuilder(
                         opaque: false,
                         pageBuilder: (BuildContext context, __, _) =>
-                            RandomCharacter(backgroundImage: backgroundImage, tone: toneNahual[0], nahual: toneNahual[1]),
+                            RandomCharacter(
+                              backgroundImage: backgroundImage,
+                              tone: toneNahual[0],
+                              nahual: toneNahual[1],
+                            ),
                       ),
                     );
                   },
@@ -2387,17 +3201,39 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 left: posButtonTheYear.left,
                 child: GestureDetector(
                   onTap: () {
-                    int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
-                    int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
-                    int beginKinIndex = (startKinIndex + 365 * (chosenYear - 5129)) % 260;
+                    int beginTone =
+                        (startTone + 365 * (chosenYear - 5129)) % 13;
+                    int beginNahual =
+                        (startNahual + 365 * (chosenYear - 5129)) % 20;
+                    int beginKinIndex =
+                        (startKinIndex + 365 * (chosenYear - 5129)) % 260;
 
-                    int cBaktun = 13 + (365 * (chosenYear - 5129) + dDays) ~/ 144000 % 14;
-                    int cKatun = (365 * (chosenYear - 5129) + dDays) ~/ 7200 % 20;
-                    int cTun = (365 * (chosenYear - 5129) + dDays - cKatun * 7200) ~/ 360 % 20;
-                    int cWinal = (365 * (chosenYear - 5129) + dDays - cKatun * 7200 - cTun * 360) ~/ 20 % 18;
-                    int cKin = (365 * (chosenYear - 5129) + dDays - cKatun * 7200 - cTun * 360 - cWinal * 20) % 20;
+                    int cBaktun =
+                        13 + (365 * (chosenYear - 5129) + dDays) ~/ 144000 % 14;
+                    int cKatun =
+                        (365 * (chosenYear - 5129) + dDays) ~/ 7200 % 20;
+                    int cTun =
+                        (365 * (chosenYear - 5129) + dDays - cKatun * 7200) ~/
+                        360 %
+                        20;
+                    int cWinal =
+                        (365 * (chosenYear - 5129) +
+                            dDays -
+                            cKatun * 7200 -
+                            cTun * 360) ~/
+                        20 %
+                        18;
+                    int cKin =
+                        (365 * (chosenYear - 5129) +
+                            dDays -
+                            cKatun * 7200 -
+                            cTun * 360 -
+                            cWinal * 20) %
+                        20;
 
-                    DateTime chosenBeginGregorianDate = startDate.add(Duration(days: 365 * (chosenYear - 5129)));
+                    DateTime chosenBeginGregorianDate = startDate.add(
+                      Duration(days: 365 * (chosenYear - 5129)),
+                    );
 
                     Navigator.push(
                       context,
@@ -2431,7 +3267,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => DateCalculator(backgroundImage: backgroundImage, mainColor: mainColor),
+                        builder: (context) => DateCalculator(
+                          backgroundImage: backgroundImage,
+                          mainColor: mainColor,
+                        ),
                       ),
                     );
                   },
@@ -2449,28 +3288,57 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 left: posButtonCholqij.left,
                 child: GestureDetector(
                   onTap: () {
-                    int sTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
-                    int sNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+                    int sTone = getTone(
+                      ((offsetGearTones + (angleTime + finalAngle) / 13 * 20) *
+                              180 /
+                              pi) %
+                          360,
+                    ); // [x] calculation correct
+                    int sNahual = getNahual(
+                      ((offsetGearNahuales + angleTime + finalAngle) *
+                              180 /
+                              pi) %
+                          360,
+                    ); // [x] calculation correct
                     int cKinIndex = getKinNumber(sTone, sNahual);
 
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => Cholqij(backgroundImage: backgroundImage, mainColor: mainColor, cKinIndex: cKinIndex),
+                        builder: (context) => Cholqij(
+                          backgroundImage: backgroundImage,
+                          mainColor: mainColor,
+                          cKinIndex: cKinIndex,
+                        ),
                       ),
                     );
                   },
                   onLongPress: () {
-                    int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
+                    int chosenTone = getTone(
+                      ((offsetGearTones + (angleTime + finalAngle) / 13 * 20) *
+                              180 /
+                              pi) %
+                          360,
+                    ); // [x] calculation correct
 
-                    int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+                    int chosenNahual = getNahual(
+                      ((offsetGearNahuales + angleTime + finalAngle) *
+                              180 /
+                              pi) %
+                          360,
+                    ); // [x] calculation correct
 
                     Navigator.push(
                       context,
                       PageRouteBuilder(
                         opaque: false,
                         pageBuilder: (BuildContext context, __, _) =>
-                            CharacterChoice(backgroundImage: backgroundImage, mainColor: mainColor, chosenTone: chosenTone, chosenNahual: chosenNahual),
+                            CharacterChoice(
+                              backgroundImage: backgroundImage,
+                              mainColor: mainColor,
+                              chosenTone: chosenTone,
+                              chosenNahual: chosenNahual,
+                            ),
                       ),
                     );
                   },
@@ -2490,16 +3358,37 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   child: Center(
                     child: GestureDetector(
                       onTap: () {
-                        int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
-                        int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
+                        int beginTone =
+                            (startTone + 365 * (chosenYear - 5129)) % 13;
+                        int beginNahual =
+                            (startNahual + 365 * (chosenYear - 5129)) % 20;
 
-                        int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
+                        int chosenTone = getTone(
+                          ((offsetGearTones +
+                                      (angleTime + finalAngle) / 13 * 20) *
+                                  180 /
+                                  pi) %
+                              360,
+                        ); // [x] calculation correct
 
-                        int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+                        int chosenNahual = getNahual(
+                          ((offsetGearNahuales + angleTime + finalAngle) *
+                                  180 /
+                                  pi) %
+                              360,
+                        ); // [x] calculation correct
 
-                        int dYear = getDeltaYear((-offsetGearHaab * 9 / pi + ((angleTime + finalAngle) * 180 / pi) / 365) * 20); // [x] calculation correct
+                        int dYear = getDeltaYear(
+                          (-offsetGearHaab * 9 / pi +
+                                  ((angleTime + finalAngle) * 180 / pi) / 365) *
+                              20,
+                        ); // [x] calculation correct
 
-                        DateTime chosenGregorianDate = startDate.add(Duration(days: 365 * (currYear - 5129 + dYear) + chosenDay));
+                        DateTime chosenGregorianDate = startDate.add(
+                          Duration(
+                            days: 365 * (currYear - 5129 + dYear) + chosenDay,
+                          ),
+                        );
 
                         Navigator.push(
                           context,
@@ -2513,44 +3402,82 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                               chosenNahual: chosenNahual,
                               beginTone: beginTone,
                               beginNahual: beginNahual,
-                              chosenLongCount: [sBaktun, sKatun, sTun, sWinal, sKin],
+                              chosenLongCount: [
+                                sBaktun,
+                                sKatun,
+                                sTun,
+                                sWinal,
+                                sKin,
+                              ],
                               chosenGregorianDate: chosenGregorianDate,
                             ),
                           ),
                         );
                       },
                       onLongPress: () {
-                        int beginTone = (startTone + 365 * (chosenYear - 5129)) % 13;
-                        int beginNahual = (startNahual + 365 * (chosenYear - 5129)) % 20;
+                        int beginTone =
+                            (startTone + 365 * (chosenYear - 5129)) % 13;
+                        int beginNahual =
+                            (startNahual + 365 * (chosenYear - 5129)) % 20;
 
-                        int chosenTone = getTone(((offsetGearTones + (angleTime + finalAngle) / 13 * 20) * 180 / pi) % 360); // [x] calculation correct
+                        int chosenTone = getTone(
+                          ((offsetGearTones +
+                                      (angleTime + finalAngle) / 13 * 20) *
+                                  180 /
+                                  pi) %
+                              360,
+                        ); // [x] calculation correct
 
-                        int chosenNahual = getNahual(((offsetGearNahuales + angleTime + finalAngle) * 180 / pi) % 360); // [x] calculation correct
+                        int chosenNahual = getNahual(
+                          ((offsetGearNahuales + angleTime + finalAngle) *
+                                  180 /
+                                  pi) %
+                              360,
+                        ); // [x] calculation correct
 
-                        int dYear = getDeltaYear((-offsetGearHaab * 9 / pi + ((angleTime + finalAngle) * 180 / pi) / 365) * 20); // [x] calculation correct
+                        int dYear = getDeltaYear(
+                          (-offsetGearHaab * 9 / pi +
+                                  ((angleTime + finalAngle) * 180 / pi) / 365) *
+                              20,
+                        ); // [x] calculation correct
 
-                        DateTime chosenGregorianDate = startDate.add(Duration(days: 365 * (currYear - 5129 + dYear) + chosenDay));
+                        DateTime chosenGregorianDate = startDate.add(
+                          Duration(
+                            days: 365 * (currYear - 5129 + dYear) + chosenDay,
+                          ),
+                        );
 
                         Navigator.push(
                           context,
                           PageRouteBuilder(
                             opaque: false,
-                            pageBuilder: (BuildContext context, __, _) => DateSelection(
-                              backgroundImage: backgroundImage,
-                              mainColor: mainColor,
-                              chosenYear: chosenYear,
-                              chosenDay: chosenDay,
-                              chosenTone: chosenTone,
-                              chosenNahual: chosenNahual,
-                              beginTone: beginTone,
-                              beginNahual: beginNahual,
-                              chosenLongCount: [sBaktun, sKatun, sTun, sWinal, sKin],
-                              chosenGregorianDate: chosenGregorianDate,
-                            ),
+                            pageBuilder: (BuildContext context, __, _) =>
+                                DateSelection(
+                                  backgroundImage: backgroundImage,
+                                  mainColor: mainColor,
+                                  chosenYear: chosenYear,
+                                  chosenDay: chosenDay,
+                                  chosenTone: chosenTone,
+                                  chosenNahual: chosenNahual,
+                                  beginTone: beginTone,
+                                  beginNahual: beginNahual,
+                                  chosenLongCount: [
+                                    sBaktun,
+                                    sKatun,
+                                    sTun,
+                                    sWinal,
+                                    sKin,
+                                  ],
+                                  chosenGregorianDate: chosenGregorianDate,
+                                ),
                           ),
                         );
                       },
-                      child: Text(strTextToneNahual, textAlign: TextAlign.center, style: textStyleToneNahual),
+                      child: Text(
+                        strTextToneNahual,
+                        textAlign: TextAlign.center,
+                        style: textStyleToneNahual,
+                      ),
                     ),
                   ),
                 ),
@@ -2565,10 +3492,22 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       width: sizeBoxLongCount.width,
                       child: Row(
                         children: [
-                          Padding(padding: paddingSandstones, child: tunContainer(size, sBaktun)),
-                          Padding(padding: paddingSandstones, child: tunContainer(size, sKatun)),
-                          Padding(padding: paddingSandstones, child: tunContainer(size, sTun)),
-                          Padding(padding: paddingSandstones, child: tunContainer(size, sWinal)),
+                          Padding(
+                            padding: paddingSandstones,
+                            child: tunContainer(size, sBaktun),
+                          ),
+                          Padding(
+                            padding: paddingSandstones,
+                            child: tunContainer(size, sKatun),
+                          ),
+                          Padding(
+                            padding: paddingSandstones,
+                            child: tunContainer(size, sTun),
+                          ),
+                          Padding(
+                            padding: paddingSandstones,
+                            child: tunContainer(size, sWinal),
+                          ),
                           tunContainer(size, sKin),
                         ],
                       ),
@@ -2588,7 +3527,10 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                           decoration: BoxDecoration(
                             color: mainColor.withValues(alpha: 0.5),
                             border: Border.all(width: 1, color: Colors.white),
-                            borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(10),
+                              bottomLeft: Radius.circular(10),
+                            ),
                           ),
                         ),
                       ),
@@ -2665,13 +3607,46 @@ deleteBgImagePath() async {
   prefs.remove('bgFilePath');
 }
 
+Future<String> readCustomAlarmSoundPath() async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'customAlarmSoundPath';
+  String customAlarmSoundPath = prefs.getString(key) ?? '';
+  if (customAlarmSoundPath != '' &&
+      !await File(customAlarmSoundPath).exists()) {
+    saveAlarmSoundIndex('0');
+    return '';
+  } else {
+    return customAlarmSoundPath;
+  }
+}
+
+Future<String> readAlarmSoundIndex() async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'alarmSoundIndex';
+  return prefs.getString(key) ?? '0';
+}
+
+Future<String> readGlobalAlarmSoundVolume() async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'globalAlarmSoundVolume';
+  return prefs.getString(key) ?? '60';
+}
+
+Future<String> readAlarmSnoozeIndex() async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'alarmSnoozeIndex';
+  return prefs.getString(key) ?? '1';
+}
+
 Future<void> checkAndroidScheduleExactAlarmPermission() async {
   final status = await Permission.scheduleExactAlarm.status;
   maya_alarm.alarmPrint('Schedule exact alarm permission: $status.');
   if (status.isDenied) {
     maya_alarm.alarmPrint('Requesting schedule exact alarm permission...');
     final res = await Permission.scheduleExactAlarm.request();
-    maya_alarm.alarmPrint('Schedule exact alarm permission ${res.isGranted ? '' : 'not'} granted.');
+    maya_alarm.alarmPrint(
+      'Schedule exact alarm permission ${res.isGranted ? '' : 'not'} granted.',
+    );
   }
 }
 
@@ -2680,12 +3655,17 @@ Future<void> checkAndroidNotificationPermission() async {
   if (status.isDenied) {
     maya_alarm.alarmPrint('Requesting notification permission...');
     final res = await Permission.notification.request();
-    maya_alarm.alarmPrint('Notification permission ${res.isGranted ? '' : 'not '}granted.');
+    maya_alarm.alarmPrint(
+      'Notification permission ${res.isGranted ? '' : 'not '}granted.',
+    );
   }
 }
 
 showImageFileFormatDialog(BuildContext context, Color mainColor, Size size) {
-  Size size = GetTextSize().getTextSize('Only jpeg/jpg and png files are allowed!'.tr, MayaStyle.popUpDialogBody);
+  Size size = GetTextSize().getTextSize(
+    'Only jpeg/jpg and png files are allowed!'.tr,
+    MayaStyle.popUpDialogBody,
+  );
   showDialog<void>(
     context: context,
     builder: (BuildContext context) {
@@ -2698,8 +3678,14 @@ showImageFileFormatDialog(BuildContext context, Color mainColor, Size size) {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text('Invalid File Format!'.tr, style: MayaStyle.popUpDialogTitle),
-              Text('\n${'Only jpeg/jpg and png files are allowed!'.tr}', style: MayaStyle.popUpDialogBody),
+              Text(
+                'Invalid File Format!'.tr,
+                style: MayaStyle.popUpDialogTitle,
+              ),
+              Text(
+                '\n${'Only jpeg/jpg and png files are allowed!'.tr}',
+                style: MayaStyle.popUpDialogBody,
+              ),
             ],
           ),
         ),
@@ -2716,7 +3702,9 @@ Future<void> _launchUrl(String urlString) async {
 }
 
 Future<void> _launchPrivacyPolicy() async {
-  final Uri urlPrivacyPolicy = Uri.parse('https://sites.google.com/view/privacy-policy-of-maya');
+  final Uri urlPrivacyPolicy = Uri.parse(
+    'https://sites.google.com/view/privacy-policy-of-maya',
+  );
   if (!await launchUrl(urlPrivacyPolicy)) {
     throw Exception('Could not launch $urlPrivacyPolicy');
   }

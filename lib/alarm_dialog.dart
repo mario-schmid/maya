@@ -1,17 +1,12 @@
-import 'dart:io';
-
 import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_file_dialog/flutter_file_dialog.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helper/maya_lists.dart';
 import '../helper/maya_style.dart';
 import '../maya_items.dart';
-import '../methods/get_text_size.dart';
 import '../providers/dayitems.dart';
 import '../time_format.dart';
 
@@ -21,6 +16,9 @@ class ADialog extends StatefulWidget {
   final int dayIndex;
   final DateTime? chosenGregorianDate;
   final AlarmSettings alarmSettings;
+  final String? alarmSoundIndex;
+  final String? customAlarmSoundPath;
+  final String? globalAlarmSoundVolume;
   final bool flagCreateChange;
   const ADialog({
     super.key,
@@ -29,6 +27,9 @@ class ADialog extends StatefulWidget {
     required this.dayIndex,
     required this.chosenGregorianDate,
     required this.alarmSettings,
+    required this.alarmSoundIndex,
+    required this.customAlarmSoundPath,
+    required this.globalAlarmSoundVolume,
     required this.flagCreateChange,
   });
 
@@ -47,8 +48,8 @@ class _ADialogState extends State<ADialog> {
   late TimeOfDay initTime;
   late TimeOfDay selectedTime;
 
-  late String? alarmSoundPath;
-  bool alarmSoundPathChanged = false;
+  late String alarmSoundPath;
+  late double alarmSoundVolume;
 
   final _alarmControllerTitle = TextEditingController();
   final _alarmControllerDescription = TextEditingController();
@@ -56,11 +57,9 @@ class _ADialogState extends State<ADialog> {
   late DateTime dateTime;
   late bool loopAudio;
   late bool vibrate;
-  late double volume;
 
   @override
   void initState() {
-    loadAlarmSoundPath();
     switch (TimeFormat().getTimeFormat.pattern) {
       case 'h:mm a':
         hour24 = false;
@@ -81,11 +80,20 @@ class _ADialogState extends State<ADialog> {
       dateTime = widget.chosenGregorianDate!;
       loopAudio = true;
       vibrate = false;
-      volume = 0.5;
+      final int index = int.parse(widget.alarmSoundIndex!);
+      if (index != 9) {
+        alarmSoundPath = 'assets/${MayaLists().listAlarmSoundPath[index]}';
+      } else {
+        alarmSoundPath = widget.customAlarmSoundPath!;
+      }
+      alarmSoundVolume = double.parse(widget.globalAlarmSoundVolume!) / 100;
       _alarmControllerTitle.text = '';
       _alarmControllerDescription.text = '';
     } else {
-      initTime = TimeOfDay(hour: widget.alarmSettings.dateTime.hour, minute: widget.alarmSettings.dateTime.minute);
+      initTime = TimeOfDay(
+        hour: widget.alarmSettings.dateTime.hour,
+        minute: widget.alarmSettings.dateTime.minute,
+      );
       _hour = widget.alarmSettings.dateTime.hour.toString();
       _minute = widget.alarmSettings.dateTime.minute.toString();
       _time = timeFormat.format(widget.alarmSettings.dateTime);
@@ -93,16 +101,15 @@ class _ADialogState extends State<ADialog> {
       dateTime = widget.alarmSettings.dateTime;
       loopAudio = widget.alarmSettings.loopAudio;
       vibrate = widget.alarmSettings.vibrate;
-      volume = widget.alarmSettings.volume!;
-      _alarmControllerTitle.text = widget.alarmSettings.notificationSettings.title;
-      _alarmControllerDescription.text = widget.alarmSettings.notificationSettings.body;
+      alarmSoundPath = widget.alarmSettings.assetAudioPath;
+      alarmSoundVolume = widget.alarmSettings.volume!;
+      _alarmControllerTitle.text =
+          widget.alarmSettings.notificationSettings.title;
+      _alarmControllerDescription.text =
+          widget.alarmSettings.notificationSettings.body;
     }
 
     super.initState();
-  }
-
-  loadAlarmSoundPath() async {
-    alarmSoundPath = await readAlarmSoundPath();
   }
 
   Future<void> _selectTime(BuildContext context) async {
@@ -112,7 +119,12 @@ class _ADialogState extends State<ADialog> {
           context: context,
           initialTime: initTime,
           builder: (context, Widget? child) {
-            return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false), child: child!);
+            return MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(alwaysUse24HourFormat: false),
+              child: child!,
+            );
           },
         );
         if (picked != null) {
@@ -131,7 +143,12 @@ class _ADialogState extends State<ADialog> {
           context: context,
           initialTime: initTime,
           builder: (context, Widget? child) {
-            return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!);
+            return MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(alwaysUse24HourFormat: true),
+              child: child!,
+            );
           },
         );
         if (picked != null) {
@@ -167,7 +184,7 @@ class _ADialogState extends State<ADialog> {
         body: Align(
           alignment: const Alignment(0, -0.9),
           child: Container(
-            height: size.width * 1.218,
+            height: size.width * 1.1,
             width: size.width * 0.9,
             decoration: BoxDecoration(
               image: const DecorationImage(
@@ -195,8 +212,19 @@ class _ADialogState extends State<ADialog> {
                         child: Container(
                           height: size.width * 0.12,
                           width: size.width * 0.3,
-                          decoration: BoxDecoration(border: Border.all(color: Colors.white, width: 1), borderRadius: BorderRadius.circular(10)),
-                          child: Center(child: Text(_time, style: TextStyle(color: Colors.white, fontSize: size.width * 0.06))),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.white, width: 1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Center(
+                            child: Text(
+                              _time,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: size.width * 0.06,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -208,13 +236,32 @@ class _ADialogState extends State<ADialog> {
                           style: const TextStyle(color: Colors.white),
                           obscureText: false,
                           decoration: InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(vertical: size.width * 0.036, horizontal: size.width * 0.03),
-                            focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2)),
-                            enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white54, width: 1)),
+                            contentPadding: EdgeInsets.symmetric(
+                              vertical: size.width * 0.036,
+                              horizontal: size.width * 0.03,
+                            ),
+                            focusedBorder: const OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: Colors.white,
+                                width: 2,
+                              ),
+                            ),
+                            enabledBorder: const OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: Colors.white54,
+                                width: 1,
+                              ),
+                            ),
                             filled: false,
                             labelText: 'Title'.tr,
-                            labelStyle: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w300),
-                            floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+                            labelStyle: const TextStyle(
+                              color: Colors.white54,
+                              fontWeight: FontWeight.w300,
+                            ),
+                            floatingLabelStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w300,
+                            ),
                           ),
                           controller: _alarmControllerTitle,
                         ),
@@ -233,13 +280,32 @@ class _ADialogState extends State<ADialog> {
                           style: const TextStyle(color: Colors.white),
                           obscureText: false,
                           decoration: InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(vertical: size.width * 0.036, horizontal: size.width * 0.03),
-                            focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2)),
-                            enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white54, width: 1)),
+                            contentPadding: EdgeInsets.symmetric(
+                              vertical: size.width * 0.036,
+                              horizontal: size.width * 0.03,
+                            ),
+                            focusedBorder: const OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: Colors.white,
+                                width: 2,
+                              ),
+                            ),
+                            enabledBorder: const OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: Colors.white54,
+                                width: 1,
+                              ),
+                            ),
                             filled: false,
                             labelText: 'Description'.tr,
-                            labelStyle: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w300),
-                            floatingLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w300),
+                            labelStyle: const TextStyle(
+                              color: Colors.white54,
+                              fontWeight: FontWeight.w300,
+                            ),
+                            floatingLabelStyle: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w300,
+                            ),
                           ),
                           controller: _alarmControllerDescription,
                         ),
@@ -250,7 +316,10 @@ class _ADialogState extends State<ADialog> {
                       child: SwitchListTile(
                         inactiveThumbColor: Colors.indigo[400],
                         activeColor: Colors.white,
-                        title: Text('Loop alarm audio'.tr, style: getTextStyle(size)),
+                        title: Text(
+                          'Loop alarm audio'.tr,
+                          style: getTextStyle(size),
+                        ),
                         value: loopAudio,
                         onChanged: (bool? value) {
                           setState(() {
@@ -274,65 +343,80 @@ class _ADialogState extends State<ADialog> {
                       ),
                     ),
                     SizedBox(
-                      height: size.width * 0.1,
-                      width: size.width * 0.1,
-                      child: RawMaterialButton(
-                        onPressed: () async {
-                          const params = OpenFileDialogParams(dialogType: OpenFileDialogType.document, sourceType: SourceType.camera);
-                          alarmSoundPath = (await FlutterFileDialog.pickFile(params: params));
-                          if (alarmSoundPath != null) {
-                            String ext = alarmSoundPath!.split('.').last;
-                            if (ext == 'mp3' || ext == 'wav' || ext == 'ogg') {
-                              saveAlarmSoundPath(alarmSoundPath!);
-                              alarmSoundPathChanged = true;
-                            } else {
-                              if (!context.mounted) return;
-                              showAudioFileFormatDialog(context, widget.mainColor, size);
-                              loadAlarmSoundPath();
-                            }
-                          } else {
-                            loadAlarmSoundPath();
-                          }
-                        },
-                        onLongPress: () {
-                          alarmSoundPath = 'assets/audio/ringtone.mp3';
-                          deleteAlarmSoundPath();
-                          alarmSoundPathChanged = true;
-                        },
-                        child: SvgPicture.asset('assets/vector/music_icon.svg', height: size.width * 0.1, width: size.width * 0.1),
-                      ),
-                    ),
-                    SizedBox(
-                      height: size.width * 0.134,
-                      child: Slider(
-                        activeColor: Colors.indigo[400],
-                        min: 0.0,
-                        max: 1.0,
-                        value: volume,
-                        onChanged: (value) {
-                          setState(() {
-                            volume = value;
-                          });
-                        },
+                      height: size.width * 0.116,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          alarmSoundVolume < 0.7
+                              ? SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: Icon(
+                                    Icons.volume_down,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                )
+                              : SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: 2),
+                                    child: Icon(
+                                      Icons.volume_up,
+                                      color: Colors.white,
+                                      size: 24,
+                                    ),
+                                  ),
+                                ),
+                          Expanded(
+                            child: Slider(
+                              activeColor: Colors.indigo[400],
+                              min: 0.0,
+                              max: 1.0,
+                              value: alarmSoundVolume,
+                              onChanged: (value) {
+                                setState(() {
+                                  alarmSoundVolume = value;
+                                });
+                              },
+                            ),
+                          ),
+                          Text(
+                            '${(alarmSoundVolume * 100).toInt()} %',
+                            style: getTextStyle(size),
+                          ),
+                        ],
                       ),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Padding(
-                          padding: EdgeInsets.only(top: size.width * 0.028, right: size.width * 0.028),
+                          padding: EdgeInsets.only(
+                            top: size.width * 0.028,
+                            right: size.width * 0.028,
+                          ),
                           child: SizedBox(
                             height: size.width * 0.1,
                             width: size.width * 0.3,
                             child: ElevatedButton(
                               onPressed: () {
                                 if (widget.flagCreateChange) {
-                                  Navigator.of(context, rootNavigator: true).pop();
+                                  Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).pop();
                                 } else {
-                                  Navigator.of(context, rootNavigator: true).pop([false]);
+                                  Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).pop([false]);
                                 }
                               },
-                              style: MayaStyle().transparentButtonStyle(Colors.red[400]),
+                              style: MayaStyle().transparentButtonStyle(
+                                Colors.red[400],
+                              ),
                               child: Text('Cancel'.tr),
                             ),
                           ),
@@ -345,12 +429,24 @@ class _ADialogState extends State<ADialog> {
                             child: ElevatedButton(
                               onPressed: () async {
                                 if (widget.flagCreateChange) {
-                                  DateFormat dateTimeFormat = DateFormat("dd.MM.yyyy HH:mm");
-                                  DateFormat dateFormat = DateFormat("dd.MM.yyyy");
+                                  DateFormat dateTimeFormat = DateFormat(
+                                    "dd.MM.yyyy HH:mm",
+                                  );
+                                  DateFormat dateFormat = DateFormat(
+                                    "dd.MM.yyyy",
+                                  );
                                   String strDate = dateFormat.format(dateTime);
-                                  dateTime = dateTimeFormat.parse('$strDate $_hour:$_minute');
-                                  Navigator.of(context, rootNavigator: true).pop();
-                                  Provider.of<DayItems>(context, listen: false).add(
+                                  dateTime = dateTimeFormat.parse(
+                                    '$strDate $_hour:$_minute',
+                                  );
+                                  Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).pop();
+                                  Provider.of<DayItems>(
+                                    context,
+                                    listen: false,
+                                  ).add(
                                     widget.yearIndex,
                                     widget.dayIndex,
                                     MayaItems(
@@ -365,46 +461,62 @@ class _ADialogState extends State<ADialog> {
                                           '${(widget.yearIndex - 5129).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
                                         ),
                                         dateTime: dateTime,
-                                        assetAudioPath: alarmSoundPath!,
+                                        assetAudioPath: alarmSoundPath,
                                         loopAudio: loopAudio,
                                         vibrate: vibrate,
-                                        volume: volume,
+                                        volume: alarmSoundVolume,
                                         fadeDuration: 0.5,
-                                        notificationSettings: NotificationSettings(title: _alarmControllerTitle.text, body: _alarmControllerDescription.text),
+                                        notificationSettings:
+                                            NotificationSettings(
+                                              title: _alarmControllerTitle.text,
+                                              body: _alarmControllerDescription
+                                                  .text,
+                                            ),
                                         warningNotificationOnKill: true,
                                       ),
                                       true,
                                     ),
                                   );
                                 } else {
-                                  DateFormat dateTimeFormat = DateFormat("dd.MM.yyyy HH:mm");
-                                  DateFormat dateFormat = DateFormat("dd.MM.yyyy");
+                                  DateFormat dateTimeFormat = DateFormat(
+                                    "dd.MM.yyyy HH:mm",
+                                  );
+                                  DateFormat dateFormat = DateFormat(
+                                    "dd.MM.yyyy",
+                                  );
                                   String strDate = dateFormat.format(dateTime);
-                                  dateTime = dateTimeFormat.parse('$strDate $_hour:$_minute');
-                                  Navigator.of(context, rootNavigator: true).pop([
+                                  dateTime = dateTimeFormat.parse(
+                                    '$strDate $_hour:$_minute',
+                                  );
+                                  Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).pop([
                                     true,
                                     AlarmSettings(
                                       id: int.parse(
                                         '${(widget.yearIndex - 5129).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
                                       ),
                                       dateTime: dateTime,
-                                      assetAudioPath:
-                                          alarmSoundPathChanged
-                                              ? alarmSoundPath!
-                                              : await File(widget.alarmSettings.assetAudioPath).exists()
-                                              ? widget.alarmSettings.assetAudioPath
-                                              : 'assets/audio/ringtone.mp3',
+                                      assetAudioPath: alarmSoundPath,
                                       loopAudio: loopAudio,
                                       vibrate: vibrate,
-                                      volume: volume,
+                                      volume: alarmSoundVolume,
                                       fadeDuration: 0.5,
-                                      notificationSettings: NotificationSettings(title: _alarmControllerTitle.text, body: _alarmControllerDescription.text),
+                                      notificationSettings:
+                                          NotificationSettings(
+                                            title: _alarmControllerTitle.text,
+                                            body: _alarmControllerDescription
+                                                .text,
+                                          ),
                                       warningNotificationOnKill: true,
                                     ),
                                   ]);
                                 }
                               },
-                              style: MayaStyle().transparentButtonStyle(Colors.red[400]),
+                              style: MayaStyle().transparentButtonStyle(
+                                Colors.red[400],
+                              ),
                               child: Text('Save'.tr),
                             ),
                           ),
@@ -420,54 +532,4 @@ class _ADialogState extends State<ADialog> {
       ),
     );
   }
-}
-
-class MayaButtonStyle {}
-
-saveAlarmSoundPath(String alarmSoundPath) async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'alarmSoundPath';
-  prefs.setString(key, alarmSoundPath);
-}
-
-Future<String> readAlarmSoundPath() async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'alarmSoundPath';
-  String alarmSoundPath = prefs.getString(key) ?? 'assets/audio/ringtone.mp3';
-  if (await File(alarmSoundPath).exists()) {
-    return alarmSoundPath;
-  } else {
-    return 'assets/audio/ringtone.mp3';
-  }
-}
-
-deleteAlarmSoundPath() async {
-  final prefs = await SharedPreferences.getInstance();
-  prefs.remove('alarmSoundPath');
-}
-
-showAudioFileFormatDialog(BuildContext context, Color mainColor, Size size) {
-  Size size = GetTextSize().getTextSize('Only mp3, ogg or wav files are allowed!'.tr, MayaStyle.popUpDialogBody);
-  showDialog<void>(
-    context: context,
-    //barrierDismissible: true,
-    builder: (BuildContext context) {
-      return Center(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
-          decoration: MayaStyle().popUpDialogDecoration(mainColor),
-          height: 93,
-          width: size.width + 52,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text('Invalid File Format!'.tr, style: MayaStyle.popUpDialogTitle),
-              Text('Only mp3, ogg or wav files are allowed!'.tr, style: MayaStyle.popUpDialogBody),
-            ],
-          ),
-        ),
-      );
-    },
-  );
 }

@@ -11,12 +11,20 @@ import '../providers/mayadata.dart';
 class AlarmRingScreen extends StatelessWidget {
   final Color mainColor;
   final ImageProvider backgroundImage;
+  final String alarmSnoozeIndex;
   final AlarmSettings alarmSettings;
 
-  const AlarmRingScreen({super.key, required this.mainColor, required this.backgroundImage, required this.alarmSettings});
+  const AlarmRingScreen({
+    super.key,
+    required this.mainColor,
+    required this.backgroundImage,
+    required this.alarmSnoozeIndex,
+    required this.alarmSettings,
+  });
 
   @override
   Widget build(BuildContext context) {
+    print(alarmSnoozeIndex);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light),
       child: Scaffold(
@@ -31,8 +39,14 @@ class AlarmRingScreen extends StatelessWidget {
             children: [
               Column(
                 children: [
-                  Text(alarmSettings.notificationSettings.title, style: const TextStyle(color: Colors.white, fontSize: 22)),
-                  Text(alarmSettings.notificationSettings.body, style: const TextStyle(color: Colors.white, fontSize: 18)),
+                  Text(
+                    alarmSettings.notificationSettings.title,
+                    style: const TextStyle(color: Colors.white, fontSize: 22),
+                  ),
+                  Text(
+                    alarmSettings.notificationSettings.body,
+                    style: const TextStyle(color: Colors.white, fontSize: 18),
+                  ),
                 ],
               ),
               SizedBox(height: 160),
@@ -44,18 +58,41 @@ class AlarmRingScreen extends StatelessWidget {
                       final now = DateTime.now();
                       Alarm.set(
                         alarmSettings: alarmSettings.copyWith(
-                          dateTime: DateTime(now.year, now.month, now.day, now.hour, now.minute, 0, 0).add(const Duration(minutes: 1)),
+                          dateTime:
+                              DateTime(
+                                now.year,
+                                now.month,
+                                now.day,
+                                now.hour,
+                                now.minute,
+                                0,
+                                0,
+                              ).add(
+                                Duration(
+                                  minutes: int.parse(alarmSnoozeIndex) + 1,
+                                ),
+                              ),
                         ),
-                      ).then((_) => Navigator.pop(navigatorKey.currentContext!));
+                      ).then(
+                        (_) => Navigator.pop(navigatorKey.currentContext!),
+                      );
                     },
-                    child: const Text("Snooze", style: TextStyle(color: Colors.white, fontSize: 20)),
+                    child: const Text(
+                      "Snooze",
+                      style: TextStyle(color: Colors.white, fontSize: 20),
+                    ),
                   ),
                   RawMaterialButton(
                     onPressed: () {
-                      Alarm.stop(alarmSettings.id).then((_) => Navigator.pop(navigatorKey.currentContext!));
+                      Alarm.stop(alarmSettings.id).then(
+                        (_) => Navigator.pop(navigatorKey.currentContext!),
+                      );
                       setIsActive(context, alarmSettings.id);
                     },
-                    child: const Text("Stop", style: TextStyle(color: Colors.white, fontSize: 20)),
+                    child: const Text(
+                      "Stop",
+                      style: TextStyle(color: Colors.white, fontSize: 20),
+                    ),
                   ),
                 ],
               ),
@@ -74,19 +111,42 @@ class AlarmRingScreen extends StatelessWidget {
     int yearIndex = 5129 + int.parse(strYearIndex);
     int dayIndex = int.parse(strDayIndex);
     int k = 0;
-    for (k = 0; k < MayaData().mayaData[yearIndex][dayIndex].alarmList.length; k++) {
-      if (MayaData().mayaData[yearIndex][dayIndex].alarmList[k].alarmSettings != null &&
-          MayaData().mayaData[yearIndex][dayIndex].alarmList[k].alarmSettings.id == id) {
+    for (
+      k = 0;
+      k < MayaData().mayaData[yearIndex][dayIndex].alarmList.length;
+      k++
+    ) {
+      if (MayaData().mayaData[yearIndex][dayIndex].alarmList[k].alarmSettings !=
+              null &&
+          MayaData()
+                  .mayaData[yearIndex][dayIndex]
+                  .alarmList[k]
+                  .alarmSettings
+                  .id ==
+              id) {
         MayaData().mayaData[yearIndex][dayIndex].alarmList[k].isActive = false;
-        Provider.of<MayaData>(context, listen: false).setIsActive(yearIndex, dayIndex, k, false);
+        Provider.of<MayaData>(
+          context,
+          listen: false,
+        ).setIsActive(yearIndex, dayIndex, k, false);
 
         int elementIndex = 0;
-        for (int i = 0; i < Globals().arrayIndex[yearIndex][dayIndex][2].length; i++) {
-          if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 3 && Globals().arrayIndex[yearIndex][dayIndex][3][i] == k) {
+        for (
+          int i = 0;
+          i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+          i++
+        ) {
+          if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 3 &&
+              Globals().arrayIndex[yearIndex][dayIndex][3][i] == k) {
             elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
           }
         }
-        DatabaseHandlerAlarms().updateAlarmIsActive(yearIndex, dayIndex, elementIndex, false);
+        DatabaseHandlerAlarms().updateAlarmIsActive(
+          yearIndex,
+          dayIndex,
+          elementIndex,
+          false,
+        );
       }
     }
   }

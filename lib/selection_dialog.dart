@@ -1,13 +1,22 @@
+import 'dart:io';
+
 import 'package:alarm/alarm.dart' as alarm_prefix;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../alarm_dialog.dart';
 import '../event_dialog.dart';
 import '../note_dialog.dart';
 import '../task_dialog.dart';
 
-Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int dayIndex, DateTime dateTime) {
+Center selectionDialog(
+  BuildContext context,
+  Color mainColor,
+  int yearIndex,
+  int dayIndex,
+  DateTime dateTime,
+) {
   const TextStyle textStyle = TextStyle(
     fontFamily: 'Roboto',
     color: Colors.white,
@@ -31,7 +40,10 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
               child: Container(
                 decoration: BoxDecoration(
                   image: const DecorationImage(
-                    colorFilter: ColorFilter.mode(Colors.orange, BlendMode.modulate),
+                    colorFilter: ColorFilter.mode(
+                      Colors.orange,
+                      BlendMode.modulate,
+                    ),
                     image: AssetImage('assets/images/bg_pattern_two.jpg'),
                     fit: BoxFit.cover,
                   ),
@@ -71,7 +83,10 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
               child: Container(
                 decoration: BoxDecoration(
                   image: const DecorationImage(
-                    colorFilter: ColorFilter.mode(Colors.green, BlendMode.modulate),
+                    colorFilter: ColorFilter.mode(
+                      Colors.green,
+                      BlendMode.modulate,
+                    ),
                     image: AssetImage('assets/images/bg_pattern_two.jpg'),
                     fit: BoxFit.cover,
                   ),
@@ -85,7 +100,13 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
                     showDialog(
                       context: context,
                       builder: (BuildContext context) {
-                        return NoteDialog(mainColor: mainColor, yearIndex: yearIndex, dayIndex: dayIndex, note: '', flagCreateChange: true);
+                        return NoteDialog(
+                          mainColor: mainColor,
+                          yearIndex: yearIndex,
+                          dayIndex: dayIndex,
+                          note: '',
+                          flagCreateChange: true,
+                        );
                       },
                     );
                   },
@@ -102,7 +123,10 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
               child: Container(
                 decoration: BoxDecoration(
                   image: const DecorationImage(
-                    colorFilter: ColorFilter.mode(Colors.blue, BlendMode.modulate),
+                    colorFilter: ColorFilter.mode(
+                      Colors.blue,
+                      BlendMode.modulate,
+                    ),
                     image: AssetImage('assets/images/bg_pattern_two.jpg'),
                     fit: BoxFit.cover,
                   ),
@@ -116,7 +140,13 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
                     showDialog(
                       context: context,
                       builder: (BuildContext context) {
-                        return TaskDialog(mainColor: mainColor, yearIndex: yearIndex, dayIndex: dayIndex, task: '', flagCreateChange: true);
+                        return TaskDialog(
+                          mainColor: mainColor,
+                          yearIndex: yearIndex,
+                          dayIndex: dayIndex,
+                          task: '',
+                          flagCreateChange: true,
+                        );
                       },
                     );
                   },
@@ -133,7 +163,10 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
               child: Container(
                 decoration: BoxDecoration(
                   image: const DecorationImage(
-                    colorFilter: ColorFilter.mode(Colors.red, BlendMode.modulate),
+                    colorFilter: ColorFilter.mode(
+                      Colors.red,
+                      BlendMode.modulate,
+                    ),
                     image: AssetImage('assets/images/bg_pattern_two.jpg'),
                     fit: BoxFit.cover,
                   ),
@@ -142,7 +175,15 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
                 ),
                 child: MaterialButton(
                   splashColor: Colors.red[600],
-                  onPressed: () {
+                  onPressed: () async {
+                    String customAlarmSoundPath =
+                        (await readCustomAlarmSoundPath()).toString();
+                    String alarmSoundIndex = (await readAlarmSoundIndex())
+                        .toString();
+                    String globalAlarmSoundVolume =
+                        (await readGlobalAlarmSoundVolume()).toString();
+
+                    if (!context.mounted) return;
                     Navigator.of(context, rootNavigator: true).pop();
                     showDialog(
                       context: context,
@@ -160,9 +201,16 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
                             vibrate: false,
                             volume: 0.5,
                             fadeDuration: 0.5,
-                            notificationSettings: alarm_prefix.NotificationSettings(title: '', body: ''),
+                            notificationSettings:
+                                alarm_prefix.NotificationSettings(
+                                  title: '',
+                                  body: '',
+                                ),
                             warningNotificationOnKill: true,
                           ),
+                          alarmSoundIndex: alarmSoundIndex,
+                          customAlarmSoundPath: customAlarmSoundPath,
+                          globalAlarmSoundVolume: globalAlarmSoundVolume,
                           flagCreateChange: true,
                         );
                       },
@@ -177,4 +225,35 @@ Center selectionDialog(BuildContext context, Color mainColor, int yearIndex, int
       ),
     ),
   );
+}
+
+Future<String> readCustomAlarmSoundPath() async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'customAlarmSoundPath';
+  String customAlarmSoundPath = prefs.getString(key) ?? '';
+  if (customAlarmSoundPath != '' &&
+      !await File(customAlarmSoundPath).exists()) {
+    saveAlarmSoundIndex('0');
+    return '';
+  } else {
+    return customAlarmSoundPath;
+  }
+}
+
+Future<String> readAlarmSoundIndex() async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'alarmSoundIndex';
+  return prefs.getString(key) ?? '0';
+}
+
+Future<String> readGlobalAlarmSoundVolume() async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'globalAlarmSoundVolume';
+  return prefs.getString(key) ?? '60';
+}
+
+saveAlarmSoundIndex(String alarmSoundIndex) async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'alarmSoundIndex';
+  prefs.setString(key, alarmSoundIndex);
 }
