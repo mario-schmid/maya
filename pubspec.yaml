@@ -21,7 +21,7 @@ version: 1.2.7+57
 
 environment:
   sdk: '3.8.1'
-  flutter: '3.32.4'
+  flutter: '3.32.8'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -37,14 +37,16 @@ dependencies:
   android_gesture_exclusion: ^0.4.0
   another_flutter_splash_screen: ^1.2.1
   arrow_path: ^3.1.0
+  audioplayers: ^6.5.0
+  file_picker: ^10.2.1
   flag: ^7.0.0
   flutter_circle_color_picker: ^0.3.0
   flutter_custom_clippers: ^2.1.0
-  flutter_file_dialog: ^3.0.2
   flutter_openssl_crypto: ^0.5.0
   flutter_svg: ^2.2.0
   get: ^4.7.2
   intl: ^0.20.2
+  list_wheel_scroll_view_nls: ^0.0.3
   moon_phase_plus: ^1.0.1+6
   permission_handler: ^12.0.0+1
   path: ^1.9.0
