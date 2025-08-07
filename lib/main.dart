@@ -698,11 +698,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
             assetAudioPath: alarm[5],
             loopAudio: alarm[6] == 0 ? false : true,
             vibrate: alarm[7] == 0 ? false : true,
-            volume: alarm[8],
-            fadeDuration: alarm[9],
+            volumeSettings: maya_alarm.VolumeSettings.fade(
+              volume: alarm[8],
+              fadeDuration: Duration(milliseconds: 500),
+            ),
             notificationSettings: maya_alarm.NotificationSettings(
               title: alarm[10],
               body: alarm[11],
+              stopButton: 'Stop',
+              icon: 'ic_stat_sign',
+              iconColor: Color(0xff000000),
             ),
             warningNotificationOnKill: alarm[12] == 0 ? false : true,
           ),
@@ -789,11 +794,16 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                 assetAudioPath: alarmList[o][5],
                 loopAudio: alarmList[o][6] == 0 ? false : true,
                 vibrate: alarmList[o][7] == 0 ? false : true,
-                volume: alarmList[o][8],
-                fadeDuration: alarmList[o][9],
+                volumeSettings: maya_alarm.VolumeSettings.fade(
+                  volume: alarmList[o][8],
+                  fadeDuration: Duration(milliseconds: 500),
+                ),
                 notificationSettings: maya_alarm.NotificationSettings(
                   title: alarmList[o][10],
                   body: alarmList[o][11],
+                  stopButton: 'Stop',
+                  icon: 'ic_stat_sign',
+                  iconColor: Color(0xff000000),
                 ),
                 warningNotificationOnKill: alarmList[o][12] == 0 ? false : true,
               ),
@@ -3640,11 +3650,11 @@ Future<String> readAlarmSnoozeIndex() async {
 
 Future<void> checkAndroidScheduleExactAlarmPermission() async {
   final status = await Permission.scheduleExactAlarm.status;
-  maya_alarm.alarmPrint('Schedule exact alarm permission: $status.');
+  debugPrint('Schedule exact alarm permission: $status.');
   if (status.isDenied) {
-    maya_alarm.alarmPrint('Requesting schedule exact alarm permission...');
+    debugPrint('Requesting schedule exact alarm permission...');
     final res = await Permission.scheduleExactAlarm.request();
-    maya_alarm.alarmPrint(
+    debugPrint(
       'Schedule exact alarm permission ${res.isGranted ? '' : 'not'} granted.',
     );
   }
@@ -3653,9 +3663,9 @@ Future<void> checkAndroidScheduleExactAlarmPermission() async {
 Future<void> checkAndroidNotificationPermission() async {
   final status = await Permission.notification.status;
   if (status.isDenied) {
-    maya_alarm.alarmPrint('Requesting notification permission...');
+    debugPrint('Requesting notification permission...');
     final res = await Permission.notification.request();
-    maya_alarm.alarmPrint(
+    debugPrint(
       'Notification permission ${res.isGranted ? '' : 'not '}granted.',
     );
   }

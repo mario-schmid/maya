@@ -199,12 +199,17 @@ Center selectionDialog(
                             assetAudioPath: '',
                             loopAudio: true,
                             vibrate: false,
-                            volume: 0.5,
-                            fadeDuration: 0.5,
+                            volumeSettings: alarm_prefix.VolumeSettings.fade(
+                              volume: 0.5,
+                              fadeDuration: Duration(milliseconds: 500),
+                            ),
                             notificationSettings:
                                 alarm_prefix.NotificationSettings(
                                   title: '',
                                   body: '',
+                                  stopButton: 'Stop',
+                                  icon: 'ic_stat_sign',
+                                  iconColor: Color(0xff000000),
                                 ),
                             warningNotificationOnKill: true,
                           ),

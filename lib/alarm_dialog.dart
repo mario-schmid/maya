@@ -102,7 +102,7 @@ class _ADialogState extends State<ADialog> {
       loopAudio = widget.alarmSettings.loopAudio;
       vibrate = widget.alarmSettings.vibrate;
       alarmSoundPath = widget.alarmSettings.assetAudioPath;
-      alarmSoundVolume = widget.alarmSettings.volume!;
+      alarmSoundVolume = widget.alarmSettings.volumeSettings.volume!;
       _alarmControllerTitle.text =
           widget.alarmSettings.notificationSettings.title;
       _alarmControllerDescription.text =
@@ -464,13 +464,20 @@ class _ADialogState extends State<ADialog> {
                                         assetAudioPath: alarmSoundPath,
                                         loopAudio: loopAudio,
                                         vibrate: vibrate,
-                                        volume: alarmSoundVolume,
-                                        fadeDuration: 0.5,
+                                        volumeSettings: VolumeSettings.fade(
+                                          volume: alarmSoundVolume,
+                                          fadeDuration: Duration(
+                                            milliseconds: 500,
+                                          ),
+                                        ),
                                         notificationSettings:
                                             NotificationSettings(
                                               title: _alarmControllerTitle.text,
                                               body: _alarmControllerDescription
                                                   .text,
+                                              stopButton: 'Stop',
+                                              icon: 'ic_stat_sign',
+                                              iconColor: Color(0xff000000),
                                             ),
                                         warningNotificationOnKill: true,
                                       ),
@@ -501,13 +508,20 @@ class _ADialogState extends State<ADialog> {
                                       assetAudioPath: alarmSoundPath,
                                       loopAudio: loopAudio,
                                       vibrate: vibrate,
-                                      volume: alarmSoundVolume,
-                                      fadeDuration: 0.5,
+                                      volumeSettings: VolumeSettings.fade(
+                                        volume: alarmSoundVolume,
+                                        fadeDuration: Duration(
+                                          milliseconds: 500,
+                                        ),
+                                      ),
                                       notificationSettings:
                                           NotificationSettings(
                                             title: _alarmControllerTitle.text,
                                             body: _alarmControllerDescription
                                                 .text,
+                                            stopButton: 'Stop',
+                                            icon: 'ic_stat_sign',
+                                            iconColor: Color(0xff000000),
                                           ),
                                       warningNotificationOnKill: true,
                                     ),

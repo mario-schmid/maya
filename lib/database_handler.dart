@@ -17,8 +17,15 @@ class DatabaseHandlerEvents {
     );
   }
 
-  Future<int> insertEvent(int yearIndex, int dayIndex, int elementIndex,
-      String begin, String end, String title, String description) async {
+  Future<int> insertEvent(
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    String begin,
+    String end,
+    String title,
+    String description,
+  ) async {
     int result = 0;
     final Database db = await initializeDB();
     result = await db.insert('events', {
@@ -28,7 +35,7 @@ class DatabaseHandlerEvents {
       'begin': begin,
       'end': end,
       'title': title,
-      'description': description
+      'description': description,
     });
     return result;
   }
@@ -40,8 +47,15 @@ class DatabaseHandlerEvents {
     }
   }
 
-  Future<int> updateEvent(int yearIndex, int dayIndex, int elementIndex,
-      String begin, String end, String title, String description) async {
+  Future<int> updateEvent(
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    String begin,
+    String end,
+    String title,
+    String description,
+  ) async {
     final Database db = await initializeDB();
     var result = await db.update(
       'events',
@@ -54,15 +68,18 @@ class DatabaseHandlerEvents {
 
   Future<void> deleteEvents(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
-    await db.delete('events',
-        where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex');
+    await db.delete(
+      'events',
+      where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex',
+    );
   }
 
   Future<Iterable<List<Object?>>> retrieveEvents() async {
     final Database db = await initializeDB();
     final List<Map<String, Object?>> queryResult = await db.query('events');
-    Iterable<List<Object?>> eventList =
-        queryResult.map((e) => e.values.toList());
+    Iterable<List<Object?>> eventList = queryResult.map(
+      (e) => e.values.toList(),
+    );
     return eventList;
   }
 
@@ -78,13 +95,9 @@ class DatabaseHandlerEvents {
       }
       List result = existingYears.keys.toList();
       for (var year in result) {
-        await db.update(
-          'events',
-          {
-            'yearIndex': 5129 + int.parse(year),
-          },
-          where: 'yearIndex = $year',
-        );
+        await db.update('events', {
+          'yearIndex': 5129 + int.parse(year),
+        }, where: 'yearIndex = $year');
       }
       return true;
     } else {
@@ -108,7 +121,11 @@ class DatabaseHandlerNotes {
   }
 
   Future<int> insertNote(
-      int yearIndex, int dayIndex, int elementIndex, String note) async {
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    String note,
+  ) async {
     int result = 0;
     final Database db = await initializeDB();
     result = await db.insert('notes', {
@@ -128,13 +145,15 @@ class DatabaseHandlerNotes {
   }
 
   Future<int> updateNote(
-      int yearIndex, int dayIndex, int elementIndex, String note) async {
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    String note,
+  ) async {
     final Database db = await initializeDB();
     var result = await db.update(
       'notes',
-      {
-        'note': note,
-      },
+      {'note': note},
       where:
           'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
     );
@@ -143,15 +162,18 @@ class DatabaseHandlerNotes {
 
   Future<void> deleteNotes(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
-    await db.delete('notes',
-        where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex');
+    await db.delete(
+      'notes',
+      where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex',
+    );
   }
 
   Future<Iterable<List<Object?>>> retrieveNotes() async {
     final Database db = await initializeDB();
     final List<Map<String, Object?>> queryResult = await db.query('notes');
-    Iterable<List<Object?>> noteList =
-        queryResult.map((e) => e.values.toList());
+    Iterable<List<Object?>> noteList = queryResult.map(
+      (e) => e.values.toList(),
+    );
     return noteList;
   }
 
@@ -167,13 +189,9 @@ class DatabaseHandlerNotes {
       }
       List result = existingYears.keys.toList();
       for (var year in result) {
-        await db.update(
-          'notes',
-          {
-            'yearIndex': 5129 + int.parse(year),
-          },
-          where: 'yearIndex = $year',
-        );
+        await db.update('notes', {
+          'yearIndex': 5129 + int.parse(year),
+        }, where: 'yearIndex = $year');
       }
       return true;
     } else {
@@ -196,8 +214,13 @@ class DatabaseHandlerTasks {
     );
   }
 
-  Future<int> insertTask(int yearIndex, int dayIndex, int elementIndex,
-      String text, bool isChecked) async {
+  Future<int> insertTask(
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    String text,
+    bool isChecked,
+  ) async {
     int result = 0;
     final Database db = await initializeDB();
     result = await db.insert('tasks', {
@@ -218,13 +241,15 @@ class DatabaseHandlerTasks {
   }
 
   Future<int> updateTaskText(
-      int yearIndex, int dayIndex, int elementIndex, String text) async {
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    String text,
+  ) async {
     final Database db = await initializeDB();
     var result = await db.update(
       'tasks',
-      {
-        'text': text,
-      },
+      {'text': text},
       where:
           'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
     );
@@ -232,13 +257,15 @@ class DatabaseHandlerTasks {
   }
 
   Future<int> updateTaskIsChecked(
-      int yearIndex, int dayIndex, int elementIndex, bool isChecked) async {
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    bool isChecked,
+  ) async {
     final Database db = await initializeDB();
     var result = await db.update(
       'tasks',
-      {
-        'isChecked': isChecked ? 1 : 0,
-      },
+      {'isChecked': isChecked ? 1 : 0},
       where:
           'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
     );
@@ -247,15 +274,18 @@ class DatabaseHandlerTasks {
 
   Future<void> deleteTasks(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
-    await db.delete('tasks',
-        where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex');
+    await db.delete(
+      'tasks',
+      where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex',
+    );
   }
 
   Future<Iterable<List<Object?>>> retrieveTasks() async {
     final Database db = await initializeDB();
     final List<Map<String, Object?>> queryResult = await db.query('tasks');
-    Iterable<List<Object?>> taskList =
-        queryResult.map((e) => e.values.toList());
+    Iterable<List<Object?>> taskList = queryResult.map(
+      (e) => e.values.toList(),
+    );
     return taskList;
   }
 
@@ -271,13 +301,9 @@ class DatabaseHandlerTasks {
       }
       List result = existingYears.keys.toList();
       for (var year in result) {
-        await db.update(
-          'tasks',
-          {
-            'yearIndex': 5129 + int.parse(year),
-          },
-          where: 'yearIndex = $year',
-        );
+        await db.update('tasks', {
+          'yearIndex': 5129 + int.parse(year),
+        }, where: 'yearIndex = $year');
       }
       return true;
     } else {
@@ -300,8 +326,13 @@ class DatabaseHandlerAlarms {
     );
   }
 
-  Future<int> insertAlarm(int yearIndex, int dayIndex, int elementIndex,
-      AlarmSettings alarmSettings, bool isActive) async {
+  Future<int> insertAlarm(
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    AlarmSettings alarmSettings,
+    bool isActive,
+  ) async {
     DateFormat dateTimeformat = DateFormat("dd.MM.yyyy HH:mm");
     int result = 0;
     final Database db = await initializeDB();
@@ -314,12 +345,13 @@ class DatabaseHandlerAlarms {
       'assetAudioPath': alarmSettings.assetAudioPath,
       'loopAudio': alarmSettings.loopAudio ? 1 : 0,
       'vibrate': alarmSettings.vibrate ? 1 : 0,
-      'volume': alarmSettings.volume.toString(),
-      'fadeDuration': alarmSettings.fadeDuration.toString(),
+      'volume': alarmSettings.volumeSettings.volume.toString(),
+      'fadeDuration': '500',
       'notificationTitle': alarmSettings.notificationSettings.title,
       'notificationBody': alarmSettings.notificationSettings.body,
-      'enableNotificationOnKill':
-          alarmSettings.warningNotificationOnKill ? 1 : 0,
+      'enableNotificationOnKill': alarmSettings.warningNotificationOnKill
+          ? 1
+          : 0,
       'isActive': isActive ? 1 : 0,
     });
     return result;
@@ -350,8 +382,12 @@ class DatabaseHandlerAlarms {
     }
   }
 
-  Future<int> updateAlarmSettings(int yearIndex, int dayIndex, int elementIndex,
-      AlarmSettings alarmSettings) async {
+  Future<int> updateAlarmSettings(
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    AlarmSettings alarmSettings,
+  ) async {
     DateFormat dateTimeformat = DateFormat("dd.MM.yyyy HH:mm");
     final Database db = await initializeDB();
     var result = await db.update(
@@ -362,8 +398,8 @@ class DatabaseHandlerAlarms {
         'assetAudioPath': alarmSettings.assetAudioPath,
         'loopAudio': alarmSettings.loopAudio,
         'vibrate': alarmSettings.vibrate,
-        'volume': alarmSettings.volume.toString(),
-        'fadeDuration': alarmSettings.fadeDuration.toString(),
+        'volume': alarmSettings.volumeSettings.volume.toString(),
+        'fadeDuration': '500',
         'notificationTitle': alarmSettings.notificationSettings.title,
         'notificationBody': alarmSettings.notificationSettings.body,
         'enableNotificationOnKill': alarmSettings.warningNotificationOnKill,
@@ -375,13 +411,15 @@ class DatabaseHandlerAlarms {
   }
 
   Future<int> updateAlarmIsActive(
-      int yearIndex, int dayIndex, int elementIndex, bool isActive) async {
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+    bool isActive,
+  ) async {
     final Database db = await initializeDB();
     var result = await db.update(
       'alarms',
-      {
-        'isActive': isActive ? 1 : 0,
-      },
+      {'isActive': isActive ? 1 : 0},
       where:
           'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
     );
@@ -390,15 +428,18 @@ class DatabaseHandlerAlarms {
 
   Future<void> deleteAlarms(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
-    await db.delete('alarms',
-        where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex');
+    await db.delete(
+      'alarms',
+      where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex',
+    );
   }
 
   Future<Iterable<List<Object?>>> retrieveAlarms() async {
     final Database db = await initializeDB();
     final List<Map<String, Object?>> queryResult = await db.query('alarms');
-    Iterable<List<Object?>> alarmList =
-        queryResult.map((e) => e.values.toList());
+    Iterable<List<Object?>> alarmList = queryResult.map(
+      (e) => e.values.toList(),
+    );
     return alarmList;
   }
 
@@ -414,13 +455,9 @@ class DatabaseHandlerAlarms {
       }
       List result = existingYears.keys.toList();
       for (var year in result) {
-        await db.update(
-          'alarms',
-          {
-            'yearIndex': 5129 + int.parse(year),
-          },
-          where: 'yearIndex = $year',
-        );
+        await db.update('alarms', {
+          'yearIndex': 5129 + int.parse(year),
+        }, where: 'yearIndex = $year');
       }
       return true;
     } else {
@@ -444,7 +481,10 @@ class DatabaseHandlerArrangements {
   }
 
   Future<int> insertArrangement(
-      int yearIndex, int dayIndex, String arrangement) async {
+    int yearIndex,
+    int dayIndex,
+    String arrangement,
+  ) async {
     int result = 0;
     final Database db = await initializeDB();
     result = await db.insert('arrangements', {
@@ -456,34 +496,43 @@ class DatabaseHandlerArrangements {
   }
 
   Future<int> updateArrangement(
-      int yearIndex, int dayIndex, String arrangement) async {
+    int yearIndex,
+    int dayIndex,
+    String arrangement,
+  ) async {
     int result = 0;
     final Database db = await initializeDB();
-    result = await db.update('arrangements', {'arrangement': arrangement},
-        where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex');
+    result = await db.update('arrangements', {
+      'arrangement': arrangement,
+    }, where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex');
     return result;
   }
 
   Future<void> deleteArrangement(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
-    await db.delete('arrangements',
-        where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex');
+    await db.delete(
+      'arrangements',
+      where: 'yearIndex = $yearIndex AND dayIndex = $dayIndex',
+    );
   }
 
   Future<Iterable<List<Object?>>> retrieveArrangements() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> queryResult =
-        await db.query('arrangements');
-    Iterable<List<Object?>> arrangementList =
-        queryResult.map((e) => e.values.toList());
+    final List<Map<String, Object?>> queryResult = await db.query(
+      'arrangements',
+    );
+    Iterable<List<Object?>> arrangementList = queryResult.map(
+      (e) => e.values.toList(),
+    );
     return arrangementList;
   }
 
   // NOTE: this code is for database adjustments
   Future<bool> updateYear() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> arrangementResult =
-        await db.query('arrangements');
+    final List<Map<String, Object?>> arrangementResult = await db.query(
+      'arrangements',
+    );
 
     if (arrangementResult.isNotEmpty) {
       var existingYears = {};
@@ -492,13 +541,9 @@ class DatabaseHandlerArrangements {
       }
       List result = existingYears.keys.toList();
       for (var year in result) {
-        await db.update(
-          'arrangements',
-          {
-            'yearIndex': 5129 + int.parse(year),
-          },
-          where: 'yearIndex = $year',
-        );
+        await db.update('arrangements', {
+          'yearIndex': 5129 + int.parse(year),
+        }, where: 'yearIndex = $year');
       }
       return true;
     } else {
