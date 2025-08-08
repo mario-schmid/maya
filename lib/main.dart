@@ -623,7 +623,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   padding: const EdgeInsets.all(20),
                   decoration: MayaStyle().popUpDialogDecoration(mainColor),
                   child: Column(
-                    //mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -642,7 +641,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                         ),
                       ),
                       Text(
-                        'Sound, volume and snooze can now be set under settings.\nPlease delete and re -create active alarms.',
+                        'Sound, Volume and Snooze can now be set under settings.\nPlease delete and re -create active alarms.',
                         style: TextStyle(fontSize: size.width * 0.036),
                       ),
                       SizedBox(height: size.width * 0.03),
@@ -659,7 +658,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                             ),
                             TextSpan(
                               text:
-                                  " If you are on Android 16 and if you want to change the background image or choose a custom alarm sound, disable the \"Don't save activities\" option under the developer options! You may need to unlock the developer options on your device.",
+                                  " If you are on Android 16 and if you want to change the background image or choose a custom alarm sound, disable the \"Don’t Keep Activities\" option in the developer settings! You may need to unlock the developer settings on your device.",
                             ),
                           ],
                         ),
