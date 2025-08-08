@@ -26,7 +26,7 @@ class MayaLists {
     "Kame", // Keme       KIMI
     "Kej", // Kiej       MANIK'
     "Q'anil", // Q'anil     LAMAT
-    "Toj", // Toj        MULUK
+    "To'j", // Toj        MULUK
     "Tzi", // Tz'i       OK'
     "B'atz'", // B'atz'     CHUEN
     "E", // E          EB'
