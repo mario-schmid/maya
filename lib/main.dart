@@ -14,6 +14,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:moon_phase_plus/moon_phase_plus.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:restart_app/restart_app.dart';
@@ -228,6 +229,8 @@ Future<void> main() async {
       }
     }
   });
+  PackageInfo packageInfo = await PackageInfo.fromPlatform();
+  String version = packageInfo.version;
 
   Future<Object> mainColorFuture = readMainColor();
   String strMainColor = (await mainColorFuture).toString();
@@ -236,14 +239,22 @@ Future<void> main() async {
   ImageProvider backgroundImage = await readBgFilePath();
 
   await maya_alarm.Alarm.init();
-  runApp(MayaApp(mainColor: mainColor, backgroundImage: backgroundImage));
+  runApp(
+    MayaApp(
+      version: version,
+      mainColor: mainColor,
+      backgroundImage: backgroundImage,
+    ),
+  );
 }
 
 class MayaApp extends StatelessWidget {
+  final String version;
   final Color mainColor;
   final ImageProvider backgroundImage;
   const MayaApp({
     super.key,
+    required this.version,
     required this.mainColor,
     required this.backgroundImage,
   });
@@ -271,6 +282,7 @@ class MayaApp extends StatelessWidget {
             child: Image.asset("assets/images/icons/sign.png"),
           ),
           nextScreen: Home(
+            version: version,
             mainColor: mainColor,
             backgroundImage: backgroundImage,
           ),
@@ -281,10 +293,12 @@ class MayaApp extends StatelessWidget {
 }
 
 class Home extends StatefulWidget {
+  final String version;
   final Color mainColor;
   final ImageProvider backgroundImage;
   const Home({
     super.key,
+    required this.version,
     required this.mainColor,
     required this.backgroundImage,
   });
@@ -294,6 +308,8 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> with TickerProviderStateMixin {
+  String version = '1.0.0';
+
   Color mainColor = const Color(0xff8800ff);
   ImageProvider backgroundImage = const AssetImage(
     'assets/images/transparent.png',
@@ -435,9 +451,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   DateTime now = DateTime.now();
 
-  // NOTE: this code is for database adjustments
-  Future<bool> adjustDatabase = updateYear();
-
   final Future<Iterable<List<Object?>>> _eventList = DatabaseHandlerEvents()
       .retrieveEvents();
   final Future<Iterable<List<Object?>>> _noteList = DatabaseHandlerNotes()
@@ -561,6 +574,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   @override
   void initState() {
+    version = widget.version;
     mainColor = widget.mainColor;
     backgroundImage = widget.backgroundImage;
     // Clock
@@ -591,7 +605,88 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
 
     // NOTE: this code is for database adjustments
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (await adjustDatabase) {
+      Size size = MediaQuery.of(context).size;
+
+      if (await versionChanged(version)) {
+        saveVersion(version);
+        await showDialog(
+          context: navigatorKey.currentContext!,
+          builder: (BuildContext context) => Center(
+            child: AlertDialog(
+              insetPadding: const EdgeInsets.all(0),
+              contentPadding: const EdgeInsets.all(0),
+              actionsPadding: const EdgeInsets.all(0),
+              actionsAlignment: MainAxisAlignment.center,
+              content: IntrinsicHeight(
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.7,
+                  padding: const EdgeInsets.all(20),
+                  decoration: MayaStyle().popUpDialogDecoration(mainColor),
+                  child: Column(
+                    //mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'New in v$version',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: size.width * 0.038,
+                        ),
+                      ),
+                      SizedBox(height: size.width * 0.03),
+                      Text(
+                        'Alarm Settings',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: size.width * 0.036,
+                        ),
+                      ),
+                      Text(
+                        'Sound, volume and snooze can now be set under settings.\nPlease delete and re -create active alarms.',
+                        style: TextStyle(fontSize: size.width * 0.036),
+                      ),
+                      SizedBox(height: size.width * 0.03),
+                      RichText(
+                        text: TextSpan(
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: size.width * 0.036,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: 'NOTE:',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            TextSpan(
+                              text:
+                                  " If you are on Android 16 and if you want to change the background image or choose a custom alarm sound, disable the \"Don't save activities\" option under the developer options! You may need to unlock the developer options on your device.",
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: size.width * 0.03),
+                      InkWell(
+                        child: new Text(
+                          'maya $version',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: size.width * 0.036,
+                          ),
+                        ),
+                        onTap: () => _launchUrl(
+                          'https://gitlab.com/morgenfrost/maya/-/releases/v$version',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      if (await updateYear()) {
         await showDialog(
           context: navigatorKey.currentContext!,
           builder: (BuildContext context) => Center(
@@ -602,7 +697,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               actionsAlignment: MainAxisAlignment.center,
               content: Container(
                 height: 120,
-                width: MediaQuery.of(context).size.width * 0.7,
+                width: size.width * 0.7,
                 padding: const EdgeInsets.all(20),
                 decoration: MayaStyle().popUpDialogDecoration(mainColor),
                 child: Text(
@@ -1413,7 +1508,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   size.height -
                   statusBarHeight -
                   navigationBarHeight -
-                  size.width * 1.78,
+                  size.width * 1.86,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1665,6 +1760,19 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   ),
                 ),
               ],
+            ),
+            SizedBox(height: size.width * 0.03),
+            InkWell(
+              child: new Text(
+                'maya $version',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: size.width * 0.036,
+                ),
+              ),
+              onTap: () => _launchUrl(
+                'https://gitlab.com/morgenfrost/maya/-/releases/v$version',
+              ),
             ),
           ],
         ),
@@ -3558,6 +3666,24 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   /* Build - END                                                              */
   /* ------------------------------------------------------------------------ */
+}
+
+Future<bool> versionChanged(String version) async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'version';
+  String pVersion = prefs.getString(key) ?? 'noVersionSaved';
+  if (pVersion != 'noVersionSaved') {
+    return pVersion != version ? true : false;
+  } else {
+    saveVersion(version);
+    return false;
+  }
+}
+
+saveVersion(String version) async {
+  final prefs = await SharedPreferences.getInstance();
+  const key = 'version';
+  prefs.setString(key, version);
 }
 
 Future<Object> readLanguage() async {
