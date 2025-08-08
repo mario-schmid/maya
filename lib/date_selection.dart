@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../helper/maya_images.dart';
-import '../helper/maya_lists.dart';
+import '../helper/maya_list.dart';
 import '../methods/get_haab_date.dart';
 import '../the_day.dart';
 
@@ -105,13 +105,25 @@ class _DateSelectionState extends State<DateSelection> {
                           width: size.width * 0.3,
                           decoration: BoxDecoration(
                             image: DecorationImage(
-                              colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                              image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                              colorFilter: ColorFilter.mode(
+                                widget.mainColor,
+                                BlendMode.modulate,
+                              ),
+                              image: const AssetImage(
+                                'assets/images/bg_pattern_three.jpg',
+                              ),
                               fit: BoxFit.cover,
                             ),
-                            borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(size.width * 0.02),
+                            ),
                           ),
-                          child: Center(child: SizedBox(width: size.width * 0.18, child: MayaImages().imageToneWhiteFlatCenter[i])),
+                          child: Center(
+                            child: SizedBox(
+                              width: size.width * 0.18,
+                              child: MayaImages().imageToneWhiteFlatCenter[i],
+                            ),
+                          ),
                         ),
                     ] else ...[
                       for (int i = 0; i < 20; i++)
@@ -119,13 +131,25 @@ class _DateSelectionState extends State<DateSelection> {
                           width: size.width * 0.3,
                           decoration: BoxDecoration(
                             image: DecorationImage(
-                              colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                              image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                              colorFilter: ColorFilter.mode(
+                                widget.mainColor,
+                                BlendMode.modulate,
+                              ),
+                              image: const AssetImage(
+                                'assets/images/bg_pattern_three.jpg',
+                              ),
                               fit: BoxFit.cover,
                             ),
-                            borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(size.width * 0.02),
+                            ),
                           ),
-                          child: Center(child: SizedBox(width: size.width * 0.18, child: MayaImages().imageToneWhiteFlatCenter[i])),
+                          child: Center(
+                            child: SizedBox(
+                              width: size.width * 0.18,
+                              child: MayaImages().imageToneWhiteFlatCenter[i],
+                            ),
+                          ),
                         ),
                     ],
                   ],
@@ -156,15 +180,22 @@ class _DateSelectionState extends State<DateSelection> {
                         width: size.width * 0.3,
                         decoration: BoxDecoration(
                           image: DecorationImage(
-                            colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                            image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                            colorFilter: ColorFilter.mode(
+                              widget.mainColor,
+                              BlendMode.modulate,
+                            ),
+                            image: const AssetImage(
+                              'assets/images/bg_pattern_three.jpg',
+                            ),
                             fit: BoxFit.cover,
                           ),
-                          borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(size.width * 0.02),
+                          ),
                         ),
                         child: Center(
                           child: Text(
-                            MayaLists().strWinal[i],
+                            MayaList().strWinal[i],
                             style: TextStyle(
                               fontFamily: 'Robot',
                               color: Colors.white,
@@ -196,15 +227,26 @@ class _DateSelectionState extends State<DateSelection> {
                       Container(
                         width: size.width * 0.3,
                         decoration: BoxDecoration(
-                          image:
-                              (widget.chosenYear + i + 12) % 52 == 0
-                                  ? const DecorationImage(image: AssetImage('assets/images/sandstone_date_selection.jpg'), fit: BoxFit.cover)
-                                  : DecorationImage(
-                                    colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                                    image: const AssetImage('assets/images/bg_pattern_three.jpg'),
-                                    fit: BoxFit.cover,
+                          image: (widget.chosenYear + i + 12) % 52 == 0
+                              ? const DecorationImage(
+                                  image: AssetImage(
+                                    'assets/images/sandstone_date_selection.jpg',
                                   ),
-                          borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                                  fit: BoxFit.cover,
+                                )
+                              : DecorationImage(
+                                  colorFilter: ColorFilter.mode(
+                                    widget.mainColor,
+                                    BlendMode.modulate,
+                                  ),
+                                  image: const AssetImage(
+                                    'assets/images/bg_pattern_three.jpg',
+                                  ),
+                                  fit: BoxFit.cover,
+                                ),
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(size.width * 0.02),
+                          ),
                         ),
                         child: Center(
                           child: Text(
@@ -238,25 +280,46 @@ class _DateSelectionState extends State<DateSelection> {
     int baktun = (longCount + dDays) ~/ 144000 % 14;
     int katun = (longCount - baktun * 144000 + dDays) ~/ 7200 % 20;
     int tun = (longCount - baktun * 144000 - katun * 7200 + dDays) ~/ 360 % 20;
-    int winal = (longCount - baktun * 144000 - katun * 7200 - tun * 360 + dDays) ~/ 20 % 18;
-    int kin = (longCount - baktun * 144000 - katun * 7200 - tun * 360 - winal * 20 + dDays) % 20;
+    int winal =
+        (longCount - baktun * 144000 - katun * 7200 - tun * 360 + dDays) ~/
+        20 %
+        18;
+    int kin =
+        (longCount -
+            baktun * 144000 -
+            katun * 7200 -
+            tun * 360 -
+            winal * 20 +
+            dDays) %
+        20;
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder:
-            (context) => TheDay(
-              backgroundImage: widget.backgroundImage,
-              mainColor: widget.mainColor,
-              chosenYear: widget.chosenYear + dChosenYear,
-              chosenDay: newChosenDay,
-              chosenTone: (widget.chosenTone + dChosenYear * 365 - widget.chosenDay + newChosenDay) % 13,
-              chosenNahual: (widget.chosenNahual + dChosenYear * 365 - widget.chosenDay + newChosenDay) % 20,
-              beginTone: (widget.beginTone + dChosenYear * 365) % 13,
-              beginNahual: (widget.beginNahual + dChosenYear * 365) % 20,
-              chosenLongCount: [baktun, katun, tun, winal, kin],
-              chosenGregorianDate: widget.chosenGregorianDate.add(Duration(days: dDays)),
-            ),
+        builder: (context) => TheDay(
+          backgroundImage: widget.backgroundImage,
+          mainColor: widget.mainColor,
+          chosenYear: widget.chosenYear + dChosenYear,
+          chosenDay: newChosenDay,
+          chosenTone:
+              (widget.chosenTone +
+                  dChosenYear * 365 -
+                  widget.chosenDay +
+                  newChosenDay) %
+              13,
+          chosenNahual:
+              (widget.chosenNahual +
+                  dChosenYear * 365 -
+                  widget.chosenDay +
+                  newChosenDay) %
+              20,
+          beginTone: (widget.beginTone + dChosenYear * 365) % 13,
+          beginNahual: (widget.beginNahual + dChosenYear * 365) % 20,
+          chosenLongCount: [baktun, katun, tun, winal, kin],
+          chosenGregorianDate: widget.chosenGregorianDate.add(
+            Duration(days: dDays),
+          ),
+        ),
       ),
     );
   }

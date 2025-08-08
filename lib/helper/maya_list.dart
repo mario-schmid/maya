@@ -1,4 +1,4 @@
-class MayaLists {
+class MayaList {
   final List<String> strTone = [
     // own        // alicia     // maya tecum
     "Jun", // Jun        // Jun

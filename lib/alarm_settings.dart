@@ -3,7 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:list_wheel_scroll_view_nls/list_wheel_scroll_view_nls.dart';
-import 'package:maya/helper/maya_lists.dart';
+import 'package:maya/helper/maya_list.dart';
 import 'package:maya/helper/maya_style.dart';
 import 'package:maya/methods/get_text_size.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -148,7 +148,7 @@ class _AlarmSetState extends State<AlarmSet> {
                             await player.setVolume(alarmSoundVolume);
                             await player.play(
                               AssetSource(
-                                MayaLists()
+                                MayaList()
                                     .listAlarmSoundPath[chosenAlarmSoundIndex],
                               ),
                             );

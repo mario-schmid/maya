@@ -35,7 +35,7 @@ import '../date_calculator.dart';
 import '../date_selection.dart';
 import '../helper/locale_string.dart';
 import '../helper/maya_images.dart';
-import '../helper/maya_lists.dart';
+import '../helper/maya_list.dart';
 import '../helper/maya_style.dart';
 import '../maya_items.dart';
 
@@ -1046,7 +1046,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       nAngle = 0;
 
       strTextToneNahual =
-          '${MayaLists().strTone[tone]}\n${MayaLists().strNahual[nahual]}';
+          '${MayaList().strTone[tone]}\n${MayaList().strNahual[nahual]}';
 
       sBaktun = baktun;
       sKatun = katun;
@@ -2449,7 +2449,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       angleTime = (now.hour * 60 + now.minute) / 14400 * pi;
 
       strTextToneNahual =
-          '${MayaLists().strTone[tone]}\n${MayaLists().strNahual[nahual]}';
+          '${MayaList().strTone[tone]}\n${MayaList().strNahual[nahual]}';
     }
     if (seasons.isNotEmpty) {
       DateTime nowSeasons = now.toUtc().add(
@@ -2570,7 +2570,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     }
 
     strTextToneNahual =
-        '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+        '${MayaList().strTone[sTone]}\n${MayaList().strNahual[sNahual]}';
 
     DateTime datetimeMoon = now.add(
       Duration(minutes: (finalAngle * 14400 / pi).toInt()),
@@ -2729,7 +2729,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                               width: sizeBoxTextWinal.width,
                                               child: Center(
                                                 child: Text(
-                                                  MayaLists().strWinal[i],
+                                                  MayaList().strWinal[i],
                                                   style: textStyleStrWinal,
                                                 ),
                                               ),
@@ -2816,7 +2816,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                             width: sizeBoxTextWinalWayeb.width,
                                             child: Center(
                                               child: Text(
-                                                MayaLists().strWinal[18],
+                                                MayaList().strWinal[18],
                                                 style: textStyleStrWinal,
                                               ),
                                             ),
@@ -2837,7 +2837,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                           width: sizeBoxTextWinalWayeb.width,
                                           child: Center(
                                             child: Text(
-                                              MayaLists().strWinal[0],
+                                              MayaList().strWinal[0],
                                               style: textStyleStrWinal,
                                             ),
                                           ),
@@ -3024,7 +3024,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                               }
 
                               strTextToneNahual =
-                                  '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+                                  '${MayaList().strTone[sTone]}\n${MayaList().strNahual[sNahual]}';
 
                               sKin++;
                               if (sKin > 19) {
@@ -3060,7 +3060,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                               }
 
                               strTextToneNahual =
-                                  '${MayaLists().strTone[sTone]}\n${MayaLists().strNahual[sNahual]}';
+                                  '${MayaList().strTone[sTone]}\n${MayaList().strNahual[sNahual]}';
 
                               sKin--;
                               if (sKin < 0) {

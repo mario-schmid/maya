@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../helper/maya_images.dart';
-import '../helper/maya_lists.dart';
+import '../helper/maya_list.dart';
 import '../maya_cross_container.dart';
 import '../methods/update_list.dart';
 import '../providers/dayitems.dart';
@@ -117,7 +117,9 @@ class _TheYearState extends State<TheYear> {
       shape: BoxShape.circle,
     );
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => executeAfterWholeBuildProcess(context));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => executeAfterWholeBuildProcess(context),
+    );
     super.initState();
   }
 
@@ -131,10 +133,22 @@ class _TheYearState extends State<TheYear> {
     baktun = (longCount + dayIndex) ~/ 144000 % 14;
     katun = (longCount - baktun * 144000 + dayIndex) ~/ 7200 % 20;
     tun = (longCount - baktun * 144000 - katun * 7200 + dayIndex) ~/ 360 % 20;
-    winal = (longCount - baktun * 144000 - katun * 7200 - tun * 360 + dayIndex) ~/ 20 % 18;
-    kin = (longCount - baktun * 144000 - katun * 7200 - tun * 360 - winal * 20 + dayIndex) % 20;
+    winal =
+        (longCount - baktun * 144000 - katun * 7200 - tun * 360 + dayIndex) ~/
+        20 %
+        18;
+    kin =
+        (longCount -
+            baktun * 144000 -
+            katun * 7200 -
+            tun * 360 -
+            winal * 20 +
+            dayIndex) %
+        20;
 
-    gregorianDate = widget.chosenBeginGregorianDate.add(Duration(days: dayIndex));
+    gregorianDate = widget.chosenBeginGregorianDate.add(
+      Duration(days: dayIndex),
+    );
 
     return Column(
       children: [
@@ -145,7 +159,10 @@ class _TheYearState extends State<TheYear> {
               width: (size.width - 108) / 4.193548387 /*62*/,
               decoration: tableBoxDecoration,
               child: Center(
-                child: Text('$day', style: const TextStyle(color: Colors.white, fontSize: 20)),
+                child: Text(
+                  '$day',
+                  style: const TextStyle(color: Colors.white, fontSize: 20),
+                ),
               ),
             ),
             SizedBox(width: 4),
@@ -153,14 +170,24 @@ class _TheYearState extends State<TheYear> {
               height: 33,
               width: (size.width - 108) / 3.513513514 /*74*/,
               decoration: tableBoxDecoration,
-              child: Center(child: Text(MayaLists().strWinal[winalNr % 19], style: tableTextStyle)),
+              child: Center(
+                child: Text(
+                  MayaList().strWinal[winalNr % 19],
+                  style: tableTextStyle,
+                ),
+              ),
             ),
             SizedBox(width: 4),
             Container(
               height: 33,
               width: (size.width - 108) / 4.193548387 /*62*/,
               decoration: tableBoxDecoration,
-              child: Center(child: Text('${((winalNr + 1) * 20 + day - 20) % 365 + 1}', style: tableTextStyle)),
+              child: Center(
+                child: Text(
+                  '${((winalNr + 1) * 20 + day - 20) % 365 + 1}',
+                  style: tableTextStyle,
+                ),
+              ),
             ),
             GestureDetector(
               onTap: () {
@@ -183,7 +210,10 @@ class _TheYearState extends State<TheYear> {
                 child: Row(
                   children: [
                     const SizedBox(width: 4),
-                    SizedBox(width: 26, child: MayaImages().imageToneWhiteVertical[tone]),
+                    SizedBox(
+                      width: 26,
+                      child: MayaImages().imageToneWhiteVertical[tone],
+                    ),
                     const SizedBox(width: 4),
                     SizedBox(width: 62, child: MayaImages().signNahual[nahual]),
                     const SizedBox(width: 4),
@@ -195,7 +225,12 @@ class _TheYearState extends State<TheYear> {
               height: 33,
               width: (size.width - 108) / 4.193548387 /*62*/,
               decoration: tableBoxDecoration,
-              child: Center(child: Text('${(kinIndex - 150) % 260 + 1}', style: tableTextStyle)),
+              child: Center(
+                child: Text(
+                  '${(kinIndex - 150) % 260 + 1}',
+                  style: tableTextStyle,
+                ),
+              ),
             ),
           ],
         ),
@@ -206,14 +241,24 @@ class _TheYearState extends State<TheYear> {
               height: 33,
               width: (size.width - 50) / 2 /*160*/,
               decoration: tableBoxDecoration,
-              child: Center(child: Text('$baktun.$katun.$tun.$winal.$kin', style: tableTextStyle)),
+              child: Center(
+                child: Text(
+                  '$baktun.$katun.$tun.$winal.$kin',
+                  style: tableTextStyle,
+                ),
+              ),
             ),
             SizedBox(width: 4),
             Container(
               height: 33,
               width: (size.width - 50) / 2 /*160*/,
               decoration: tableBoxDecoration,
-              child: Center(child: Text(dateFormat.format(gregorianDate), style: tableTextStyle)),
+              child: Center(
+                child: Text(
+                  dateFormat.format(gregorianDate),
+                  style: tableTextStyle,
+                ),
+              ),
             ),
             SizedBox(width: 4),
             SizedBox(
@@ -221,7 +266,9 @@ class _TheYearState extends State<TheYear> {
               width: 42,
               child: Material(
                 color: widget.mainColor.withValues(alpha: 0.5),
-                shape: CircleBorder(side: BorderSide(color: Colors.white, width: 1)),
+                shape: CircleBorder(
+                  side: BorderSide(color: Colors.white, width: 1),
+                ),
                 child: InkWell(
                   customBorder: CircleBorder(),
                   splashColor: widget.mainColor,
@@ -234,7 +281,9 @@ class _TheYearState extends State<TheYear> {
                           widget.mainColor,
                           (widget.chosenYear + dayIndex / 365).toInt(),
                           dayIndex % 365,
-                          widget.chosenBeginGregorianDate.add(Duration(days: dayIndex)),
+                          widget.chosenBeginGregorianDate.add(
+                            Duration(days: dayIndex),
+                          ),
                         );
                       },
                     );
@@ -292,13 +341,19 @@ class _TheYearState extends State<TheYear> {
           backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3),
           foregroundColor: Colors.white,
           toolbarHeight: 0,
-          bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Divider(height: 1),
+          ),
         ),
         body: Container(
           height: double.infinity,
           width: double.infinity,
           decoration: BoxDecoration(
-            image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover),
+            image: DecorationImage(
+              image: widget.backgroundImage,
+              fit: BoxFit.cover,
+            ),
           ),
           child: Stack(
             children: [
@@ -313,7 +368,10 @@ class _TheYearState extends State<TheYear> {
                       //itemPositionsListener: _itemPositionsListener,
                       itemCount: 445,
                       itemBuilder: (context, dayIndex) {
-                        return SizedBox(key: UniqueKey(), child: dateColumn(size, dayIndex - 40));
+                        return SizedBox(
+                          key: UniqueKey(),
+                          child: dateColumn(size, dayIndex - 40),
+                        );
                       },
                     ),
                   ),
@@ -326,12 +384,17 @@ class _TheYearState extends State<TheYear> {
                   child: Container(
                     height: size.width * 0.08,
                     width: size.width * 0.32,
-                    decoration: const BoxDecoration(color: Color.fromARGB(200, 46, 125, 50)),
+                    decoration: const BoxDecoration(
+                      color: Color.fromARGB(200, 46, 125, 50),
+                    ),
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: Text(
                         '${widget.chosenYear + 12 /* + dYear*/}',
-                        style: TextStyle(color: Colors.white, fontSize: size.width * 0.05),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: size.width * 0.05,
+                        ),
                       ),
                     ),
                   ),
@@ -346,13 +409,19 @@ class _TheYearState extends State<TheYear> {
                     width: 60,
                     child: FloatingActionButton(
                       backgroundColor: widget.mainColor.withValues(alpha: 0.5),
-                      shape: const StadiumBorder(side: BorderSide(color: Colors.white, width: 1)),
+                      shape: const StadiumBorder(
+                        side: BorderSide(color: Colors.white, width: 1),
+                      ),
                       onPressed: () {
                         _scrollToHome();
                       },
                       child: const Align(
                         alignment: Alignment.center,
-                        child: Icon(Icons.unfold_less, color: Colors.white, size: 30),
+                        child: Icon(
+                          Icons.unfold_less,
+                          color: Colors.white,
+                          size: 30,
+                        ),
                       ),
                     ),
                   ),
@@ -372,6 +441,10 @@ class _TheYearState extends State<TheYear> {
   }
 
   void _scrollToHome() {
-    _itemScrollController.scrollTo(index: widget.chosenDay + 40, duration: const Duration(seconds: 1), curve: Curves.easeInOut);
+    _itemScrollController.scrollTo(
+      index: widget.chosenDay + 40,
+      duration: const Duration(seconds: 1),
+      curve: Curves.easeInOut,
+    );
   }
 }

@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../helper/maya_lists.dart';
+import '../helper/maya_list.dart';
 import '../helper/maya_style.dart';
 import '../maya_items.dart';
 import '../providers/dayitems.dart';
@@ -82,7 +82,7 @@ class _ADialogState extends State<ADialog> {
       vibrate = false;
       final int index = int.parse(widget.alarmSoundIndex!);
       if (index != 9) {
-        alarmSoundPath = 'assets/${MayaLists().listAlarmSoundPath[index]}';
+        alarmSoundPath = 'assets/${MayaList().listAlarmSoundPath[index]}';
       } else {
         alarmSoundPath = widget.customAlarmSoundPath!;
       }
