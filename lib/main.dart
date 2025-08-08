@@ -641,7 +641,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                         ),
                       ),
                       Text(
-                        'Sound, Volume and Snooze can now be set under settings.\nPlease delete and re -create active alarms.',
+                        'Sound, Volume and Snooze can now be set under the settings.\nPlease delete and re -create active alarms.',
                         style: TextStyle(fontSize: size.width * 0.036),
                       ),
                       SizedBox(height: size.width * 0.03),
