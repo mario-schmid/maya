@@ -5,7 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../helper/maya_images.dart';
+import '../helper/maya_image.dart';
 import '../maya_cross_container.dart';
 import '../methods/get_haab_date.dart';
 import '../methods/get_kin_number.dart';
@@ -112,20 +112,31 @@ class _TheDayState extends State<TheDay> {
           backgroundColor: Color.lerp(widget.mainColor, Colors.black, 0.3),
           foregroundColor: Colors.white,
           toolbarHeight: 0,
-          bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Divider(height: 1),
+          ),
         ),
         body: Container(
           height: double.infinity,
           width: double.infinity,
           decoration: BoxDecoration(
-            image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover),
+            image: DecorationImage(
+              image: widget.backgroundImage,
+              fit: BoxFit.cover,
+            ),
           ),
           child: Stack(
             children: [
               PageView.builder(
                 onPageChanged: (value) {
                   setState(() {
-                    cYear = (widget.chosenYear * 365 + widget.chosenDay + value - 20) ~/ 365;
+                    cYear =
+                        (widget.chosenYear * 365 +
+                            widget.chosenDay +
+                            value -
+                            20) ~/
+                        365;
                     dYear = cYear - widget.chosenYear;
                   });
                 },
@@ -133,14 +144,33 @@ class _TheDayState extends State<TheDay> {
                 itemCount: itemCountHalf * 2 + 1,
                 reverse: false,
                 itemBuilder: (context, position) {
-                  final haabDate = getHaabDate((widget.chosenDay + position - itemCountHalf) % 365);
+                  final haabDate = getHaabDate(
+                    (widget.chosenDay + position - itemCountHalf) % 365,
+                  );
                   final dDays = position - itemCountHalf;
 
                   baktun = (longCount + dDays) ~/ 144000 % 14;
                   katun = (longCount - baktun * 144000 + dDays) ~/ 7200 % 20;
-                  tun = (longCount - baktun * 144000 - katun * 7200 + dDays) ~/ 360 % 20;
-                  winal = (longCount - baktun * 144000 - katun * 7200 - tun * 360 + dDays) ~/ 20 % 18;
-                  kin = (longCount - baktun * 144000 - katun * 7200 - tun * 360 - winal * 20 + dDays) % 20;
+                  tun =
+                      (longCount - baktun * 144000 - katun * 7200 + dDays) ~/
+                      360 %
+                      20;
+                  winal =
+                      (longCount -
+                          baktun * 144000 -
+                          katun * 7200 -
+                          tun * 360 +
+                          dDays) ~/
+                      20 %
+                      18;
+                  kin =
+                      (longCount -
+                          baktun * 144000 -
+                          katun * 7200 -
+                          tun * 360 -
+                          winal * 20 +
+                          dDays) %
+                      20;
 
                   return Padding(
                     padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
@@ -175,14 +205,30 @@ class _TheDayState extends State<TheDay> {
                                   child: Column(
                                     children: [
                                       Padding(
-                                        padding: const EdgeInsets.only(top: 6.833, bottom: 4),
+                                        padding: const EdgeInsets.only(
+                                          top: 6.833,
+                                          bottom: 4,
+                                        ),
                                         child: SizedBox(
                                           height: 37,
                                           width: 80,
-                                          child: MayaImages().imageToneWhiteCurvedBottom[(widget.chosenTone + dDays) % 13],
+                                          child:
+                                              MayaImage()
+                                                  .imageToneWhiteCurvedBottom[(widget
+                                                          .chosenTone +
+                                                      dDays) %
+                                                  13],
                                         ),
                                       ),
-                                      SizedBox(height: 93.333, width: 100, child: MayaImages().signNahual[(widget.chosenNahual + dDays) % 20]),
+                                      SizedBox(
+                                        height: 93.333,
+                                        width: 100,
+                                        child:
+                                            MayaImage().signNahual[(widget
+                                                        .chosenNahual +
+                                                    dDays) %
+                                                20],
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -192,9 +238,21 @@ class _TheDayState extends State<TheDay> {
                                 child: Column(
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
                                       children: [
-                                        SizedBox(height: 58, width: 58, child: MayaImages().signNahual[(((chosenKinIndex + dDays) ~/ 13) % 20) * 13 % 20]),
+                                        SizedBox(
+                                          height: 58,
+                                          width: 58,
+                                          child:
+                                              MayaImage()
+                                                  .signNahual[(((chosenKinIndex +
+                                                              dDays) ~/
+                                                          13) %
+                                                      20) *
+                                                  13 %
+                                                  20],
+                                        ),
                                         Container(
                                           height: 40,
                                           width: size.width * 0.26,
@@ -202,49 +260,89 @@ class _TheDayState extends State<TheDay> {
                                           child: Center(
                                             child: Text(
                                               '${haabDate[0].toString().padLeft(2, '0')}.${(haabDate[1] + 1).toString().padLeft(2, '0')}',
-                                              style: const TextStyle(color: Colors.white, fontSize: 24),
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 24,
+                                              ),
                                             ),
                                           ),
                                         ),
                                         SizedBox(
                                           width: 48,
                                           child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
                                             children: [
-                                              SizedBox(width: 42, child: MayaImages().imageToneWhiteCurved[(widget.beginTone + dYear * 365) % 13]),
+                                              SizedBox(
+                                                width: 42,
+                                                child:
+                                                    MayaImage()
+                                                        .imageToneWhiteCurved[(widget
+                                                                .beginTone +
+                                                            dYear * 365) %
+                                                        13],
+                                              ),
                                               const SizedBox(height: 2),
-                                              MayaImages().signNahual[(widget.beginNahual + dYear * 365) % 20],
+                                              MayaImage().signNahual[(widget
+                                                          .beginNahual +
+                                                      dYear * 365) %
+                                                  20],
                                             ],
                                           ),
                                         ),
                                       ],
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 4),
+                                      padding: const EdgeInsets.fromLTRB(
+                                        0,
+                                        0,
+                                        0,
+                                        4,
+                                      ),
                                       child: Container(
                                         height: 30,
                                         width: size.width * 0.34,
                                         decoration: boxDecoration,
-                                        child: Center(child: Text('$baktun.$katun.$tun.$winal.$kin', style: textStyle)),
+                                        child: Center(
+                                          child: Text(
+                                            '$baktun.$katun.$tun.$winal.$kin',
+                                            style: textStyle,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
                                       children: [
                                         Container(
                                           height: 30,
                                           width: size.width * 0.40,
                                           decoration: boxDecoration,
                                           child: Center(
-                                            child: Text(dateFormat.format(widget.chosenGregorianDate.add(Duration(days: dDays))), style: textStyle),
+                                            child: Text(
+                                              dateFormat.format(
+                                                widget.chosenGregorianDate.add(
+                                                  Duration(days: dDays),
+                                                ),
+                                              ),
+                                              style: textStyle,
+                                            ),
                                           ),
                                         ),
                                         SizedBox(
                                           height: 46,
                                           width: 46,
                                           child: Material(
-                                            color: widget.mainColor.withValues(alpha: 0.5),
-                                            shape: CircleBorder(side: BorderSide(color: Colors.white, width: 1)),
+                                            color: widget.mainColor.withValues(
+                                              alpha: 0.5,
+                                            ),
+                                            shape: CircleBorder(
+                                              side: BorderSide(
+                                                color: Colors.white,
+                                                width: 1,
+                                              ),
+                                            ),
                                             child: InkWell(
                                               customBorder: CircleBorder(),
                                               splashColor: widget.mainColor,
@@ -255,14 +353,29 @@ class _TheDayState extends State<TheDay> {
                                                     return selectionDialog(
                                                       context,
                                                       widget.mainColor,
-                                                      widget.chosenYear + (position - itemCountHalf) ~/ 365,
-                                                      (widget.chosenDay + position - itemCountHalf) % 365,
-                                                      widget.chosenGregorianDate.add(Duration(days: dDays)),
+                                                      widget.chosenYear +
+                                                          (position -
+                                                                  itemCountHalf) ~/
+                                                              365,
+                                                      (widget.chosenDay +
+                                                              position -
+                                                              itemCountHalf) %
+                                                          365,
+                                                      widget.chosenGregorianDate
+                                                          .add(
+                                                            Duration(
+                                                              days: dDays,
+                                                            ),
+                                                          ),
                                                     );
                                                   },
                                                 );
                                               },
-                                              child: Icon(Icons.add, color: Colors.white, size: 32.0),
+                                              child: Icon(
+                                                Icons.add,
+                                                color: Colors.white,
+                                                size: 32.0,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -273,21 +386,42 @@ class _TheDayState extends State<TheDay> {
                               ),
                             ],
                           ),
-                          const Divider(color: Colors.white, height: 25, thickness: 1, indent: 0, endIndent: 0),
+                          const Divider(
+                            color: Colors.white,
+                            height: 25,
+                            thickness: 1,
+                            indent: 0,
+                            endIndent: 0,
+                          ),
                           Consumer<DayItems>(
                             builder: (context, data, child) {
-                              int cYear = (widget.chosenYear * 365 + widget.chosenDay + dDays) ~/ 365;
+                              int cYear =
+                                  (widget.chosenYear * 365 +
+                                      widget.chosenDay +
+                                      dDays) ~/
+                                  365;
                               int cDay = (widget.chosenDay + dDays) % 365;
                               if (data.dayItems.containsKey(cYear)) {
-                                if (data.dayItems[cYear].containsKey(cDay)) {
+                                if (data.dayItems[cYear]!.containsKey(cDay)) {
                                   return SizedBox(
-                                    height: size.height - 160 - statusBarHeight - navigationBarHeight - 25 - 1,
+                                    height:
+                                        size.height -
+                                        160 -
+                                        statusBarHeight -
+                                        navigationBarHeight -
+                                        25 -
+                                        1,
                                     child: ReorderableListView(
                                       shrinkWrap: true,
-                                      children: data.dayItems[cYear][cDay],
+                                      children: data.dayItems[cYear]![cDay]!,
                                       onReorder: (int oldIndex, int newIndex) {
                                         setState(() {
-                                          updateList(oldIndex, newIndex, cYear, cDay);
+                                          updateList(
+                                            oldIndex,
+                                            newIndex,
+                                            cYear,
+                                            cDay,
+                                          );
                                         });
                                       },
                                     ),
@@ -315,12 +449,17 @@ class _TheDayState extends State<TheDay> {
                   child: Container(
                     height: size.width * 0.08,
                     width: size.width * 0.32,
-                    decoration: const BoxDecoration(color: Color.fromARGB(200, 46, 125, 50)),
+                    decoration: const BoxDecoration(
+                      color: Color.fromARGB(200, 46, 125, 50),
+                    ),
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: Text(
-                        '${cYear + 12}',
-                        style: TextStyle(color: Colors.white, fontSize: size.width * 0.05),
+                        '$cYear',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: size.width * 0.05,
+                        ),
                       ),
                     ),
                   ),
@@ -335,13 +474,22 @@ class _TheDayState extends State<TheDay> {
                     width: 60,
                     child: FloatingActionButton(
                       backgroundColor: widget.mainColor.withValues(alpha: 0.5),
-                      shape: const StadiumBorder(side: BorderSide(color: Colors.white, width: 1)),
+                      shape: const StadiumBorder(
+                        side: BorderSide(color: Colors.white, width: 1),
+                      ),
                       onPressed: () {
                         _pageController.jumpToPage(20);
                       },
                       child: const Align(
                         alignment: Alignment.center,
-                        child: RotatedBox(quarterTurns: 1, child: Icon(Icons.unfold_less, color: Colors.white, size: 30)),
+                        child: RotatedBox(
+                          quarterTurns: 1,
+                          child: Icon(
+                            Icons.unfold_less,
+                            color: Colors.white,
+                            size: 30,
+                          ),
+                        ),
                       ),
                     ),
                   ),

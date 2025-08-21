@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../helper/maya_images.dart';
+import '../helper/maya_image.dart';
 import '../maya_cross_container.dart';
 
 class Cholqij extends StatefulWidget {
   final ImageProvider backgroundImage;
   final Color mainColor;
   final int cKinIndex;
-  const Cholqij({super.key, required this.backgroundImage, required this.mainColor, required this.cKinIndex});
+  const Cholqij({
+    super.key,
+    required this.backgroundImage,
+    required this.mainColor,
+    required this.cKinIndex,
+  });
 
   @override
   State<Cholqij> createState() => _CholqijState();
@@ -43,7 +48,10 @@ class _CholqijState extends State<Cholqij> {
                   height: double.infinity,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover),
+                    image: DecorationImage(
+                      image: widget.backgroundImage,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                   child: Align(
                     alignment: Alignment.center,
@@ -52,24 +60,38 @@ class _CholqijState extends State<Cholqij> {
                       width: size.width,
                       decoration: BoxDecoration(
                         image: DecorationImage(
-                          colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                          image: const AssetImage('assets/images/bg_pattern_one.jpg'),
+                          colorFilter: ColorFilter.mode(
+                            widget.mainColor,
+                            BlendMode.modulate,
+                          ),
+                          image: const AssetImage(
+                            'assets/images/bg_pattern_one.jpg',
+                          ),
                           fit: BoxFit.cover,
                         ),
-                        borderRadius: BorderRadius.all(Radius.circular(size.width * 0.066666667)),
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(size.width * 0.066666667),
+                        ),
                       ),
                       child: Row(
                         children: [
                           SizedBox(
                             width: size.width * 0.066666666,
                             child: GridView.builder(
-                              padding: EdgeInsets.only(bottom: size.width * 0.066666667, top: size.width * 0.066666667),
+                              padding: EdgeInsets.only(
+                                bottom: size.width * 0.066666667,
+                                top: size.width * 0.066666667,
+                              ),
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               itemCount: 20,
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 1),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 1,
+                                  ),
                               itemBuilder: (context, index) {
-                                return MayaImages().signNahual[(index + 10) % 20];
+                                return MayaImage().signNahual[(index + 10) %
+                                    20];
                               },
                             ),
                           ),
@@ -81,22 +103,38 @@ class _CholqijState extends State<Cholqij> {
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               itemCount: 260,
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 13),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 13,
+                                  ),
                               itemBuilder: (context, index) {
-                                return kinIndex(context, size, widget.backgroundImage, widget.mainColor, index);
+                                return kinIndex(
+                                  context,
+                                  size,
+                                  widget.backgroundImage,
+                                  widget.mainColor,
+                                  index,
+                                );
                               },
                             ),
                           ),
                           SizedBox(
                             width: size.width * 0.066666666,
                             child: GridView.builder(
-                              padding: EdgeInsets.only(bottom: size.width * 0.066666667, top: size.width * 0.066666667),
+                              padding: EdgeInsets.only(
+                                bottom: size.width * 0.066666667,
+                                top: size.width * 0.066666667,
+                              ),
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               itemCount: 20,
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 1),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 1,
+                                  ),
                               itemBuilder: (context, index) {
-                                return MayaImages().signNahual[(index + 10) % 20];
+                                return MayaImage().signNahual[(index + 10) %
+                                    20];
                               },
                             ),
                           ),
@@ -106,15 +144,24 @@ class _CholqijState extends State<Cholqij> {
                   ),
                 ),
                 Positioned(
-                  top: size.height / 2 - size.width * 1.466666667 / 2 + size.width * 0.026666666 + size.width / 15 * row,
+                  top:
+                      size.height / 2 -
+                      size.width * 1.466666667 / 2 +
+                      size.width * 0.026666666 +
+                      size.width / 15 * row,
                   left: size.width * 0.026666666 + size.width / 15 * col,
                   child: IgnorePointer(
                     child: Container(
                       height: size.width * 0.146666667,
                       width: size.width * 0.146666667,
                       decoration: BoxDecoration(
-                        border: Border.all(color: widget.mainColor.withValues(alpha: 0.7), width: size.width * 0.04),
-                        borderRadius: BorderRadius.circular(size.width * 0.027777778),
+                        border: Border.all(
+                          color: widget.mainColor.withValues(alpha: 0.7),
+                          width: size.width * 0.04,
+                        ),
+                        borderRadius: BorderRadius.circular(
+                          size.width * 0.027777778,
+                        ),
                       ),
                     ),
                   ),
@@ -128,7 +175,13 @@ class _CholqijState extends State<Cholqij> {
   }
 }
 
-GestureDetector kinIndex(BuildContext context, Size size, ImageProvider backgroundImage, Color mainColor, int index) {
+GestureDetector kinIndex(
+  BuildContext context,
+  Size size,
+  ImageProvider backgroundImage,
+  Color mainColor,
+  int index,
+) {
   late AssetImage bgImage;
 
   final List<Image> imageToneBlackFlatCenter = [
@@ -186,7 +239,15 @@ GestureDetector kinIndex(BuildContext context, Size size, ImageProvider backgrou
         context: context,
         //barrierDismissible: true,
         builder: (BuildContext context) {
-          return Center(child: mayaCrossContainer(size, backgroundImage, mainColor, tone, nahual));
+          return Center(
+            child: mayaCrossContainer(
+              size,
+              backgroundImage,
+              mainColor,
+              tone,
+              nahual,
+            ),
+          );
         },
       );
     },
@@ -195,7 +256,10 @@ GestureDetector kinIndex(BuildContext context, Size size, ImageProvider backgrou
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          SizedBox(width: size.width * 0.052, child: imageToneBlackFlatCenter[tone]),
+          SizedBox(
+            width: size.width * 0.052,
+            child: imageToneBlackFlatCenter[tone],
+          ),
           Text('${kinIndex + 1}', style: textStyle),
         ],
       ),

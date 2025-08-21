@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-import '../helper/maya_images.dart';
+import '../helper/maya_image.dart';
 import '../helper/maya_list.dart';
 import '../maya_cross_container.dart';
 import '../methods/update_list.dart';
@@ -118,7 +118,7 @@ class _TheYearState extends State<TheYear> {
     );
 
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => executeAfterWholeBuildProcess(context),
+      (_) => executeAfterWholeBuildProcess(),
     );
     super.initState();
   }
@@ -212,10 +212,10 @@ class _TheYearState extends State<TheYear> {
                     const SizedBox(width: 4),
                     SizedBox(
                       width: 26,
-                      child: MayaImages().imageToneWhiteVertical[tone],
+                      child: MayaImage().imageToneWhiteVertical[tone],
                     ),
                     const SizedBox(width: 4),
-                    SizedBox(width: 62, child: MayaImages().signNahual[nahual]),
+                    SizedBox(width: 62, child: MayaImage().signNahual[nahual]),
                     const SizedBox(width: 4),
                   ],
                 ),
@@ -300,11 +300,11 @@ class _TheYearState extends State<TheYear> {
             builder: (context, data, child) {
               int cYear = (widget.chosenYear + dayIndex / 365).toInt();
               if (data.dayItems.containsKey(cYear)) {
-                if (data.dayItems[cYear].containsKey(dayIndex % 365)) {
+                if (data.dayItems[cYear]!.containsKey(dayIndex % 365)) {
                   return ReorderableListView(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    children: data.dayItems[cYear][dayIndex % 365],
+                    children: data.dayItems[cYear]![dayIndex % 365]!,
                     onReorder: (int oldIndex, int newIndex) {
                       setState(() {
                         updateList(oldIndex, newIndex, cYear, dayIndex % 365);
@@ -390,7 +390,7 @@ class _TheYearState extends State<TheYear> {
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: Text(
-                        '${widget.chosenYear + 12 /* + dYear*/}',
+                        '${widget.chosenYear}',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: size.width * 0.05,
@@ -436,7 +436,7 @@ class _TheYearState extends State<TheYear> {
   /*============================================================================*/
   /*============================================================================*/
 
-  void executeAfterWholeBuildProcess(context) {
+  void executeAfterWholeBuildProcess() {
     _itemScrollController.jumpTo(index: widget.chosenDay + 40);
   }
 

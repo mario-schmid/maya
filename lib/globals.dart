@@ -2,7 +2,7 @@ class Globals {
   static final Map<int, Map<int, List<List<int>>>> _arrayIndex =
       <int, Map<int, List<List<int>>>>{};
 
-  get arrayIndex => _arrayIndex;
+  Map<int, Map<int, List<List<int>>>> get arrayIndex => _arrayIndex;
 }
 
 // 0 -> leading number

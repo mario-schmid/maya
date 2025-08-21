@@ -15,7 +15,7 @@ class ADialog extends StatefulWidget {
   final int yearIndex;
   final int dayIndex;
   final DateTime? chosenGregorianDate;
-  final AlarmSettings alarmSettings;
+  final AlarmSettings? alarmSettings;
   final String? alarmSoundIndex;
   final String? customAlarmSoundPath;
   final String? globalAlarmSoundVolume;
@@ -91,22 +91,22 @@ class _ADialogState extends State<ADialog> {
       _alarmControllerDescription.text = '';
     } else {
       initTime = TimeOfDay(
-        hour: widget.alarmSettings.dateTime.hour,
-        minute: widget.alarmSettings.dateTime.minute,
+        hour: widget.alarmSettings!.dateTime.hour,
+        minute: widget.alarmSettings!.dateTime.minute,
       );
-      _hour = widget.alarmSettings.dateTime.hour.toString();
-      _minute = widget.alarmSettings.dateTime.minute.toString();
-      _time = timeFormat.format(widget.alarmSettings.dateTime);
+      _hour = widget.alarmSettings!.dateTime.hour.toString();
+      _minute = widget.alarmSettings!.dateTime.minute.toString();
+      _time = timeFormat.format(widget.alarmSettings!.dateTime);
 
-      dateTime = widget.alarmSettings.dateTime;
-      loopAudio = widget.alarmSettings.loopAudio;
-      vibrate = widget.alarmSettings.vibrate;
-      alarmSoundPath = widget.alarmSettings.assetAudioPath;
-      alarmSoundVolume = widget.alarmSettings.volumeSettings.volume!;
+      dateTime = widget.alarmSettings!.dateTime;
+      loopAudio = widget.alarmSettings!.loopAudio;
+      vibrate = widget.alarmSettings!.vibrate;
+      alarmSoundPath = widget.alarmSettings!.assetAudioPath;
+      alarmSoundVolume = widget.alarmSettings!.volumeSettings.volume!;
       _alarmControllerTitle.text =
-          widget.alarmSettings.notificationSettings.title;
+          widget.alarmSettings!.notificationSettings.title;
       _alarmControllerDescription.text =
-          widget.alarmSettings.notificationSettings.body;
+          widget.alarmSettings!.notificationSettings.body;
     }
 
     super.initState();
@@ -315,7 +315,7 @@ class _ADialogState extends State<ADialog> {
                       height: size.width * 0.12,
                       child: SwitchListTile(
                         inactiveThumbColor: Colors.indigo[400],
-                        activeColor: Colors.white,
+                        activeThumbColor: Colors.white,
                         title: Text(
                           'Loop alarm audio'.tr,
                           style: getTextStyle(size),
@@ -332,7 +332,7 @@ class _ADialogState extends State<ADialog> {
                       height: size.width * 0.12,
                       child: SwitchListTile(
                         inactiveThumbColor: Colors.indigo[400],
-                        activeColor: Colors.white,
+                        activeThumbColor: Colors.white,
                         title: Text('Vibrate'.tr, style: getTextStyle(size)),
                         value: vibrate,
                         onChanged: (bool? value) {
@@ -458,7 +458,7 @@ class _ADialogState extends State<ADialog> {
                                     ).alarm(
                                       AlarmSettings(
                                         id: int.parse(
-                                          '${(widget.yearIndex - 5129).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
+                                          '${(widget.yearIndex - 5141).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
                                         ),
                                         dateTime: dateTime,
                                         assetAudioPath: alarmSoundPath,
@@ -502,7 +502,7 @@ class _ADialogState extends State<ADialog> {
                                     true,
                                     AlarmSettings(
                                       id: int.parse(
-                                        '${(widget.yearIndex - 5129).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
+                                        '${(widget.yearIndex - 5141).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
                                       ),
                                       dateTime: dateTime,
                                       assetAudioPath: alarmSoundPath,

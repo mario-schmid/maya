@@ -5,8 +5,7 @@ import 'package:get/get.dart';
 import 'package:list_wheel_scroll_view_nls/list_wheel_scroll_view_nls.dart';
 import 'package:maya/helper/maya_list.dart';
 import 'package:maya/helper/maya_style.dart';
-import 'package:maya/methods/get_text_size.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:maya/helper/shared_prefs.dart';
 
 class AlarmSet extends StatefulWidget {
   final ImageProvider backgroundImage;
@@ -318,7 +317,7 @@ class _AlarmSetState extends State<AlarmSet> {
               children: [
                 SizedBox(
                   height: size.width * 0.111111111,
-                  width: size.width * 0.333333333,
+                  width: size.width * 0.35,
                   child: ElevatedButton(
                     onPressed: () async {
                       if (playerState == PlayerState.playing) {
@@ -328,34 +327,20 @@ class _AlarmSetState extends State<AlarmSet> {
                       if (!context.mounted) return;
                       Navigator.of(context, rootNavigator: true).pop();
                     },
-                    style: ButtonStyle(
-                      foregroundColor: const WidgetStatePropertyAll(
-                        Colors.white,
-                      ),
-                      backgroundColor: WidgetStateProperty.all(
-                        widget.mainColor.withValues(alpha: 0.5),
-                      ),
-                      shadowColor: WidgetStateProperty.all(Colors.transparent),
-                      side: WidgetStateProperty.all(
-                        const BorderSide(color: Colors.white, width: 1),
-                      ),
-                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      textStyle: WidgetStateProperty.all(
-                        TextStyle(fontSize: size.width * 0.046),
-                      ),
-                      overlayColor: WidgetStateProperty.all(widget.mainColor),
+                    style: MayaStyle().settingsButtonStyleRadish(
+                      size,
+                      widget.mainColor,
                     ),
-                    child: Text('Cancel'.tr),
+                    child: Text(
+                      'Cancel'.tr,
+                      style: TextStyle(fontSize: size.width * 0.046),
+                    ),
                   ),
                 ),
                 SizedBox(width: size.width * 0.06),
                 SizedBox(
                   height: size.width * 0.111111111,
-                  width: size.width * 0.333333333,
+                  width: size.width * 0.35,
                   child: ElevatedButton(
                     onPressed: () async {
                       if (playerState == PlayerState.playing) {
@@ -372,28 +357,14 @@ class _AlarmSetState extends State<AlarmSet> {
                         Navigator.of(context, rootNavigator: true).pop();
                       });
                     },
-                    style: ButtonStyle(
-                      foregroundColor: const WidgetStatePropertyAll(
-                        Colors.white,
-                      ),
-                      backgroundColor: WidgetStateProperty.all(
-                        widget.mainColor.withValues(alpha: 0.5),
-                      ),
-                      shadowColor: WidgetStateProperty.all(Colors.transparent),
-                      side: WidgetStateProperty.all(
-                        const BorderSide(color: Colors.white, width: 1),
-                      ),
-                      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      textStyle: WidgetStateProperty.all(
-                        TextStyle(fontSize: size.width * 0.046),
-                      ),
-                      overlayColor: WidgetStateProperty.all(widget.mainColor),
+                    style: MayaStyle().settingsButtonStyleRadish(
+                      size,
+                      widget.mainColor,
                     ),
-                    child: Text('OK'.tr),
+                    child: Text(
+                      'Save'.tr,
+                      style: TextStyle(fontSize: size.width * 0.046),
+                    ),
                   ),
                 ),
               ],
@@ -406,69 +377,12 @@ class _AlarmSetState extends State<AlarmSet> {
 
   void saveAlarmSettings() async {
     if (chosenAlarmSoundIndex == 9) {
-      saveCustomAlarmSoundPath(customAlarmSoundPath);
+      SharedPrefs().saveCustomAlarmSoundPath(customAlarmSoundPath);
     }
-    saveAlarmSoundIndex(chosenAlarmSoundIndex.toString());
-    saveGlobalAlarmSoundVolume((alarmSoundVolume * 100).toInt().toString());
-    saveAlarmSnoozeIndex(chosenAlarmSnoozeIndex.toString());
+    SharedPrefs().saveAlarmSoundIndex(chosenAlarmSoundIndex.toString());
+    SharedPrefs().saveGlobalAlarmSoundVolume(
+      (alarmSoundVolume * 100).toInt().toString(),
+    );
+    SharedPrefs().saveAlarmSnoozeIndex(chosenAlarmSnoozeIndex.toString());
   }
-}
-
-saveAlarmSoundIndex(String alarmSoundIndex) async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'alarmSoundIndex';
-  prefs.setString(key, alarmSoundIndex);
-}
-
-saveCustomAlarmSoundPath(String customAlarmSoundPath) async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'customAlarmSoundPath';
-  prefs.setString(key, customAlarmSoundPath);
-}
-
-saveGlobalAlarmSoundVolume(String globalAlarmSoundVolume) async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'globalAlarmSoundVolume';
-  prefs.setString(key, globalAlarmSoundVolume.toString());
-}
-
-saveAlarmSnoozeIndex(String alarmSnoozeIndex) async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'alarmSnoozeIndex';
-  prefs.setString(key, alarmSnoozeIndex);
-}
-
-showAudioFileFormatDialog(BuildContext context, Color mainColor, Size size) {
-  Size size = GetTextSize().getTextSize(
-    'Only mp3, ogg or wav files are allowed!'.tr,
-    MayaStyle.popUpDialogBody,
-  );
-  showDialog<void>(
-    context: context,
-    //barrierDismissible: true,
-    builder: (BuildContext context) {
-      return Center(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
-          decoration: MayaStyle().popUpDialogDecoration(mainColor),
-          height: 93,
-          width: size.width + 52,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                'Invalid File Format!'.tr,
-                style: MayaStyle.popUpDialogTitle,
-              ),
-              Text(
-                'Only mp3, ogg or wav files are allowed!'.tr,
-                style: MayaStyle.popUpDialogBody,
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
 }

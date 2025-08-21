@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../helper/maya_images.dart';
+import '../helper/maya_image.dart';
 import '../helper/maya_list.dart';
 import '../methods/get_haab_date.dart';
 import '../the_day.dart';
@@ -121,7 +121,7 @@ class _DateSelectionState extends State<DateSelection> {
                           child: Center(
                             child: SizedBox(
                               width: size.width * 0.18,
-                              child: MayaImages().imageToneWhiteFlatCenter[i],
+                              child: MayaImage().imageToneWhiteFlatCenter[i],
                             ),
                           ),
                         ),
@@ -147,7 +147,7 @@ class _DateSelectionState extends State<DateSelection> {
                           child: Center(
                             child: SizedBox(
                               width: size.width * 0.18,
-                              child: MayaImages().imageToneWhiteFlatCenter[i],
+                              child: MayaImage().imageToneWhiteFlatCenter[i],
                             ),
                           ),
                         ),
@@ -227,7 +227,7 @@ class _DateSelectionState extends State<DateSelection> {
                       Container(
                         width: size.width * 0.3,
                         decoration: BoxDecoration(
-                          image: (widget.chosenYear + i + 12) % 52 == 0
+                          image: (widget.chosenYear + i) % 52 == 0
                               ? const DecorationImage(
                                   image: AssetImage(
                                     'assets/images/sandstone_date_selection.jpg',
@@ -250,7 +250,7 @@ class _DateSelectionState extends State<DateSelection> {
                         ),
                         child: Center(
                           child: Text(
-                            '${widget.chosenYear + i + 12}',
+                            '${widget.chosenYear + i}',
                             style: TextStyle(
                               fontFamily: 'Robot',
                               color: Colors.white,

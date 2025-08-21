@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../helper/maya_images.dart';
+import '../helper/maya_image.dart';
 import '../maya_cross_container.dart';
 
 class CharacterChoice extends StatefulWidget {
@@ -9,7 +9,13 @@ class CharacterChoice extends StatefulWidget {
 
   final int chosenTone;
   final int chosenNahual;
-  const CharacterChoice({super.key, required this.backgroundImage, required this.mainColor, required this.chosenTone, required this.chosenNahual});
+  const CharacterChoice({
+    super.key,
+    required this.backgroundImage,
+    required this.mainColor,
+    required this.chosenTone,
+    required this.chosenNahual,
+  });
 
   @override
   State<CharacterChoice> createState() => _CharacterChoiceState();
@@ -49,7 +55,15 @@ class _CharacterChoiceState extends State<CharacterChoice> {
               context: context,
               //barrierDismissible: true,
               builder: (BuildContext context) {
-                return Center(child: mayaCrossContainer(size, widget.backgroundImage, widget.mainColor, (indexTone + 7) % 13, (indexNahual + 10) % 20));
+                return Center(
+                  child: mayaCrossContainer(
+                    size,
+                    widget.backgroundImage,
+                    widget.mainColor,
+                    (indexTone + 7) % 13,
+                    (indexNahual + 10) % 20,
+                  ),
+                );
               },
             );
           },
@@ -74,11 +88,23 @@ class _CharacterChoiceState extends State<CharacterChoice> {
                         width: size.width * 0.32,
                         child: Stack(
                           children: [
-                            Center(child: Image.asset('assets/images/leaves.png', colorBlendMode: BlendMode.modulate, color: widget.mainColor)),
+                            Center(
+                              child: Image.asset(
+                                'assets/images/leaves.png',
+                                colorBlendMode: BlendMode.modulate,
+                                color: widget.mainColor,
+                              ),
+                            ),
                             Center(
                               child: SizedBox(
                                 width: size.width * 0.2,
-                                child: FittedBox(fit: BoxFit.cover, child: MayaImages().imageToneWhiteFlatCenter[i < 7 ? (i + 7) % 14 : (i + 8) % 14]),
+                                child: FittedBox(
+                                  fit: BoxFit.cover,
+                                  child:
+                                      MayaImage().imageToneWhiteFlatCenter[i < 7
+                                          ? (i + 7) % 14
+                                          : (i + 8) % 14],
+                                ),
                               ),
                             ),
                           ],
@@ -104,9 +130,21 @@ class _CharacterChoiceState extends State<CharacterChoice> {
                         width: size.width * 0.32,
                         child: Stack(
                           children: [
-                            Center(child: Image.asset('assets/images/leaves.png', colorBlendMode: BlendMode.modulate, color: widget.mainColor)),
                             Center(
-                              child: SizedBox(width: size.width * 0.22, child: FittedBox(fit: BoxFit.cover, child: MayaImages().signNahual[(i + 10) % 20])),
+                              child: Image.asset(
+                                'assets/images/leaves.png',
+                                colorBlendMode: BlendMode.modulate,
+                                color: widget.mainColor,
+                              ),
+                            ),
+                            Center(
+                              child: SizedBox(
+                                width: size.width * 0.22,
+                                child: FittedBox(
+                                  fit: BoxFit.cover,
+                                  child: MayaImage().signNahual[(i + 10) % 20],
+                                ),
+                              ),
                             ),
                           ],
                         ),

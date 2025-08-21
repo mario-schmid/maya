@@ -1,12 +1,10 @@
-import 'dart:io';
-
 import 'package:alarm/alarm.dart' as alarm_prefix;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../alarm_dialog.dart';
 import '../event_dialog.dart';
+import '../helper/shared_prefs.dart';
 import '../note_dialog.dart';
 import '../task_dialog.dart';
 
@@ -177,11 +175,13 @@ Center selectionDialog(
                   splashColor: Colors.red[600],
                   onPressed: () async {
                     String customAlarmSoundPath =
-                        (await readCustomAlarmSoundPath()).toString();
-                    String alarmSoundIndex = (await readAlarmSoundIndex())
-                        .toString();
+                        (await SharedPrefs().readCustomAlarmSoundPath())
+                            .toString();
+                    String alarmSoundIndex =
+                        (await SharedPrefs().readAlarmSoundIndex()).toString();
                     String globalAlarmSoundVolume =
-                        (await readGlobalAlarmSoundVolume()).toString();
+                        (await SharedPrefs().readGlobalAlarmSoundVolume())
+                            .toString();
 
                     if (!context.mounted) return;
                     Navigator.of(context, rootNavigator: true).pop();
@@ -230,35 +230,4 @@ Center selectionDialog(
       ),
     ),
   );
-}
-
-Future<String> readCustomAlarmSoundPath() async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'customAlarmSoundPath';
-  String customAlarmSoundPath = prefs.getString(key) ?? '';
-  if (customAlarmSoundPath != '' &&
-      !await File(customAlarmSoundPath).exists()) {
-    saveAlarmSoundIndex('0');
-    return '';
-  } else {
-    return customAlarmSoundPath;
-  }
-}
-
-Future<String> readAlarmSoundIndex() async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'alarmSoundIndex';
-  return prefs.getString(key) ?? '0';
-}
-
-Future<String> readGlobalAlarmSoundVolume() async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'globalAlarmSoundVolume';
-  return prefs.getString(key) ?? '60';
-}
-
-saveAlarmSoundIndex(String alarmSoundIndex) async {
-  final prefs = await SharedPreferences.getInstance();
-  const key = 'alarmSoundIndex';
-  prefs.setString(key, alarmSoundIndex);
 }

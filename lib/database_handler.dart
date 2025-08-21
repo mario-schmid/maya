@@ -40,7 +40,7 @@ class DatabaseHandlerEvents {
     return result;
   }
 
-  insertEventList(List<Map<String, dynamic>> listMapEvents) async {
+  void insertEventList(List<Map<String, dynamic>> listMapEvents) async {
     final Database db = await initializeDB();
     for (var element in listMapEvents) {
       await db.insert('events', element);
@@ -96,7 +96,7 @@ class DatabaseHandlerEvents {
       List result = existingYears.keys.toList();
       for (var year in result) {
         await db.update('events', {
-          'yearIndex': 5129 + int.parse(year),
+          'yearIndex': 12 + int.parse(year),
         }, where: 'yearIndex = $year');
       }
       return true;
@@ -137,7 +137,7 @@ class DatabaseHandlerNotes {
     return result;
   }
 
-  insertNoteList(List<Map<String, dynamic>> listMapNotes) async {
+  void insertNoteList(List<Map<String, dynamic>> listMapNotes) async {
     final Database db = await initializeDB();
     for (var element in listMapNotes) {
       await db.insert('notes', element);
@@ -190,7 +190,7 @@ class DatabaseHandlerNotes {
       List result = existingYears.keys.toList();
       for (var year in result) {
         await db.update('notes', {
-          'yearIndex': 5129 + int.parse(year),
+          'yearIndex': 12 + int.parse(year),
         }, where: 'yearIndex = $year');
       }
       return true;
@@ -233,7 +233,7 @@ class DatabaseHandlerTasks {
     return result;
   }
 
-  insertTaskList(List<Map<String, dynamic>> listMapTasks) async {
+  void insertTaskList(List<Map<String, dynamic>> listMapTasks) async {
     final Database db = await initializeDB();
     for (var element in listMapTasks) {
       await db.insert('tasks', element);
@@ -302,7 +302,7 @@ class DatabaseHandlerTasks {
       List result = existingYears.keys.toList();
       for (var year in result) {
         await db.update('tasks', {
-          'yearIndex': 5129 + int.parse(year),
+          'yearIndex': 12 + int.parse(year),
         }, where: 'yearIndex = $year');
       }
       return true;
@@ -357,7 +357,7 @@ class DatabaseHandlerAlarms {
     return result;
   }
 
-  insertAlarmList(List<Map<String, dynamic>> listMapAlarms) async {
+  void insertAlarmList(List<Map<String, dynamic>> listMapAlarms) async {
     DateFormat dateTimeformat = DateFormat("dd.MM.yyyy HH:mm");
     final Database db = await initializeDB();
     for (var elements in listMapAlarms) {
@@ -456,7 +456,7 @@ class DatabaseHandlerAlarms {
       List result = existingYears.keys.toList();
       for (var year in result) {
         await db.update('alarms', {
-          'yearIndex': 5129 + int.parse(year),
+          'yearIndex': 12 + int.parse(year),
         }, where: 'yearIndex = $year');
       }
       return true;
@@ -542,7 +542,7 @@ class DatabaseHandlerArrangements {
       List result = existingYears.keys.toList();
       for (var year in result) {
         await db.update('arrangements', {
-          'yearIndex': 5129 + int.parse(year),
+          'yearIndex': 12 + int.parse(year),
         }, where: 'yearIndex = $year');
       }
       return true;

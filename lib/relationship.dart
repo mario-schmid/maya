@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:arrow_path/arrow_path.dart';
 import 'package:flutter/services.dart';
 
-import '../helper/maya_images.dart';
+import '../helper/maya_image.dart';
 
 class Relationship extends StatefulWidget {
   final ImageProvider backgroundImage;
   final Color mainColor;
-  const Relationship({super.key, required this.backgroundImage, required this.mainColor});
+  const Relationship({
+    super.key,
+    required this.backgroundImage,
+    required this.mainColor,
+  });
 
   @override
   State<Relationship> createState() => _RelationshipState();
@@ -41,7 +45,10 @@ class _RelationshipState extends State<Relationship> {
             height: double.infinity,
             width: double.infinity,
             decoration: BoxDecoration(
-              image: DecorationImage(image: widget.backgroundImage, fit: BoxFit.cover),
+              image: DecorationImage(
+                image: widget.backgroundImage,
+                fit: BoxFit.cover,
+              ),
             ),
             child: Stack(
               children: [
@@ -72,14 +79,25 @@ class _RelationshipState extends State<Relationship> {
                                   width: size.width * 0.126,
                                   decoration: BoxDecoration(
                                     image: DecorationImage(
-                                      colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                                      image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                                      colorFilter: ColorFilter.mode(
+                                        widget.mainColor,
+                                        BlendMode.modulate,
+                                      ),
+                                      image: const AssetImage(
+                                        'assets/images/bg_pattern_three.jpg',
+                                      ),
                                       fit: BoxFit.cover,
                                     ),
-                                    borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(size.width * 0.02),
+                                    ),
                                   ),
                                   child: Center(
-                                    child: SizedBox(height: size.width * 0.17, child: MayaImages().imageToneWhiteVertical[i]),
+                                    child: SizedBox(
+                                      height: size.width * 0.17,
+                                      child:
+                                          MayaImage().imageToneWhiteVertical[i],
+                                    ),
                                   ),
                                 ),
                             ],
@@ -103,20 +121,36 @@ class _RelationshipState extends State<Relationship> {
                                   width: size.width * 0.214,
                                   decoration: BoxDecoration(
                                     image: DecorationImage(
-                                      colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                                      image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                                      colorFilter: ColorFilter.mode(
+                                        widget.mainColor,
+                                        BlendMode.modulate,
+                                      ),
+                                      image: const AssetImage(
+                                        'assets/images/bg_pattern_three.jpg',
+                                      ),
                                       fit: BoxFit.cover,
                                     ),
-                                    borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(size.width * 0.02),
+                                    ),
                                   ),
                                   child: Center(
-                                    child: SizedBox(width: size.width * 0.2, child: MayaImages().signNahual[(i + 10) % 20]),
+                                    child: SizedBox(
+                                      width: size.width * 0.2,
+                                      child:
+                                          MayaImage().signNahual[(i + 10) % 20],
+                                    ),
                                   ),
                                 ),
                             ],
                           ),
                         ),
-                        resultArrow(size, result, finalTone, (finalNahual + 10) % 20),
+                        resultArrow(
+                          size,
+                          result,
+                          finalTone,
+                          (finalNahual + 10) % 20,
+                        ),
                         SizedBox(
                           width: size.width * 0.126,
                           child: ListWheelScrollView(
@@ -135,14 +169,25 @@ class _RelationshipState extends State<Relationship> {
                                   width: size.width * 0.126,
                                   decoration: BoxDecoration(
                                     image: DecorationImage(
-                                      colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                                      image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                                      colorFilter: ColorFilter.mode(
+                                        widget.mainColor,
+                                        BlendMode.modulate,
+                                      ),
+                                      image: const AssetImage(
+                                        'assets/images/bg_pattern_three.jpg',
+                                      ),
                                       fit: BoxFit.cover,
                                     ),
-                                    borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(size.width * 0.02),
+                                    ),
                                   ),
                                   child: Center(
-                                    child: SizedBox(height: size.width * 0.17, child: MayaImages().imageToneWhiteVertical[i]),
+                                    child: SizedBox(
+                                      height: size.width * 0.17,
+                                      child:
+                                          MayaImage().imageToneWhiteVertical[i],
+                                    ),
                                   ),
                                 ),
                             ],
@@ -166,14 +211,25 @@ class _RelationshipState extends State<Relationship> {
                                   width: size.width * 0.214,
                                   decoration: BoxDecoration(
                                     image: DecorationImage(
-                                      colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                                      image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                                      colorFilter: ColorFilter.mode(
+                                        widget.mainColor,
+                                        BlendMode.modulate,
+                                      ),
+                                      image: const AssetImage(
+                                        'assets/images/bg_pattern_three.jpg',
+                                      ),
                                       fit: BoxFit.cover,
                                     ),
-                                    borderRadius: BorderRadius.all(Radius.circular(size.width * 0.02)),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(size.width * 0.02),
+                                    ),
                                   ),
                                   child: Center(
-                                    child: SizedBox(width: size.width * 0.2, child: MayaImages().signNahual[(i + 10) % 20]),
+                                    child: SizedBox(
+                                      width: size.width * 0.2,
+                                      child:
+                                          MayaImage().signNahual[(i + 10) % 20],
+                                    ),
                                   ),
                                 ),
                             ],
@@ -199,11 +255,19 @@ class _RelationshipState extends State<Relationship> {
                       width: size.width * 0.3,
                       decoration: BoxDecoration(
                         image: DecorationImage(
-                          colorFilter: ColorFilter.mode(widget.mainColor, BlendMode.modulate),
-                          image: const AssetImage('assets/images/bg_pattern_three.jpg'),
+                          colorFilter: ColorFilter.mode(
+                            widget.mainColor,
+                            BlendMode.modulate,
+                          ),
+                          image: const AssetImage(
+                            'assets/images/bg_pattern_three.jpg',
+                          ),
                           fit: BoxFit.cover,
                         ),
-                        border: Border.all(color: Colors.white, width: size.width * 0.011),
+                        border: Border.all(
+                          color: Colors.white,
+                          width: size.width * 0.011,
+                        ),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -212,7 +276,10 @@ class _RelationshipState extends State<Relationship> {
                           width: size.width * 0.14,
                           decoration: BoxDecoration(
                             color: Colors.transparent,
-                            border: Border.all(color: Colors.white, width: size.width * 0.011),
+                            border: Border.all(
+                              color: Colors.white,
+                              width: size.width * 0.011,
+                            ),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -240,8 +307,11 @@ Widget resultArrow(Size size, bool result, int tone, int nahual) {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            SizedBox(width: size.width * 0.2, child: MayaImages().imageToneWhiteCurvedBottom[tone]),
-            MayaImages().signNahual[nahual],
+            SizedBox(
+              width: size.width * 0.2,
+              child: MayaImage().imageToneWhiteCurvedBottom[tone],
+            ),
+            MayaImage().signNahual[nahual],
           ],
         ),
       ),

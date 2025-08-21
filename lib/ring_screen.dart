@@ -1,7 +1,6 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:maya/main.dart';
 import 'package:provider/provider.dart';
 
 import '../database_handler.dart';
@@ -73,7 +72,7 @@ class AlarmRingScreen extends StatelessWidget {
                               ),
                         ),
                       ).then(
-                        (_) => Navigator.pop(navigatorKey.currentContext!),
+                        (_) => context.mounted ? Navigator.pop(context) : null,
                       );
                     },
                     child: const Text(
@@ -84,7 +83,7 @@ class AlarmRingScreen extends StatelessWidget {
                   RawMaterialButton(
                     onPressed: () {
                       Alarm.stop(alarmSettings.id).then(
-                        (_) => Navigator.pop(navigatorKey.currentContext!),
+                        (_) => context.mounted ? Navigator.pop(context) : null,
                       );
                       setIsActive(context, alarmSettings.id);
                     },
@@ -107,23 +106,27 @@ class AlarmRingScreen extends StatelessWidget {
     String strYearIndex = strId.substring(0, 3);
     String strDayIndex = strId.substring(3, 6);
 
-    int yearIndex = 5129 + int.parse(strYearIndex);
+    int yearIndex = 5141 + int.parse(strYearIndex);
     int dayIndex = int.parse(strDayIndex);
     int k = 0;
     for (
       k = 0;
-      k < MayaData().mayaData[yearIndex][dayIndex].alarmList.length;
+      k < MayaData().mayaData[yearIndex]![dayIndex]!.alarmList.length;
       k++
     ) {
-      if (MayaData().mayaData[yearIndex][dayIndex].alarmList[k].alarmSettings !=
+      if (MayaData()
+                  .mayaData[yearIndex]![dayIndex]!
+                  .alarmList[k]
+                  .alarmSettings !=
               null &&
           MayaData()
-                  .mayaData[yearIndex][dayIndex]
+                  .mayaData[yearIndex]![dayIndex]!
                   .alarmList[k]
-                  .alarmSettings
+                  .alarmSettings!
                   .id ==
               id) {
-        MayaData().mayaData[yearIndex][dayIndex].alarmList[k].isActive = false;
+        MayaData().mayaData[yearIndex]![dayIndex]!.alarmList[k].isActive =
+            false;
         Provider.of<MayaData>(
           context,
           listen: false,
@@ -132,12 +135,12 @@ class AlarmRingScreen extends StatelessWidget {
         int elementIndex = 0;
         for (
           int i = 0;
-          i < Globals().arrayIndex[yearIndex][dayIndex][2].length;
+          i < Globals().arrayIndex[yearIndex]![dayIndex]![2].length;
           i++
         ) {
-          if (Globals().arrayIndex[yearIndex][dayIndex][2][i] == 3 &&
-              Globals().arrayIndex[yearIndex][dayIndex][3][i] == k) {
-            elementIndex = Globals().arrayIndex[yearIndex][dayIndex][4][i];
+          if (Globals().arrayIndex[yearIndex]![dayIndex]![2][i] == 3 &&
+              Globals().arrayIndex[yearIndex]![dayIndex]![3][i] == k) {
+            elementIndex = Globals().arrayIndex[yearIndex]![dayIndex]![4][i];
           }
         }
         DatabaseHandlerAlarms().updateAlarmIsActive(

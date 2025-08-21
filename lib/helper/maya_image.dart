@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class MayaImages {
+class MayaImage {
   final List<Image> imageToneWhiteVertical = [
     Image.asset('assets/images/tones/01_white_vertical.png'),
     Image.asset('assets/images/tones/02_white_vertical.png'),
@@ -14,7 +14,7 @@ class MayaImages {
     Image.asset('assets/images/tones/10_white_vertical.png'),
     Image.asset('assets/images/tones/11_white_vertical.png'),
     Image.asset('assets/images/tones/12_white_vertical.png'),
-    Image.asset('assets/images/tones/13_white_vertical.png')
+    Image.asset('assets/images/tones/13_white_vertical.png'),
   ];
 
   final List<Image> imageToneWhiteCurvedBottom = [
@@ -30,7 +30,7 @@ class MayaImages {
     Image.asset('assets/images/tones/10_white_curved_bottom.png'),
     Image.asset('assets/images/tones/11_white_curved_bottom.png'),
     Image.asset('assets/images/tones/12_white_curved_bottom.png'),
-    Image.asset('assets/images/tones/13_white_curved_bottom.png')
+    Image.asset('assets/images/tones/13_white_curved_bottom.png'),
   ];
 
   final List<Image> imageToneWhiteCurved = [
@@ -46,7 +46,7 @@ class MayaImages {
     Image.asset('assets/images/tones/10_white_curved.png'),
     Image.asset('assets/images/tones/11_white_curved.png'),
     Image.asset('assets/images/tones/12_white_curved.png'),
-    Image.asset('assets/images/tones/13_white_curved.png')
+    Image.asset('assets/images/tones/13_white_curved.png'),
   ];
 
   final List<Image> imageToneWhiteFlatCenter = [
@@ -69,7 +69,30 @@ class MayaImages {
     Image.asset('assets/images/tones/16_white_flat_center.png'),
     Image.asset('assets/images/tones/17_white_flat_center.png'),
     Image.asset('assets/images/tones/18_white_flat_center.png'),
-    Image.asset('assets/images/tones/19_white_flat_center.png')
+    Image.asset('assets/images/tones/19_white_flat_center.png'),
+  ];
+
+  final List<Image> imageToneWhiteFlatBottom = [
+    Image.asset('assets/images/tones/00_white_bottom.png'),
+    Image.asset('assets/images/tones/01_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/02_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/03_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/04_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/05_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/06_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/07_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/08_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/09_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/10_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/11_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/12_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/13_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/14_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/15_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/16_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/17_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/18_white_flat_bottom.png'),
+    Image.asset('assets/images/tones/19_white_flat_bottom.png'),
   ];
 
   final List<Image> signNahual = [
@@ -92,6 +115,13 @@ class MayaImages {
     Image.asset('assets/images/nahuales/16_noj.png'),
     Image.asset('assets/images/nahuales/17_tijax.png'),
     Image.asset('assets/images/nahuales/18_kawoq.png'),
-    Image.asset('assets/images/nahuales/19_ajpu.png')
+    Image.asset('assets/images/nahuales/19_ajpu.png'),
+  ];
+
+  final List<Image> trecenaMask = [
+    Image.asset('assets/images/trecenaRed.png'),
+    Image.asset('assets/images/trecenaWhite.png'),
+    Image.asset('assets/images/trecenaBlue.png'),
+    Image.asset('assets/images/trecenaYellow.png'),
   ];
 }

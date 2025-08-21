@@ -26,8 +26,8 @@ class MayaList {
     "Kame", // Keme       KIMI
     "Kej", // Kiej       MANIK'
     "Q'anil", // Q'anil     LAMAT
-    "To'j", // Toj        MULUK
-    "Tzi", // Tz'i       OK'
+    "Toj", // Toj        MULUK
+    "Tz'i", // Tz'i       OK'
     "B'atz'", // B'atz'     CHUEN
     "E", // E          EB'
     "Aj", // Aj         // Aj         B'EN
@@ -42,25 +42,25 @@ class MayaList {
 
   final List<String> strWinal = [
     // maya tecum
-    'Pop', //
-    'Uo', //
-    'Zip', //
-    'Zotz', //
-    'Zek', //
-    'Xul', //
-    'Yaxkin', //
-    'Mol', //
-    'Chen', //
-    'Yax', //
-    'Zac', //
-    'Ceh', //
-    'Mac', //
-    'Kankin', // Kankin
-    'Muan', //
-    'Pax', //
-    'Kayab', // Kayab
-    'Cumku', // Kumku
-    'Wayeb', // Wayeb'
+    "Pop'", //
+    "Wo'", // Uo
+    "Zip'", // Sip'
+    "Zotz'", // Sotz'
+    "Tzek", // Tzec, Tz'ek, Zek, Sek
+    "Xul", //
+    "Yaxkin", // Yaxk'in
+    "Mol", //
+    "Chen", // Ch'en
+    "Yax", //
+    "Zak", // Sak, Saq
+    "Keh", // Ceh, Sej
+    "Mak", // Mac
+    "Kankin", // K'ank'in
+    "Muan", // Muwan
+    "Pax", //
+    "Kayab", // K'ay'ab, K'ayab'
+    "Kumku", // K'umku', Kumk'u, Cumku, C'umku', Cumk'u
+    "Wayeb", // Wayeb'
   ];
 
   List<String> listAlarmSoundPath = [

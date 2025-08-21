@@ -1,11 +1,11 @@
 import 'package:alarm/alarm.dart';
 
 class SetStopAlarm {
-  setAlarm(alarmSettings) async {
+  void setAlarm(AlarmSettings alarmSettings) async {
     await Alarm.set(alarmSettings: alarmSettings);
   }
 
-  stopAlarm(id) async {
+  void stopAlarm(int id) async {
     await Alarm.stop(id);
   }
 }

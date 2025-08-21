@@ -5,15 +5,22 @@ import 'package:maya/data/maya_day.dart';
 class MayaData extends ChangeNotifier {
   static final Map<int, Map<int, Day>> _mayaData = {};
 
-  get mayaData => _mayaData;
+  Map<int, Map<int, Day>> get mayaData => _mayaData;
 
-  void setEvent(int yearIndex, int dayIndex, int eventIndex, String begin,
-      String end, String title, String description) {
+  void setEvent(
+    int yearIndex,
+    int dayIndex,
+    int eventIndex,
+    String begin,
+    String end,
+    String title,
+    String description,
+  ) {
     _mayaData[yearIndex]![dayIndex]!.eventList[eventIndex].event = [
       begin,
       end,
       title,
-      description
+      description,
     ];
     notifyListeners();
   }
@@ -28,8 +35,12 @@ class MayaData extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setAlarm(int yearIndex, int dayIndex, int alarmIndex,
-      AlarmSettings alarmSettings) {
+  void setAlarm(
+    int yearIndex,
+    int dayIndex,
+    int alarmIndex,
+    AlarmSettings alarmSettings,
+  ) {
     _mayaData[yearIndex]![dayIndex]!.alarmList[alarmIndex].alarmSettings =
         alarmSettings;
     notifyListeners();
