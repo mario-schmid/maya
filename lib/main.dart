@@ -35,7 +35,7 @@ import '../helper/locale_string.dart';
 import '../helper/maya_image.dart';
 import '../helper/maya_list.dart';
 import '../helper/maya_style.dart';
-import '../helper/release_notes.dart';
+//import '../helper/release_notes.dart';
 import '../helper/shared_prefs.dart';
 import '../maya_items.dart';
 
@@ -542,7 +542,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    packageInfo = widget.packageInfo;
+    mainColor = widget.mainColor;
+    backgroundImage = widget.backgroundImage;
+
+    /*WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (await SharedPrefs().versionChanged(packageInfo.version)) {
         if (!mounted) return;
         Size size = MediaQuery.of(context).size;
@@ -578,7 +582,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
           ),
         );
       }
-    });
+    });*/
 
     // Clock
     Timer.periodic(const Duration(seconds: 1), (Timer timer) {
@@ -599,10 +603,6 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
         navigateToRingScreen(alarm);
       }
     });
-
-    packageInfo = widget.packageInfo;
-    mainColor = widget.mainColor;
-    backgroundImage = widget.backgroundImage;
 
     startDate = DateTime.parse('2013-02-21 00:00:00');
     now.timeZoneOffset > startDate.timeZoneOffset
@@ -627,11 +627,19 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /* loadData                                                                 */
   /*                                                                          */
   void loadData() async {
-    eventList = (await _eventList).toList();
-    noteList = (await _noteList).toList();
-    taskList = (await _taskList).toList();
-    alarmList = (await _alarmList).toList();
-    arrangementList = (await _arrangementList).toList();
+    final results = await Future.wait([
+      _eventList,
+      _noteList,
+      _taskList,
+      _alarmList,
+      _arrangementList,
+    ]);
+
+    eventList = results[0].toList();
+    noteList = results[1].toList();
+    taskList = results[2].toList();
+    alarmList = results[3].toList();
+    arrangementList = results[4].toList();
 
     for (var event in eventList) {
       if (!MayaData().mayaData.containsKey(event[0])) {
