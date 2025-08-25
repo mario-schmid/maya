@@ -370,8 +370,9 @@ class DatabaseHandlerAlarms {
         'assetAudioPath': elements['alarmSettings'].assetAudioPath,
         'loopAudio': elements['alarmSettings'].loopAudio ? 1 : 0,
         'vibrate': elements['alarmSettings'].vibrate ? 1 : 0,
-        'volume': elements['alarmSettings'].volume.toString(),
-        'fadeDuration': elements['alarmSettings'].fadeDuration.toString(),
+        'volume': elements['alarmSettings'].volumeSettings.volume.toString(),
+        'fadeDuration': elements['alarmSettings'].volumeSettings.fadeDuration
+            .toString(),
         'notificationTitle':
             elements['alarmSettings'].notificationSettings.title,
         'notificationBody': elements['alarmSettings'].notificationSettings.body,
