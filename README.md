@@ -34,7 +34,7 @@
 </div>
 <br />
 <div align="center">
-    <a href="https://files.morgenfrost.com/maya_v1.2.8.apk">
+    <a href="https://files.morgenfrost.com/maya_v1.2.9.apk">
         <img src=".gitlab/images/download-apk.png" width="60%">
     </a>
 </div>
