@@ -67,13 +67,12 @@ Container mayaCrossContainer(
               SizedBox(height: paddingToneNahual),
               SizedBox(
                 height: heightTone,
-                child:
-                    MayaImage().imageToneWhiteCurvedBottom[tonesDirections[0]],
+                child: MayaImage.imageToneWhiteCurvedBottom[tonesDirections[0]],
               ),
               SizedBox(height: paddingToneNahual),
               SizedBox(
                 height: heightNahual,
-                child: MayaImage().signNahual[nahualesDirections[0]],
+                child: MayaImage.signNahual[nahualesDirections[0]],
               ),
             ],
           ),
@@ -107,13 +106,13 @@ Container mayaCrossContainer(
                   SizedBox(height: paddingToneNahual),
                   SizedBox(
                     height: heightTone,
-                    child: MayaImage()
+                    child: MayaImage
                         .imageToneWhiteCurvedBottom[tonesDirections[2]],
                   ),
                   SizedBox(height: paddingToneNahual),
                   SizedBox(
                     height: heightNahual,
-                    child: MayaImage().signNahual[nahualesDirections[2]],
+                    child: MayaImage.signNahual[nahualesDirections[2]],
                   ),
                 ],
               ),
@@ -128,12 +127,12 @@ Container mayaCrossContainer(
                   SizedBox(height: paddingToneNahual),
                   SizedBox(
                     height: heightTone,
-                    child: MayaImage().imageToneWhiteCurvedBottom[tone],
+                    child: MayaImage.imageToneWhiteCurvedBottom[tone],
                   ),
                   SizedBox(height: paddingToneNahual),
                   SizedBox(
                     height: heightNahual,
-                    child: MayaImage().signNahual[nahual],
+                    child: MayaImage.signNahual[nahual],
                   ),
                 ],
               ),
@@ -148,13 +147,13 @@ Container mayaCrossContainer(
                   SizedBox(height: paddingToneNahual),
                   SizedBox(
                     height: heightTone,
-                    child: MayaImage()
+                    child: MayaImage
                         .imageToneWhiteCurvedBottom[tonesDirections[3]],
                   ),
                   SizedBox(height: paddingToneNahual),
                   SizedBox(
                     height: heightNahual,
-                    child: MayaImage().signNahual[nahualesDirections[3]],
+                    child: MayaImage.signNahual[nahualesDirections[3]],
                   ),
                 ],
               ),
@@ -187,13 +186,12 @@ Container mayaCrossContainer(
               SizedBox(height: paddingToneNahual),
               SizedBox(
                 height: heightTone,
-                child:
-                    MayaImage().imageToneWhiteCurvedBottom[tonesDirections[1]],
+                child: MayaImage.imageToneWhiteCurvedBottom[tonesDirections[1]],
               ),
               SizedBox(height: paddingToneNahual),
               SizedBox(
                 height: heightNahual,
-                child: MayaImage().signNahual[nahualesDirections[1]],
+                child: MayaImage.signNahual[nahualesDirections[1]],
               ),
             ],
           ),

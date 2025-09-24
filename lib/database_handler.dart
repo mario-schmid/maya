@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:alarm/alarm.dart';
 import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:uuid/uuid.dart';
 
 class DatabaseHandlerEvents {
   Future<Database> initializeDB() async {
@@ -10,10 +13,41 @@ class DatabaseHandlerEvents {
       join(path, 'events.db'),
       onCreate: (database, version) async {
         await database.execute(
-          "CREATE TABLE events(yearIndex INTEGER NOT NULL, dayIndex INTEGER NOT NULL, elementIndex INTEGER NOT NULL, begin TEXT NOT NULL, end TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL)",
+          "CREATE TABLE events(yearIndex INTEGER NOT NULL, dayIndex INTEGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, begin TEXT NOT NULL, end TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL)",
         );
       },
-      version: 1,
+      onUpgrade: (database, oldVersion, newVersion) async {
+        // old version: 1
+        if (oldVersion < 2) {
+          await database.transaction((txn) async {
+            await txn.execute(
+              """CREATE TABLE events_new(yearIndex INTEGER NOT NULL, dayIndex INTEGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, begin TEXT NOT NULL, end TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL)""",
+            );
+
+            List<Map<String, dynamic>> oldItems = await txn.query('events');
+
+            Uuid uuid = Uuid();
+            for (var oldItem in oldItems) {
+              final String newId = uuid.v4();
+              await txn.insert('events_new', {
+                'yearIndex': oldItem['yearIndex'],
+                'dayIndex': oldItem['dayIndex'],
+                'elementIndex': oldItem['elementIndex'],
+                'uuid': newId,
+                'begin': oldItem['begin'],
+                'end': oldItem['end'],
+                'title': oldItem['title'],
+                'description': oldItem['description'],
+              });
+            }
+
+            await txn.execute("DROP TABLE events;");
+
+            await txn.execute("ALTER TABLE events_new RENAME TO events;");
+          });
+        }
+      },
+      version: 2,
     );
   }
 
@@ -21,6 +55,7 @@ class DatabaseHandlerEvents {
     int yearIndex,
     int dayIndex,
     int elementIndex,
+    String uuid,
     String begin,
     String end,
     String title,
@@ -32,6 +67,7 @@ class DatabaseHandlerEvents {
       'yearIndex': yearIndex,
       'dayIndex': dayIndex,
       'elementIndex': elementIndex,
+      'uuid': uuid,
       'begin': begin,
       'end': end,
       'title': title,
@@ -66,6 +102,19 @@ class DatabaseHandlerEvents {
     return result;
   }
 
+  Future<void> deleteEvent(
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+  ) async {
+    final Database db = await initializeDB();
+    await db.delete(
+      'events',
+      where:
+          'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
+    );
+  }
+
   Future<void> deleteEvents(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
     await db.delete(
@@ -74,30 +123,27 @@ class DatabaseHandlerEvents {
     );
   }
 
-  Future<Iterable<List<Object?>>> retrieveEvents() async {
+  Future<List<Map<String, dynamic>>> retrieveEvents() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> queryResult = await db.query('events');
-    Iterable<List<Object?>> eventList = queryResult.map(
-      (e) => e.values.toList(),
+    return await db.query(
+      'events',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
     );
-    return eventList;
   }
 
   // NOTE: this code is for database adjustments
   Future<bool> updateYear() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> eventResult = await db.query('events');
+    final List<Map<String, dynamic>> eventResult = await db.query(
+      'events',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
+    );
 
     if (eventResult.isNotEmpty) {
-      var existingYears = {};
-      for (var e in eventResult) {
-        existingYears.putIfAbsent("${e['yearIndex']}", () => e);
-      }
-      List result = existingYears.keys.toList();
-      for (var year in result) {
+      for (var event in eventResult) {
         await db.update('events', {
-          'yearIndex': 12 + int.parse(year),
-        }, where: 'yearIndex = $year');
+          'yearIndex': 12 + event['yearIndex'],
+        }, where: 'yearIndex = ${event['yearIndex']}');
       }
       return true;
     } else {
@@ -113,10 +159,38 @@ class DatabaseHandlerNotes {
       join(path, 'notes.db'),
       onCreate: (database, version) async {
         await database.execute(
-          "CREATE TABLE notes(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTEGER NOT NULL, note TEXT NOT NULL)",
+          "CREATE TABLE notes(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, entry TEXT NOT NULL)",
         );
       },
-      version: 1,
+      onUpgrade: (database, oldVersion, newVersion) async {
+        // old version: 1
+        if (oldVersion < 2) {
+          await database.transaction((txn) async {
+            await txn.execute(
+              """CREATE TABLE notes_new(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, entry TEXT NOT NULL)""",
+            );
+
+            List<Map<String, dynamic>> oldItems = await txn.query('notes');
+
+            Uuid uuid = Uuid();
+            for (var oldItem in oldItems) {
+              final String newId = uuid.v4();
+              await txn.insert('notes_new', {
+                'yearIndex': oldItem['yearIndex'],
+                'dayIndex': oldItem['dayIndex'],
+                'elementIndex': oldItem['elementIndex'],
+                'uuid': newId,
+                'entry': oldItem['note'],
+              });
+            }
+
+            await txn.execute("DROP TABLE notes;");
+
+            await txn.execute("ALTER TABLE notes_new RENAME TO notes;");
+          });
+        }
+      },
+      version: 2,
     );
   }
 
@@ -124,7 +198,8 @@ class DatabaseHandlerNotes {
     int yearIndex,
     int dayIndex,
     int elementIndex,
-    String note,
+    String uuid,
+    String entry,
   ) async {
     int result = 0;
     final Database db = await initializeDB();
@@ -132,7 +207,8 @@ class DatabaseHandlerNotes {
       'yearIndex': yearIndex,
       'dayIndex': dayIndex,
       'elementIndex': elementIndex,
-      'note': note,
+      'uuid': uuid,
+      'entry': entry,
     });
     return result;
   }
@@ -148,16 +224,25 @@ class DatabaseHandlerNotes {
     int yearIndex,
     int dayIndex,
     int elementIndex,
-    String note,
+    String entry,
   ) async {
     final Database db = await initializeDB();
     var result = await db.update(
       'notes',
-      {'note': note},
+      {'entry': entry},
       where:
           'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
     );
     return result;
+  }
+
+  Future<void> deleteNote(int yearIndex, int dayIndex, int elementIndex) async {
+    final Database db = await initializeDB();
+    await db.delete(
+      'notes',
+      where:
+          'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
+    );
   }
 
   Future<void> deleteNotes(int yearIndex, int dayIndex) async {
@@ -168,30 +253,27 @@ class DatabaseHandlerNotes {
     );
   }
 
-  Future<Iterable<List<Object?>>> retrieveNotes() async {
+  Future<List<Map<String, dynamic>>> retrieveNotes() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> queryResult = await db.query('notes');
-    Iterable<List<Object?>> noteList = queryResult.map(
-      (e) => e.values.toList(),
+    return await db.query(
+      'notes',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
     );
-    return noteList;
   }
 
   // NOTE: this code is for database adjustments
   Future<bool> updateYear() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> noteResult = await db.query('notes');
+    final List<Map<String, dynamic>> noteResult = await db.query(
+      'notes',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
+    );
 
     if (noteResult.isNotEmpty) {
-      var existingYears = {};
-      for (var e in noteResult) {
-        existingYears.putIfAbsent("${e['yearIndex']}", () => e);
-      }
-      List result = existingYears.keys.toList();
-      for (var year in result) {
+      for (var note in noteResult) {
         await db.update('notes', {
-          'yearIndex': 12 + int.parse(year),
-        }, where: 'yearIndex = $year');
+          'yearIndex': 12 + note['yearIndex'],
+        }, where: 'yearIndex = ${note['yearIndex']}');
       }
       return true;
     } else {
@@ -207,10 +289,39 @@ class DatabaseHandlerTasks {
       join(path, 'tasks.db'),
       onCreate: (database, version) async {
         await database.execute(
-          "CREATE TABLE tasks(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTEGER NOT NULL, text TEXT NOT NULL, isChecked INTEGER NOT NULL)",
+          "CREATE TABLE tasks(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, description TEXT NOT NULL, isChecked INTEGER NOT NULL)",
         );
       },
-      version: 1,
+      onUpgrade: (database, oldVersion, newVersion) async {
+        // old version: 1
+        if (oldVersion < 2) {
+          await database.transaction((txn) async {
+            await txn.execute(
+              """CREATE TABLE tasks_new(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, description TEXT NOT NULL, isChecked INTAGER NOT NULL)""",
+            );
+
+            List<Map<String, dynamic>> oldItems = await txn.query('tasks');
+
+            Uuid uuid = Uuid();
+            for (var oldItem in oldItems) {
+              final String newId = uuid.v4();
+              await txn.insert('tasks_new', {
+                'yearIndex': oldItem['yearIndex'],
+                'dayIndex': oldItem['dayIndex'],
+                'elementIndex': oldItem['elementIndex'],
+                'uuid': newId,
+                'description': oldItem['text'],
+                'isChecked': oldItem['isChecked'],
+              });
+            }
+
+            await txn.execute("DROP TABLE tasks;");
+
+            await txn.execute("ALTER TABLE tasks_new RENAME TO tasks;");
+          });
+        }
+      },
+      version: 2,
     );
   }
 
@@ -218,7 +329,8 @@ class DatabaseHandlerTasks {
     int yearIndex,
     int dayIndex,
     int elementIndex,
-    String text,
+    String uuid,
+    String description,
     bool isChecked,
   ) async {
     int result = 0;
@@ -227,7 +339,8 @@ class DatabaseHandlerTasks {
       'yearIndex': yearIndex,
       'dayIndex': dayIndex,
       'elementIndex': elementIndex,
-      'text': text,
+      'uuid': uuid,
+      'description': description,
       'isChecked': isChecked ? 1 : 0,
     });
     return result;
@@ -240,16 +353,16 @@ class DatabaseHandlerTasks {
     }
   }
 
-  Future<int> updateTaskText(
+  Future<int> updateTaskDescription(
     int yearIndex,
     int dayIndex,
     int elementIndex,
-    String text,
+    String description,
   ) async {
     final Database db = await initializeDB();
     var result = await db.update(
       'tasks',
-      {'text': text},
+      {'description': description},
       where:
           'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
     );
@@ -272,6 +385,15 @@ class DatabaseHandlerTasks {
     return result;
   }
 
+  Future<void> deleteTask(int yearIndex, int dayIndex, int elementIndex) async {
+    final Database db = await initializeDB();
+    await db.delete(
+      'tasks',
+      where:
+          'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
+    );
+  }
+
   Future<void> deleteTasks(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
     await db.delete(
@@ -280,30 +402,27 @@ class DatabaseHandlerTasks {
     );
   }
 
-  Future<Iterable<List<Object?>>> retrieveTasks() async {
+  Future<List<Map<String, dynamic>>> retrieveTasks() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> queryResult = await db.query('tasks');
-    Iterable<List<Object?>> taskList = queryResult.map(
-      (e) => e.values.toList(),
+    return await db.query(
+      'tasks',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
     );
-    return taskList;
   }
 
   // NOTE: this code is for database adjustments
   Future<bool> updateYear() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> taskResult = await db.query('tasks');
+    final List<Map<String, dynamic>> taskResult = await db.query(
+      'tasks',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
+    );
 
     if (taskResult.isNotEmpty) {
-      var existingYears = {};
-      for (var e in taskResult) {
-        existingYears.putIfAbsent("${e['yearIndex']}", () => e);
-      }
-      List result = existingYears.keys.toList();
-      for (var year in result) {
+      for (var task in taskResult) {
         await db.update('tasks', {
-          'yearIndex': 12 + int.parse(year),
-        }, where: 'yearIndex = $year');
+          'yearIndex': 12 + task['yearIndex'],
+        }, where: 'yearIndex = ${task['yearIndex']}');
       }
       return true;
     } else {
@@ -319,10 +438,49 @@ class DatabaseHandlerAlarms {
       join(path, 'alarms.db'),
       onCreate: (database, version) async {
         await database.execute(
-          "CREATE TABLE alarms(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTAGER NOT NULL, id INTAGER NOT NULL, dateTime TEXT NOT NULL, assetAudioPath TEXT NOT NULL, loopAudio INTAGER NOT NULL, vibrate INTAGER NOT NULL, volume STRING NOT NULL, fadeDuration STRING NOT NULL, notificationTitle TEXT NOT NULL, notificationBody TEXT NOT NULL, enableNotificationOnKill INTAGER NOT NULL, isActive INTAGER NOT NULL)",
+          "CREATE TABLE alarms(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTAGER NOT NULL, uuid TEXT PRIMARY KEY, id INTAGER NOT NULL, payload TEXT NOT NULL, dateTime TEXT NOT NULL, assetAudioPath TEXT NOT NULL, loopAudio INTAGER NOT NULL, vibrate INTAGER NOT NULL, volume STRING NOT NULL, notificationTitle TEXT NOT NULL, notificationBody TEXT NOT NULL, warningNotificationOnKill INTAGER NOT NULL, isActive INTAGER NOT NULL)",
         );
       },
-      version: 1,
+      onUpgrade: (database, oldVersion, newVersion) async {
+        // old version: 1
+        if (oldVersion < 2) {
+          await database.transaction((txn) async {
+            await txn.execute(
+              """CREATE TABLE alarms_new(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, elementIndex INTAGER NOT NULL, uuid TEXT PRIMARY KEY, id INTAGER NOT NULL, payload TEXT NOT NULL, dateTime TEXT NOT NULL, assetAudioPath TEXT NOT NULL, loopAudio INTAGER NOT NULL, vibrate INTAGER NOT NULL, volume STRING NOT NULL, notificationTitle TEXT NOT NULL, notificationBody TEXT NOT NULL, warningNotificationOnKill INTAGER NOT NULL, isActive INTAGER NOT NULL)""",
+            );
+
+            List<Map<String, dynamic>> oldItems = await txn.query('alarms');
+
+            Uuid uuid = Uuid();
+            for (var oldItem in oldItems) {
+              final String newId = uuid.v4();
+              await txn.insert('alarms_new', {
+                'yearIndex': oldItem['yearIndex'],
+                'dayIndex': oldItem['dayIndex'],
+                'elementIndex': oldItem['elementIndex'],
+                'uuid': newId,
+                'id': oldItem['id'],
+                'payload': (oldItem['id'] + 51410000000).toString(),
+                'dateTime': oldItem['dateTime'],
+                'assetAudioPath': oldItem['assetAudioPath'],
+                'loopAudio': oldItem['loopAudio'],
+                'vibrate': oldItem['vibrate'],
+                'volume': oldItem['volume'],
+                'notificationTitle': oldItem['notificationTitle'],
+                'notificationBody': oldItem['notificationBody'],
+                'warningNotificationOnKill':
+                    oldItem['enableNotificationOnKill'],
+                'isActive': oldItem['isActive'],
+              });
+            }
+
+            await txn.execute("DROP TABLE alarms;");
+
+            await txn.execute("ALTER TABLE alarms_new RENAME TO alarms;");
+          });
+        }
+      },
+      version: 2,
     );
   }
 
@@ -330,6 +488,7 @@ class DatabaseHandlerAlarms {
     int yearIndex,
     int dayIndex,
     int elementIndex,
+    String uuid,
     AlarmSettings alarmSettings,
     bool isActive,
   ) async {
@@ -340,47 +499,22 @@ class DatabaseHandlerAlarms {
       'yearIndex': yearIndex,
       'dayIndex': dayIndex,
       'elementIndex': elementIndex,
+      'uuid': uuid,
       'id': alarmSettings.id,
+      'payload': alarmSettings.payload,
       'dateTime': dateTimeformat.format(alarmSettings.dateTime),
       'assetAudioPath': alarmSettings.assetAudioPath,
       'loopAudio': alarmSettings.loopAudio ? 1 : 0,
       'vibrate': alarmSettings.vibrate ? 1 : 0,
       'volume': alarmSettings.volumeSettings.volume.toString(),
-      'fadeDuration': '500',
       'notificationTitle': alarmSettings.notificationSettings.title,
       'notificationBody': alarmSettings.notificationSettings.body,
-      'enableNotificationOnKill': alarmSettings.warningNotificationOnKill
+      'warningNotificationOnKill': alarmSettings.warningNotificationOnKill
           ? 1
           : 0,
       'isActive': isActive ? 1 : 0,
     });
     return result;
-  }
-
-  void insertAlarmList(List<Map<String, dynamic>> listMapAlarms) async {
-    DateFormat dateTimeformat = DateFormat("dd.MM.yyyy HH:mm");
-    final Database db = await initializeDB();
-    for (var elements in listMapAlarms) {
-      await db.insert('alarms', {
-        'yearIndex': elements['yearIndex'],
-        'dayIndex': elements['dayIndex'],
-        'elementIndex': elements['elementIndex'],
-        'id': elements['alarmSettings'].id,
-        'dateTime': dateTimeformat.format(elements['alarmSettings'].dateTime),
-        'assetAudioPath': elements['alarmSettings'].assetAudioPath,
-        'loopAudio': elements['alarmSettings'].loopAudio ? 1 : 0,
-        'vibrate': elements['alarmSettings'].vibrate ? 1 : 0,
-        'volume': elements['alarmSettings'].volumeSettings.volume.toString(),
-        'fadeDuration': elements['alarmSettings'].volumeSettings.fadeDuration
-            .toString(),
-        'notificationTitle':
-            elements['alarmSettings'].notificationSettings.title,
-        'notificationBody': elements['alarmSettings'].notificationSettings.body,
-        'enableNotificationOnKill':
-            elements['alarmSettings'].warningNotificationOnKill ? 1 : 0,
-        'isActive': elements['isActive'],
-      });
-    }
   }
 
   Future<int> updateAlarmSettings(
@@ -395,20 +529,48 @@ class DatabaseHandlerAlarms {
       'alarms',
       {
         'id': alarmSettings.id,
+        'payload': alarmSettings.payload,
         'dateTime': dateTimeformat.format(alarmSettings.dateTime),
         'assetAudioPath': alarmSettings.assetAudioPath,
-        'loopAudio': alarmSettings.loopAudio,
-        'vibrate': alarmSettings.vibrate,
+        'loopAudio': alarmSettings.loopAudio ? 1 : 0,
+        'vibrate': alarmSettings.vibrate ? 1 : 0,
         'volume': alarmSettings.volumeSettings.volume.toString(),
-        'fadeDuration': '500',
         'notificationTitle': alarmSettings.notificationSettings.title,
         'notificationBody': alarmSettings.notificationSettings.body,
-        'enableNotificationOnKill': alarmSettings.warningNotificationOnKill,
+        'warningNotificationOnKill': alarmSettings.warningNotificationOnKill
+            ? 1
+            : 0,
       },
       where:
           'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
     );
     return result;
+  }
+
+  void insertAlarmList(List<Map<String, dynamic>> listMapAlarms) async {
+    DateFormat dateTimeformat = DateFormat("dd.MM.yyyy HH:mm");
+    final Database db = await initializeDB();
+    for (var elements in listMapAlarms) {
+      await db.insert('alarms', {
+        'yearIndex': elements['yearIndex'],
+        'dayIndex': elements['dayIndex'],
+        'elementIndex': elements['elementIndex'],
+        'uuid': elements['uuid'],
+        'id': elements['alarmSettings'].id,
+        'payload': elements['alarmSettings'].payload,
+        'dateTime': dateTimeformat.format(elements['alarmSettings'].dateTime),
+        'assetAudioPath': elements['alarmSettings'].assetAudioPath,
+        'loopAudio': elements['alarmSettings'].loopAudio ? 1 : 0,
+        'vibrate': elements['alarmSettings'].vibrate ? 1 : 0,
+        'volume': elements['alarmSettings'].volumeSettings.volume.toString(),
+        'notificationTitle':
+            elements['alarmSettings'].notificationSettings.title,
+        'notificationBody': elements['alarmSettings'].notificationSettings.body,
+        'warningNotificationOnKill':
+            elements['alarmSettings'].warningNotificationOnKill ? 1 : 0,
+        'isActive': elements['isActive'],
+      });
+    }
   }
 
   Future<int> updateAlarmIsActive(
@@ -427,6 +589,19 @@ class DatabaseHandlerAlarms {
     return result;
   }
 
+  Future<void> deleteAlarm(
+    int yearIndex,
+    int dayIndex,
+    int elementIndex,
+  ) async {
+    final Database db = await initializeDB();
+    await db.delete(
+      'alarms',
+      where:
+          'yearIndex = $yearIndex AND dayIndex = $dayIndex AND elementIndex = $elementIndex',
+    );
+  }
+
   Future<void> deleteAlarms(int yearIndex, int dayIndex) async {
     final Database db = await initializeDB();
     await db.delete(
@@ -435,30 +610,27 @@ class DatabaseHandlerAlarms {
     );
   }
 
-  Future<Iterable<List<Object?>>> retrieveAlarms() async {
+  Future<List<Map<String, dynamic>>> retrieveAlarms() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> queryResult = await db.query('alarms');
-    Iterable<List<Object?>> alarmList = queryResult.map(
-      (e) => e.values.toList(),
+    return await db.query(
+      'alarms',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
     );
-    return alarmList;
   }
 
   // NOTE: this code is for database adjustments
   Future<bool> updateYear() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> alarmResult = await db.query('alarms');
+    final List<Map<String, dynamic>> alarmResult = await db.query(
+      'alarms',
+      orderBy: 'yearIndex ASC, dayIndex ASC, elementIndex ASC',
+    );
 
     if (alarmResult.isNotEmpty) {
-      var existingYears = {};
-      for (var e in alarmResult) {
-        existingYears.putIfAbsent("${e['yearIndex']}", () => e);
-      }
-      List result = existingYears.keys.toList();
-      for (var year in result) {
+      for (var alarm in alarmResult) {
         await db.update('alarms', {
-          'yearIndex': 12 + int.parse(year),
-        }, where: 'yearIndex = $year');
+          'yearIndex': 12 + alarm['yearIndex'],
+        }, where: 'yearIndex = ${alarm['yearIndex']}');
       }
       return true;
     } else {
@@ -477,7 +649,70 @@ class DatabaseHandlerArrangements {
           "CREATE TABLE arrangements(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, arrangement TEXT NOT NULL)",
         );
       },
-      version: 1,
+      onUpgrade: (database, oldVersion, newVersion) async {
+        // old version: 1
+        if (oldVersion < 2) {
+          await database.transaction((txn) async {
+            await txn.execute(
+              """CREATE TABLE arrangements_new(yearIndex INTAGER NOT NULL, dayIndex INTAGER NOT NULL, arrangement TEXT NOT NULL)""",
+            );
+
+            List<Map<String, dynamic>> oldItems = await txn.query(
+              'arrangements',
+            );
+
+            for (var oldItem in oldItems) {
+              String strArrangement = oldItem['arrangement'];
+
+              String removedBrackets = strArrangement.substring(
+                1,
+                strArrangement.length - 1,
+              );
+              List<String> arrangementListStr = removedBrackets.split(',');
+              List<int> arrangementListInt = arrangementListStr
+                  .map((data) => int.parse(data))
+                  .toList();
+
+              int l = 0;
+              int m = 0;
+              int n = 0;
+              int o = 0;
+              List<Map<String, dynamic>> arrangementListMap = [];
+              for (int i = 0; i < arrangementListInt.length; i++) {
+                if (arrangementListInt[i] == 0) {
+                  arrangementListMap.add({'type': 'event', 'elementIndex': l});
+                  l++;
+                }
+                if (arrangementListInt[i] == 1) {
+                  arrangementListMap.add({'type': 'note', 'elementIndex': m});
+                  m++;
+                }
+                if (arrangementListInt[i] == 2) {
+                  arrangementListMap.add({'type': 'task', 'elementIndex': n});
+                  n++;
+                }
+                if (arrangementListInt[i] == 3) {
+                  arrangementListMap.add({'type': 'alarm', 'elementIndex': o});
+                  o++;
+                }
+              }
+
+              await txn.insert('arrangements_new', {
+                'yearIndex': oldItem['yearIndex'],
+                'dayIndex': oldItem['dayIndex'],
+                'arrangement': jsonEncode(arrangementListMap),
+              });
+            }
+
+            await txn.execute("DROP TABLE arrangements;");
+
+            await txn.execute(
+              "ALTER TABLE arrangements_new RENAME TO arrangements;",
+            );
+          });
+        }
+      },
+      version: 2,
     );
   }
 
@@ -517,34 +752,27 @@ class DatabaseHandlerArrangements {
     );
   }
 
-  Future<Iterable<List<Object?>>> retrieveArrangements() async {
+  Future<List<Map<String, dynamic>>> retrieveArrangements() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> queryResult = await db.query(
+    return await db.query(
       'arrangements',
+      orderBy: 'yearIndex ASC, dayIndex ASC',
     );
-    Iterable<List<Object?>> arrangementList = queryResult.map(
-      (e) => e.values.toList(),
-    );
-    return arrangementList;
   }
 
   // NOTE: this code is for database adjustments
   Future<bool> updateYear() async {
     final Database db = await initializeDB();
-    final List<Map<String, Object?>> arrangementResult = await db.query(
+    final List<Map<String, dynamic>> arrangementResult = await db.query(
       'arrangements',
+      orderBy: 'yearIndex ASC, dayIndex ASC',
     );
 
     if (arrangementResult.isNotEmpty) {
-      var existingYears = {};
-      for (var e in arrangementResult) {
-        existingYears.putIfAbsent("${e['yearIndex']}", () => e);
-      }
-      List result = existingYears.keys.toList();
-      for (var year in result) {
+      for (var arrangement in arrangementResult) {
         await db.update('arrangements', {
-          'yearIndex': 12 + int.parse(year),
-        }, where: 'yearIndex = $year');
+          'yearIndex': 12 + arrangement['yearIndex'],
+        }, where: 'yearIndex = ${arrangement['yearIndex']}');
       }
       return true;
     } else {

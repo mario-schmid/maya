@@ -121,7 +121,7 @@ class _DateSelectionState extends State<DateSelection> {
                           child: Center(
                             child: SizedBox(
                               width: size.width * 0.18,
-                              child: MayaImage().imageToneWhiteFlatCenter[i],
+                              child: MayaImage.imageToneWhiteFlatCenter[i],
                             ),
                           ),
                         ),
@@ -147,7 +147,7 @@ class _DateSelectionState extends State<DateSelection> {
                           child: Center(
                             child: SizedBox(
                               width: size.width * 0.18,
-                              child: MayaImage().imageToneWhiteFlatCenter[i],
+                              child: MayaImage.imageToneWhiteFlatCenter[i],
                             ),
                           ),
                         ),
@@ -195,7 +195,7 @@ class _DateSelectionState extends State<DateSelection> {
                         ),
                         child: Center(
                           child: Text(
-                            MayaList().strWinal[i],
+                            MayaList.strWinal[i],
                             style: TextStyle(
                               fontFamily: 'Robot',
                               color: Colors.white,

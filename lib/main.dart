@@ -5,7 +5,6 @@ import 'dart:math';
 
 import 'package:alarm/alarm.dart' as maya_alarm;
 import 'package:android_gesture_exclusion/android_gesture_exclusion.dart';
-import 'package:another_flutter_splash_screen/another_flutter_splash_screen.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +26,8 @@ import '../color_picker.dart';
 import '../data/maya_alarm.dart';
 import '../data/maya_day.dart';
 import '../data/maya_event.dart';
+import '../data/maya_location.dart';
+import '../data/maya_note.dart';
 import '../data/maya_task.dart';
 import '../database_handler.dart';
 import '../date_calculator.dart';
@@ -35,16 +36,13 @@ import '../helper/locale_string.dart';
 import '../helper/maya_image.dart';
 import '../helper/maya_list.dart';
 import '../helper/maya_style.dart';
-//import '../helper/release_notes.dart';
+import '../helper/release_note_dialog.dart';
 import '../helper/shared_prefs.dart';
-import '../maya_items.dart';
-
 import '../methods/get_delta_year.dart';
 import '../methods/get_kin_number.dart';
 import '../methods/get_nahual.dart';
 import '../methods/get_tone.dart';
 import '../methods/get_tone_nahual.dart';
-import '../providers/dayitems.dart';
 import '../providers/mayadata.dart';
 import '../random_character.dart';
 import '../relationship.dart';
@@ -52,8 +50,6 @@ import '../ring_screen.dart';
 import '../the_day.dart';
 import '../the_year.dart';
 import '../time_format.dart';
-
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   /* -------------------------------------------------------------------------- */
@@ -220,12 +216,12 @@ Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
 
   bool boolUpdateYear = await updateYear();
-  boolUpdateYear ? SharedPrefs().removeKey('adjustDatabase') : null;
+  boolUpdateYear ? SharedPrefs.removeKey('adjustDatabase') : null;
 
   PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
-  Color mainColor = Color(int.parse(await SharedPrefs().readMainColor()));
-  ImageProvider backgroundImage = await SharedPrefs().readBgFilePath();
+  Color mainColor = Color(int.parse(await SharedPrefs.readMainColor()));
+  ImageProvider backgroundImage = await SharedPrefs.readBgFilePath();
 
   binding.addPostFrameCallback((_) async {
     Element? context = binding.rootElement;
@@ -260,30 +256,16 @@ class MayaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (context) => MayaData()),
-        ChangeNotifierProvider(create: (context) => DayItems()),
-      ],
+      providers: [ChangeNotifierProvider(create: (context) => MayaData())],
       child: GetMaterialApp(
-        navigatorKey: navigatorKey,
         translations: LocaleString(),
         locale: const Locale('en', 'GB'),
         debugShowCheckedModeBanner: false,
         theme: ThemeData(fontFamily: 'Roboto'),
-        home: FlutterSplashScreen.fadeIn(
-          duration: Duration(milliseconds: 777),
-          animationDuration: Duration(milliseconds: 333),
-          backgroundColor: Colors.white,
-          childWidget: SizedBox(
-            height: 160,
-            width: 160,
-            child: Image.asset("assets/images/icons/sign.png"),
-          ),
-          nextScreen: Home(
-            packageInfo: packageInfo,
-            mainColor: mainColor,
-            backgroundImage: backgroundImage,
-          ),
+        home: Home(
+          packageInfo: packageInfo,
+          mainColor: mainColor,
+          backgroundImage: backgroundImage,
         ),
       ),
     );
@@ -306,6 +288,7 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> with TickerProviderStateMixin {
+  late Timer _timer;
   late PackageInfo packageInfo;
 
   late Color mainColor;
@@ -448,22 +431,22 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   DateTime now = DateTime.now();
 
-  final Future<Iterable<List<Object?>>> _eventList = DatabaseHandlerEvents()
+  final Future<List<Map<String, dynamic>>> _eventList = DatabaseHandlerEvents()
       .retrieveEvents();
-  final Future<Iterable<List<Object?>>> _noteList = DatabaseHandlerNotes()
+  final Future<List<Map<String, dynamic>>> _noteList = DatabaseHandlerNotes()
       .retrieveNotes();
-  final Future<Iterable<List<Object?>>> _taskList = DatabaseHandlerTasks()
+  final Future<List<Map<String, dynamic>>> _taskList = DatabaseHandlerTasks()
       .retrieveTasks();
-  final Future<Iterable<List<Object?>>> _alarmList = DatabaseHandlerAlarms()
+  final Future<List<Map<String, dynamic>>> _alarmList = DatabaseHandlerAlarms()
       .retrieveAlarms();
-  final Future<Iterable<List<Object?>>> _arrangementList =
+  final Future<List<Map<String, dynamic>>> _arrangementList =
       DatabaseHandlerArrangements().retrieveArrangements();
 
-  List<List<dynamic>> eventList = [];
-  List<List<dynamic>> noteList = [];
-  List<List<dynamic>> taskList = [];
-  List<List<dynamic>> alarmList = [];
-  List<List<dynamic>> arrangementList = [];
+  List<Map<String, dynamic>> eventList = [];
+  List<Map<String, dynamic>> noteList = [];
+  List<Map<String, dynamic>> taskList = [];
+  List<Map<String, dynamic>> alarmList = [];
+  List<Map<String, dynamic>> arrangementList = [];
 
   late DateTime startDate;
   String currTime = '';
@@ -546,46 +529,24 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     mainColor = widget.mainColor;
     backgroundImage = widget.backgroundImage;
 
-    /*WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (await SharedPrefs().versionChanged(packageInfo.version)) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // TODO: save version! delete this line if startup release dialog is enabled.
+      await SharedPrefs.versionChanged(packageInfo.version);
+      // TODO: add startup release dialog in future releases!
+      /*if (await SharedPrefs.versionChanged(packageInfo.version)) {
         if (!mounted) return;
         Size size = MediaQuery.of(context).size;
         await showDialog(
           context: context,
           builder: (BuildContext context) => Center(
-            child: AlertDialog(
-              insetPadding: const EdgeInsets.all(0),
-              contentPadding: const EdgeInsets.all(0),
-              actionsPadding: const EdgeInsets.all(0),
-              actionsAlignment: MainAxisAlignment.center,
-              content: IntrinsicHeight(
-                child: Container(
-                  width: MediaQuery.of(context).size.width * 0.8,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      colorFilter: ColorFilter.mode(
-                        mainColor,
-                        BlendMode.modulate,
-                      ),
-                      image: AssetImage('assets/images/bg_pattern_one.jpg'),
-                      fit: BoxFit.cover,
-                    ),
-                    border: Border.all(color: Colors.white, width: 1),
-                    borderRadius: BorderRadius.circular(10),
-                    shape: BoxShape.rectangle,
-                  ),
-                  child: ReleaseNote().note(size, packageInfo.version),
-                ),
-              ),
-            ),
+            child: releaseNoteDialog(size, mainColor, packageInfo.version),
           ),
         );
-      }
-    });*/
+      }*/
+    });
 
     // Clock
-    Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       final DateTime nowClock = DateTime.now();
       setState(() {
         currTime = TimeFormat().getTimeFormat.format(nowClock);
@@ -620,6 +581,13 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     super.initState();
   }
 
+  @override
+  void dispose() {
+    // TODO: check if necessary!
+    _timer.cancel();
+    super.dispose();
+  }
+
   /*                                                                          */
   /* initState - END                                                          */
   /* ------------------------------------------------------------------------ */
@@ -627,7 +595,13 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /* loadData                                                                 */
   /*                                                                          */
   void loadData() async {
-    final results = await Future.wait([
+    final [
+      eventList,
+      noteList,
+      taskList,
+      alarmList,
+      arrangementList,
+    ] = await Future.wait([
       _eventList,
       _noteList,
       _taskList,
@@ -635,179 +609,88 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       _arrangementList,
     ]);
 
-    eventList = results[0].toList();
-    noteList = results[1].toList();
-    taskList = results[2].toList();
-    alarmList = results[3].toList();
-    arrangementList = results[4].toList();
+    final data = MayaData();
 
     for (var event in eventList) {
-      if (!MayaData().mayaData.containsKey(event[0])) {
-        MayaData().mayaData[event[0]] = <int, Day>{};
-        MayaData().mayaData[event[0]]![event[1]] = Day();
-      } else if (!MayaData().mayaData[event[0]]!.containsKey(event[1])) {
-        MayaData().mayaData[event[0]]![event[1]] = Day();
-      }
+      data.mayaData[event['yearIndex']] ??= <int, Day>{};
+      final dayData = data.mayaData[event['yearIndex']]![event['dayIndex']] ??=
+          Day();
 
-      MayaData().mayaData[event[0]]![event[1]]!.eventList.add(
-        Event([event[3], event[4], event[5], event[6]]),
+      dayData.eventList.add(
+        Event(
+          event['uuid'],
+          event['begin'],
+          event['end'],
+          event['title'],
+          event['description'],
+        ),
       );
     }
     for (var note in noteList) {
-      if (!MayaData().mayaData.containsKey(note[0])) {
-        MayaData().mayaData[note[0]] = <int, Day>{};
-        MayaData().mayaData[note[0]]![note[1]] = Day();
-      } else if (!MayaData().mayaData[note[0]]!.containsKey(note[1])) {
-        MayaData().mayaData[note[0]]![note[1]] = Day();
-      }
+      data.mayaData[note['yearIndex']] ??= <int, Day>{};
+      final dayData = data.mayaData[note['yearIndex']]![note['dayIndex']] ??=
+          Day();
 
-      MayaData().mayaData[note[0]]![note[1]]!.noteList.add(note[3]);
+      dayData.noteList.add(Note(note['uuid'], note['entry']));
     }
     for (var task in taskList) {
-      if (!MayaData().mayaData.containsKey(task[0])) {
-        MayaData().mayaData[task[0]] = <int, Day>{};
-        MayaData().mayaData[task[0]]![task[1]] = Day();
-      } else if (!MayaData().mayaData[task[0]]!.containsKey(task[1])) {
-        MayaData().mayaData[task[0]]![task[1]] = Day();
-      }
+      data.mayaData[task['yearIndex']] ??= <int, Day>{};
+      final dayData = data.mayaData[task['yearIndex']]![task['dayIndex']] ??=
+          Day();
 
-      MayaData().mayaData[task[0]]![task[1]]!.taskList.add(
-        Task(task[3], task[4] == 0 ? false : true),
+      dayData.taskList.add(
+        Task(
+          task['uuid'],
+          task['description'],
+          task['isChecked'] == 0 ? false : true,
+        ),
       );
     }
     for (var alarm in alarmList) {
-      if (!MayaData().mayaData.containsKey(alarm[0])) {
-        MayaData().mayaData[alarm[0]] = <int, Day>{};
-        MayaData().mayaData[alarm[0]]![alarm[1]] = Day();
-      } else if (!MayaData().mayaData[alarm[0]]!.containsKey(alarm[1])) {
-        MayaData().mayaData[alarm[0]]![alarm[1]] = Day();
-      }
+      data.mayaData[alarm['yearIndex']] ??= <int, Day>{};
+      final dayData = data.mayaData[alarm['yearIndex']]![alarm['dayIndex']] ??=
+          Day();
 
-      MayaData().mayaData[alarm[0]]![alarm[1]]!.alarmList.add(
+      dayData.alarmList.add(
         MayaAlarm(
+          alarm['uuid'],
           maya_alarm.AlarmSettings(
-            id: alarm[3],
-            dateTime: dateTimeformat.parse(alarm[4]),
-            assetAudioPath: alarm[5],
-            loopAudio: alarm[6] == 0 ? false : true,
-            vibrate: alarm[7] == 0 ? false : true,
+            id: alarm['id'],
+            payload: alarm['payload'],
+            dateTime: dateTimeformat.parse(alarm['dateTime']),
+            assetAudioPath: alarm['assetAudioPath'],
+            loopAudio: alarm['loopAudio'] == 0 ? false : true,
+            vibrate: alarm['vibrate'] == 0 ? false : true,
             volumeSettings: maya_alarm.VolumeSettings.fade(
-              volume: alarm[8],
+              volume: alarm['volume'],
               fadeDuration: Duration(milliseconds: 500),
             ),
             notificationSettings: maya_alarm.NotificationSettings(
-              title: alarm[10],
-              body: alarm[11],
+              title: alarm['notificationTitle'],
+              body: alarm['notificationBody'],
               stopButton: 'Stop',
               icon: 'ic_stat_sign',
               iconColor: Color(0xff000000),
             ),
-            warningNotificationOnKill: alarm[12] == 0 ? false : true,
+            warningNotificationOnKill: alarm['warningNotificationOnKill'] == 0
+                ? false
+                : true,
           ),
-          alarm[13] == 0 ? false : true,
+          alarm['isActive'] == 0 ? false : true,
         ),
       );
     }
     for (var arrangement in arrangementList) {
-      int l = 0;
-      int m = 0;
-      int n = 0;
-      int o = 0;
-      String removedBrackets = arrangement[2].substring(
-        1,
-        arrangement[2].length - 1,
-      );
-      List<String> strArrangements = removedBrackets.split(',');
-      List<int> arrangements = strArrangements
-          .map((data) => int.parse(data))
-          .toList();
-      for (int j = 0; j < arrangements.length; j++) {
-        if (!DayItems().dayItems.containsKey(arrangement[0])) {
-          DayItems().dayItems[arrangement[0]] = <int, List<Dismissible>>{};
-          DayItems().dayItems[arrangement[0]]![arrangement[1]] =
-              <Dismissible>[];
-        } else if (!DayItems().dayItems[arrangement[0]]!.containsKey(
-          arrangement[1],
-        )) {
-          DayItems().dayItems[arrangement[0]]![arrangement[1]] =
-              <Dismissible>[];
-        }
+      data.mayaData[arrangement['yearIndex']] ??= <int, Day>{};
+      final dayData =
+          data.mayaData[arrangement['yearIndex']]![arrangement['dayIndex']] ??=
+              Day();
 
-        if (arrangements[j] == 0) {
-          DayItems().dayItems[arrangement[0]]![arrangement[1]]!.add(
-            MayaItems(
-              mainColor: mainColor,
-              yearIndex: arrangement[0],
-              dayIndex: arrangement[1],
-              newListItem: false,
-              index: l,
-            ).event(
-              eventList[l][3],
-              eventList[l][4],
-              eventList[l][5],
-              eventList[l][6],
-            ),
-          );
-          l++;
-        }
-        if (arrangements[j] == 1) {
-          DayItems().dayItems[arrangement[0]]![arrangement[1]]!.add(
-            MayaItems(
-              mainColor: mainColor,
-              yearIndex: arrangement[0],
-              dayIndex: arrangement[1],
-              newListItem: false,
-              index: m,
-            ).note(noteList[m][3]),
-          );
-          m++;
-        }
-        if (arrangements[j] == 2) {
-          DayItems().dayItems[arrangement[0]]![arrangement[1]]!.add(
-            MayaItems(
-              mainColor: mainColor,
-              yearIndex: arrangement[0],
-              dayIndex: arrangement[1],
-              newListItem: false,
-              index: n,
-            ).task(taskList[n][3], taskList[n][4] == 0 ? false : true),
-          );
-          n++;
-        }
-        if (arrangements[j] == 3) {
-          DayItems().dayItems[arrangement[0]]![arrangement[1]]!.add(
-            MayaItems(
-              mainColor: mainColor,
-              yearIndex: arrangement[0],
-              dayIndex: arrangement[1],
-              newListItem: false,
-              index: o,
-            ).alarm(
-              maya_alarm.AlarmSettings(
-                id: alarmList[o][3],
-                dateTime: dateTimeformat.parse(alarmList[o][4]),
-                assetAudioPath: alarmList[o][5],
-                loopAudio: alarmList[o][6] == 0 ? false : true,
-                vibrate: alarmList[o][7] == 0 ? false : true,
-                volumeSettings: maya_alarm.VolumeSettings.fade(
-                  volume: alarmList[o][8],
-                  fadeDuration: Duration(milliseconds: 500),
-                ),
-                notificationSettings: maya_alarm.NotificationSettings(
-                  title: alarmList[o][10],
-                  body: alarmList[o][11],
-                  stopButton: 'Stop',
-                  icon: 'ic_stat_sign',
-                  iconColor: Color(0xff000000),
-                ),
-                warningNotificationOnKill: alarmList[o][12] == 0 ? false : true,
-              ),
-              alarmList[o][13] == 0 ? false : true,
-            ),
-          );
-          o++;
-        }
-      }
+      final List<dynamic> decodedJson = json.decode(arrangement['arrangement']);
+
+      dayData.arrangement = decodedJson.map((jsonMap) {
+        return Location.fromMap(jsonMap);
+      }).toList();
     }
   }
 
@@ -824,7 +707,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   bool isCheckedSpain = false;
 
   void loadLanguage() async {
-    String strLanguage = await SharedPrefs().readLanguage();
+    String strLanguage = await SharedPrefs.readLanguage();
     List<String> listLanguage = strLanguage.split('_');
 
     switch (strLanguage) {
@@ -865,7 +748,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /*                                                                          */
   void loadTimeFormat() async {
     TimeFormat().setTimeFormat = DateFormat(
-      (await SharedPrefs().readTimeFormat()),
+      (await SharedPrefs.readTimeFormat()),
     );
     switch (TimeFormat().getTimeFormat.pattern) {
       case 'h:mm a':
@@ -900,7 +783,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   Future<void> navigateToRingScreen(
     maya_alarm.AlarmSettings alarmSettings,
   ) async {
-    String alarmSnoozeIndex = await SharedPrefs().readAlarmSnoozeIndex();
+    String alarmSnoozeIndex = await SharedPrefs.readAlarmSnoozeIndex();
 
     if (!mounted) return;
     await Navigator.push(
@@ -937,14 +820,14 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       dTrecenaAngle = 0.0;
       iTrecena = 1;
 
-      currTrecenaMask = MayaImage().trecenaMask[trecenaColor];
+      currTrecenaMask = MayaImage.trecenaMask[trecenaColor];
 
       sTone = tone;
       sNahual = nahual;
       nAngle = 0;
 
       strTextToneNahual =
-          '${MayaList().strTone[tone]}\n${MayaList().strNahual[nahual]}';
+          '${MayaList.strTone[tone]}\n${MayaList.strNahual[nahual]}';
 
       sBaktun = baktun;
       sKatun = katun;
@@ -977,22 +860,15 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   /* indicator                                                               */
   /*                                                                          */
   bool indicator(int i, Map<int, Map<int, Day>> mayaData) {
-    int cYear = (currYear + (xDayTotal + i) / 365).floor();
-    int cDay = (xDayTotal + i) % 365;
+    final int cYear = (currYear + (xDayTotal + i) / 365).floor();
+    final int cDay = (xDayTotal + i) % 365;
     if (mayaData.containsKey(cYear)) {
       if (mayaData[cYear]!.containsKey(cDay)) {
-        if (mayaData[cYear]![cDay]!.eventList.any(
-              (element) => element.event != null,
-            ) ||
-            mayaData[cYear]![cDay]!.noteList.any(
-              (element) => element != null,
-            ) ||
-            mayaData[cYear]![cDay]!.taskList.any(
-              (element) => element.isChecked == false,
-            ) ||
-            mayaData[cYear]![cDay]!.alarmList.any(
-              (element) => element.isActive == true,
-            )) {
+        final Day dayData = mayaData[cYear]![cDay]!;
+        if (dayData.eventList.isNotEmpty ||
+            dayData.noteList.isNotEmpty ||
+            dayData.taskList.any((element) => element.isChecked == false) ||
+            dayData.alarmList.any((element) => element.isActive == true)) {
           return true;
         } else {
           return false;
@@ -1026,7 +902,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       child: Center(
         child: SizedBox(
           width: sizeNumbers.width,
-          child: MayaImage().imageToneWhiteFlatBottom[value],
+          child: MayaImage.imageToneWhiteFlatBottom[value],
         ),
       ),
     );
@@ -1095,7 +971,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     isCheckedSpain = !newValue;
                   });
                   updateLanguage(const Locale('en', 'GB'));
-                  SharedPrefs().saveLanguage('en_GB');
+                  SharedPrefs.saveLanguage('en_GB');
                 },
               ),
             ),
@@ -1125,7 +1001,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     isCheckedSpain = !newValue;
                   });
                   updateLanguage(const Locale('de', 'DE'));
-                  SharedPrefs().saveLanguage('de_DE');
+                  SharedPrefs.saveLanguage('de_DE');
                 },
               ),
             ),
@@ -1155,7 +1031,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     isCheckedSpain = !newValue;
                   });
                   updateLanguage(const Locale('fr', 'FR'));
-                  SharedPrefs().saveLanguage('fr_FR');
+                  SharedPrefs.saveLanguage('fr_FR');
                 },
               ),
             ),
@@ -1185,7 +1061,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     isCheckedFrance = !newValue;
                   });
                   updateLanguage(const Locale('es', 'ES'));
-                  SharedPrefs().saveLanguage('es_ES');
+                  SharedPrefs.saveLanguage('es_ES');
                 },
               ),
             ),
@@ -1209,12 +1085,12 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       isSelected[1] = false;
                       isSelected[0] = true;
                       TimeFormat().setTimeFormat = DateFormat('h:mm a');
-                      SharedPrefs().saveTimeFormat('h:mm a');
+                      SharedPrefs.saveTimeFormat('h:mm a');
                     } else {
                       isSelected[0] = false;
                       isSelected[1] = true;
                       TimeFormat().setTimeFormat = DateFormat('HH:mm:ss');
-                      SharedPrefs().saveTimeFormat('HH:mm:ss');
+                      SharedPrefs.saveTimeFormat('HH:mm:ss');
                     }
                   });
                 },
@@ -1255,7 +1131,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     },
                     onLongPress: () async {
                       mainColor = const Color(0xff8800ff);
-                      SharedPrefs().deleteMainColor();
+                      SharedPrefs.deleteMainColor();
                     },
                     style: MayaStyle().settingsButtonStyleCarrot(
                       size,
@@ -1281,7 +1157,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                           );
                       if (result != null) {
                         bgFilePath = result.files.first.path!;
-                        SharedPrefs().saveBgFilePath(bgFilePath);
+                        SharedPrefs.saveBgFilePath(bgFilePath);
                         backgroundImage = FileImage(File(bgFilePath));
                       }
                     },
@@ -1289,7 +1165,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                       backgroundImage = const AssetImage(
                         'assets/images/leaves.jpg',
                       );
-                      SharedPrefs().deleteBgImagePath();
+                      SharedPrefs.deleteBgImagePath();
                     },
                     style: MayaStyle().settingsButtonStyleCarrot(
                       size,
@@ -1313,14 +1189,14 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   width: size.width * 0.2,
                   child: ElevatedButton(
                     onPressed: () async {
-                      final String customAlarmSoundPath = (await SharedPrefs()
-                          .readCustomAlarmSoundPath());
-                      final String alarmSoundIndex = (await SharedPrefs()
-                          .readAlarmSoundIndex());
-                      final String globalAlarmSoundVolume = (await SharedPrefs()
-                          .readGlobalAlarmSoundVolume());
-                      final String alarmSnoozeIndex = (await SharedPrefs()
-                          .readAlarmSnoozeIndex());
+                      final String customAlarmSoundPath =
+                          (await SharedPrefs.readCustomAlarmSoundPath());
+                      final String alarmSoundIndex =
+                          (await SharedPrefs.readAlarmSoundIndex());
+                      final String globalAlarmSoundVolume =
+                          (await SharedPrefs.readGlobalAlarmSoundVolume());
+                      final String alarmSnoozeIndex =
+                          (await SharedPrefs.readAlarmSnoozeIndex());
 
                       if (!context.mounted) return;
                       Navigator.push(
@@ -1618,9 +1494,18 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                   fontSize: size.width * 0.036,
                 ),
               ),
-              onTap: () => _launchUrl(
-                'https://gitlab.com/morgenfrost/maya/-/releases/v${packageInfo.version}',
-              ),
+              onTap: () async {
+                await showDialog(
+                  context: context,
+                  builder: (BuildContext context) => Center(
+                    child: ReleaseNoteDialog().alertDialog(
+                      size,
+                      mainColor,
+                      packageInfo.version,
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -2307,13 +2192,13 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       diffAngle = initialValueTrecenamask % 13;
       trecenaOffsetAngle = 18 * initialValueTrecenamask / 180 * pi;
 
-      currTrecenaMask = MayaImage().trecenaMask[trecenaColor];
+      currTrecenaMask = MayaImage.trecenaMask[trecenaColor];
 
       angleTime =
           (now.hour * 3600 + now.minute * 60 + now.second) / 864000 * pi;
 
       strTextToneNahual =
-          '${MayaList().strTone[tone]}\n${MayaList().strNahual[nahual]}';
+          '${MayaList.strTone[tone]}\n${MayaList.strNahual[nahual]}';
     }
     if (seasons.isNotEmpty) {
       DateTime nowSeasons = now.add(
@@ -2434,7 +2319,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     }
 
     strTextToneNahual =
-        '${MayaList().strTone[sTone]}\n${MayaList().strNahual[sNahual]}';
+        '${MayaList.strTone[sTone]}\n${MayaList.strNahual[sNahual]}';
 
     DateTime dateTimeMoon = now.add(
       Duration(minutes: (finalAngle * 14400 / pi).toInt()),
@@ -2570,7 +2455,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                           child: SizedBox(
                                             width: sizeImageToneWhiteFlatCenter
                                                 .width,
-                                            child: MayaImage()
+                                            child: MayaImage
                                                 .imageToneWhiteFlatCenter[j],
                                           ),
                                         ),
@@ -2593,7 +2478,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                               width: sizeBoxTextWinal.width,
                                               child: Center(
                                                 child: Text(
-                                                  MayaList().strWinal[i],
+                                                  MayaList.strWinal[i],
                                                   style: textStyleStrWinal,
                                                 ),
                                               ),
@@ -2642,7 +2527,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                           width:
                                               sizeImageToneWhiteFlatCenterWayeb
                                                   .width,
-                                          child: MayaImage()
+                                          child: MayaImage
                                               .imageToneWhiteFlatCenter[i],
                                         ),
                                       ),
@@ -2657,7 +2542,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                       child: SizedBox(
                                         width: sizeImageToneWhiteFlatCenterWayeb
                                             .width,
-                                        child: MayaImage()
+                                        child: MayaImage
                                             .imageToneWhiteFlatCenter[0],
                                       ),
                                     ),
@@ -2680,7 +2565,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                             width: sizeBoxTextWinalWayeb.width,
                                             child: Center(
                                               child: Text(
-                                                MayaList().strWinal[18],
+                                                MayaList.strWinal[18],
                                                 style: textStyleStrWinal,
                                               ),
                                             ),
@@ -2701,7 +2586,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                           width: sizeBoxTextWinalWayeb.width,
                                           child: Center(
                                             child: Text(
-                                              MayaList().strWinal[0],
+                                              MayaList.strWinal[0],
                                               style: textStyleStrWinal,
                                             ),
                                           ),
@@ -2888,7 +2773,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                               }
 
                               strTextToneNahual =
-                                  '${MayaList().strTone[sTone]}\n${MayaList().strNahual[sNahual]}';
+                                  '${MayaList.strTone[sTone]}\n${MayaList.strNahual[sNahual]}';
 
                               sKin++;
                               if (sKin > 19) {
@@ -2924,7 +2809,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                               }
 
                               strTextToneNahual =
-                                  '${MayaList().strTone[sTone]}\n${MayaList().strNahual[sNahual]}';
+                                  '${MayaList.strTone[sTone]}\n${MayaList.strNahual[sNahual]}';
 
                               sKin--;
                               if (sKin < 0) {
@@ -2958,7 +2843,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                     144.0 * nTrecenaAngle / 180 * pi;
                               }
                               currTrecenaMask =
-                                  MayaImage().trecenaMask[nTrecenaColor];
+                                  MayaImage.trecenaMask[nTrecenaColor];
                               iTrecena++;
                             }
                             if ((finalAngle + angleTime) * 180 / pi <
@@ -2973,7 +2858,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                     144.0 * nTrecenaAngle / 180 * pi;
                               }
                               currTrecenaMask =
-                                  MayaImage().trecenaMask[nTrecenaColor];
+                                  MayaImage.trecenaMask[nTrecenaColor];
                               iTrecena--;
                             }
                           });
@@ -2997,7 +2882,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                     child: SizedBox(
                                       height: sizeSignNahual.height,
                                       width: sizeSignNahual.width,
-                                      child: MayaImage().signNahual[i],
+                                      child: MayaImage.signNahual[i],
                                     ),
                                   ),
                                 ),
@@ -3056,8 +2941,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                                   child: SizedBox(
                                     height: sizeSignTone.height,
                                     width: sizeSignTone.width,
-                                    child:
-                                        MayaImage().imageToneWhiteVertical[i],
+                                    child: MayaImage.imageToneWhiteVertical[i],
                                   ),
                                 ),
                               ),
@@ -3081,6 +2965,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                     crossAxisSpacing: crossAxisSpacingBoxSolsticesEquinoxes,
                     crossAxisCount: 3,
                     children: <Widget>[
+                      // TODO: check what the 'SizedBox'es are for!
                       SizedBox(),
                       SvgPicture.asset("assets/vector/winter_icon.svg"),
                       SizedBox(),
@@ -3591,7 +3476,7 @@ Future<void> _launchGitLab() async {
 
 // NOTE: this code is for database adjustments
 Future<bool> updateYear() async {
-  bool adjustDatabase = await SharedPrefs().readAdjustDatabase() == 'true'
+  bool adjustDatabase = await SharedPrefs.readAdjustDatabase() == 'true'
       ? true
       : false;
   if (adjustDatabase) {
@@ -3601,10 +3486,10 @@ Future<bool> updateYear() async {
     bool flagAlarms = await DatabaseHandlerAlarms().updateYear();
     bool flagArrangement = await DatabaseHandlerArrangements().updateYear();
     if (flagEvents || flagNotes || flagTasks || flagAlarms || flagArrangement) {
-      SharedPrefs().saveAdjustDatabase(false.toString());
+      SharedPrefs.saveAdjustDatabase(false.toString());
       return true;
     } else {
-      SharedPrefs().saveAdjustDatabase(false.toString());
+      SharedPrefs.saveAdjustDatabase(false.toString());
       return false;
     }
   } else {

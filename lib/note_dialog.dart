@@ -1,24 +1,31 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
+import '../data/maya_day.dart';
+import '../data/maya_location.dart';
+import '../database_handler.dart';
 import '../helper/maya_style.dart';
-import '../maya_items.dart';
-import '../providers/dayitems.dart';
+import '../providers/mayadata.dart';
 
 class NoteDialog extends StatefulWidget {
   final Color mainColor;
   final int yearIndex;
   final int dayIndex;
-  final String? note;
-  final bool flagCreateChange;
+  final int? elementIndex;
+  final String entry;
+  final bool create;
   const NoteDialog({
     super.key,
     required this.mainColor,
     required this.yearIndex,
     required this.dayIndex,
-    required this.note,
-    required this.flagCreateChange,
+    required this.elementIndex,
+    required this.entry,
+    required this.create,
   });
 
   @override
@@ -28,7 +35,7 @@ class NoteDialog extends StatefulWidget {
 class _NoteDialogState extends State<NoteDialog> {
   @override
   void initState() {
-    _noteController.text = widget.note!;
+    _noteController.text = widget.entry;
 
     super.initState();
   }
@@ -126,17 +133,10 @@ class _NoteDialogState extends State<NoteDialog> {
                               width: size.width * 0.3,
                               child: ElevatedButton(
                                 onPressed: () {
-                                  if (widget.flagCreateChange) {
-                                    Navigator.of(
-                                      context,
-                                      rootNavigator: true,
-                                    ).pop();
-                                  } else {
-                                    Navigator.of(
-                                      context,
-                                      rootNavigator: true,
-                                    ).pop([false]);
-                                  }
+                                  Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).pop();
                                 },
                                 style: MayaStyle().transparentButtonStyle(
                                   Colors.green[400],
@@ -152,26 +152,96 @@ class _NoteDialogState extends State<NoteDialog> {
                               width: size.width * 0.3,
                               child: ElevatedButton(
                                 onPressed: () {
-                                  if (widget.flagCreateChange) {
+                                  if (widget.create) {
+                                    final String uuid = Uuid().v1();
+                                    final MayaData data = MayaData();
+
+                                    data.mayaData[widget.yearIndex] ??=
+                                        <int, Day>{};
+
+                                    final Day dayData;
+                                    if (data.mayaData[widget.yearIndex]![widget
+                                            .dayIndex] ==
+                                        null) {
+                                      data.mayaData[widget.yearIndex]![widget
+                                              .dayIndex] =
+                                          Day();
+                                      dayData =
+                                          data.mayaData[widget
+                                              .yearIndex]![widget.dayIndex]!;
+                                      DatabaseHandlerArrangements()
+                                          .insertArrangement(
+                                            widget.yearIndex,
+                                            widget.dayIndex,
+                                            '',
+                                          );
+                                    } else {
+                                      dayData =
+                                          data.mayaData[widget
+                                              .yearIndex]![widget.dayIndex]!;
+                                    }
+
+                                    final int eIndex = dayData.noteList.length;
+
+                                    dayData.arrangement.add(
+                                      Location('note', eIndex),
+                                    );
+
+                                    List<Map<String, dynamic>> arrangementMaps =
+                                        dayData.arrangement
+                                            .map(
+                                              (arrangement) =>
+                                                  arrangement.toJson(),
+                                            )
+                                            .toList();
+
+                                    DatabaseHandlerArrangements()
+                                        .updateArrangement(
+                                          widget.yearIndex,
+                                          widget.dayIndex,
+                                          jsonEncode(arrangementMaps),
+                                        );
+
+                                    Provider.of<MayaData>(
+                                      context,
+                                      listen: false,
+                                    ).addNote(
+                                      widget.yearIndex,
+                                      widget.dayIndex,
+                                      uuid,
+                                      _noteController.text,
+                                    );
+
+                                    DatabaseHandlerNotes().insertNote(
+                                      widget.yearIndex,
+                                      widget.dayIndex,
+                                      eIndex,
+                                      uuid,
+                                      _noteController.text,
+                                    );
+
                                     Navigator.of(
                                       context,
                                       rootNavigator: true,
                                     ).pop();
-                                    Provider.of<DayItems>(
+                                  } else {
+                                    Provider.of<MayaData>(
                                       context,
                                       listen: false,
-                                    ).add(
+                                    ).updateNote(
                                       widget.yearIndex,
                                       widget.dayIndex,
-                                      MayaItems(
-                                        mainColor: widget.mainColor,
-                                        yearIndex: widget.yearIndex,
-                                        dayIndex: widget.dayIndex,
-                                        newListItem: true,
-                                        index: 0,
-                                      ).note(_noteController.text),
+                                      widget.elementIndex!,
+                                      _noteController.text,
                                     );
-                                  } else {
+
+                                    DatabaseHandlerNotes().updateNote(
+                                      widget.yearIndex,
+                                      widget.dayIndex,
+                                      widget.elementIndex!,
+                                      _noteController.text,
+                                    );
+
                                     Navigator.of(
                                       context,
                                       rootNavigator: true,

@@ -6,11 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../helper/maya_image.dart';
+import '../listview_builder.dart';
 import '../maya_cross_container.dart';
 import '../methods/get_haab_date.dart';
 import '../methods/get_kin_number.dart';
-import '../methods/update_list.dart';
-import '../providers/dayitems.dart';
+import '../providers/mayadata.dart';
 import '../selection_dialog.dart';
 
 class TheDay extends StatefulWidget {
@@ -213,7 +213,7 @@ class _TheDayState extends State<TheDay> {
                                           height: 37,
                                           width: 80,
                                           child:
-                                              MayaImage()
+                                              MayaImage
                                                   .imageToneWhiteCurvedBottom[(widget
                                                           .chosenTone +
                                                       dDays) %
@@ -224,7 +224,7 @@ class _TheDayState extends State<TheDay> {
                                         height: 93.333,
                                         width: 100,
                                         child:
-                                            MayaImage().signNahual[(widget
+                                            MayaImage.signNahual[(widget
                                                         .chosenNahual +
                                                     dDays) %
                                                 20],
@@ -245,7 +245,7 @@ class _TheDayState extends State<TheDay> {
                                           height: 58,
                                           width: 58,
                                           child:
-                                              MayaImage()
+                                              MayaImage
                                                   .signNahual[(((chosenKinIndex +
                                                               dDays) ~/
                                                           13) %
@@ -276,14 +276,14 @@ class _TheDayState extends State<TheDay> {
                                               SizedBox(
                                                 width: 42,
                                                 child:
-                                                    MayaImage()
+                                                    MayaImage
                                                         .imageToneWhiteCurved[(widget
                                                                 .beginTone +
                                                             dYear * 365) %
                                                         13],
                                               ),
                                               const SizedBox(height: 2),
-                                              MayaImage().signNahual[(widget
+                                              MayaImage.signNahual[(widget
                                                           .beginNahual +
                                                       dYear * 365) %
                                                   20],
@@ -393,16 +393,16 @@ class _TheDayState extends State<TheDay> {
                             indent: 0,
                             endIndent: 0,
                           ),
-                          Consumer<DayItems>(
+                          Consumer<MayaData>(
                             builder: (context, data, child) {
-                              int cYear =
+                              final int cYear =
                                   (widget.chosenYear * 365 +
                                       widget.chosenDay +
                                       dDays) ~/
                                   365;
-                              int cDay = (widget.chosenDay + dDays) % 365;
-                              if (data.dayItems.containsKey(cYear)) {
-                                if (data.dayItems[cYear]!.containsKey(cDay)) {
+                              final int cDay = (widget.chosenDay + dDays) % 365;
+                              if (data.mayaData.containsKey(cYear)) {
+                                if (data.mayaData[cYear]!.containsKey(cDay)) {
                                   return SizedBox(
                                     height:
                                         size.height -
@@ -411,28 +411,23 @@ class _TheDayState extends State<TheDay> {
                                         navigationBarHeight -
                                         25 -
                                         1,
-                                    child: ReorderableListView(
-                                      shrinkWrap: true,
-                                      children: data.dayItems[cYear]![cDay]!,
-                                      onReorder: (int oldIndex, int newIndex) {
-                                        setState(() {
-                                          updateList(
-                                            oldIndex,
-                                            newIndex,
-                                            cYear,
-                                            cDay,
-                                          );
-                                        });
-                                      },
+                                    child: listViewBuilder(
+                                      EdgeInsets.only(
+                                        bottom: size.width * 0.182,
+                                      ),
+                                      ClampingScrollPhysics(),
+                                      size,
+                                      widget.mainColor,
+                                      cYear,
+                                      cDay,
+                                      data,
                                     ),
                                   );
                                 } else {
-                                  //TODO: maybe change
-                                  return const SizedBox();
+                                  return const SizedBox.shrink();
                                 }
                               } else {
-                                //TODO: maybe change
-                                return const SizedBox();
+                                return const SizedBox.shrink();
                               }
                             },
                           ),

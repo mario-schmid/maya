@@ -90,8 +90,7 @@ class _CholqijState extends State<Cholqij> {
                                     crossAxisCount: 1,
                                   ),
                               itemBuilder: (context, index) {
-                                return MayaImage().signNahual[(index + 10) %
-                                    20];
+                                return MayaImage.signNahual[(index + 10) % 20];
                               },
                             ),
                           ),
@@ -133,8 +132,7 @@ class _CholqijState extends State<Cholqij> {
                                     crossAxisCount: 1,
                                   ),
                               itemBuilder: (context, index) {
-                                return MayaImage().signNahual[(index + 10) %
-                                    20];
+                                return MayaImage.signNahual[(index + 10) % 20];
                               },
                             ),
                           ),

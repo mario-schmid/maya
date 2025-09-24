@@ -96,7 +96,7 @@ class _RelationshipState extends State<Relationship> {
                                     child: SizedBox(
                                       height: size.width * 0.17,
                                       child:
-                                          MayaImage().imageToneWhiteVertical[i],
+                                          MayaImage.imageToneWhiteVertical[i],
                                     ),
                                   ),
                                 ),
@@ -138,7 +138,7 @@ class _RelationshipState extends State<Relationship> {
                                     child: SizedBox(
                                       width: size.width * 0.2,
                                       child:
-                                          MayaImage().signNahual[(i + 10) % 20],
+                                          MayaImage.signNahual[(i + 10) % 20],
                                     ),
                                   ),
                                 ),
@@ -186,7 +186,7 @@ class _RelationshipState extends State<Relationship> {
                                     child: SizedBox(
                                       height: size.width * 0.17,
                                       child:
-                                          MayaImage().imageToneWhiteVertical[i],
+                                          MayaImage.imageToneWhiteVertical[i],
                                     ),
                                   ),
                                 ),
@@ -228,7 +228,7 @@ class _RelationshipState extends State<Relationship> {
                                     child: SizedBox(
                                       width: size.width * 0.2,
                                       child:
-                                          MayaImage().signNahual[(i + 10) % 20],
+                                          MayaImage.signNahual[(i + 10) % 20],
                                     ),
                                   ),
                                 ),
@@ -309,9 +309,9 @@ Widget resultArrow(Size size, bool result, int tone, int nahual) {
           children: [
             SizedBox(
               width: size.width * 0.2,
-              child: MayaImage().imageToneWhiteCurvedBottom[tone],
+              child: MayaImage.imageToneWhiteCurvedBottom[tone],
             ),
-            MayaImage().signNahual[nahual],
+            MayaImage.signNahual[nahual],
           ],
         ),
       ),

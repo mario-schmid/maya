@@ -1,32 +1,39 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
+import '../data/maya_day.dart';
+import '../data/maya_location.dart';
+import '../database_handler.dart';
 import '../helper/maya_style.dart';
-import '../maya_items.dart';
-import '../providers/dayitems.dart';
+import '../providers/mayadata.dart';
 import '../time_format.dart';
 
 class EventDialog extends StatefulWidget {
   final Color mainColor;
   final int yearIndex;
   final int dayIndex;
+  final int? elementIndex;
   final String begin;
   final String end;
   final String title;
   final String description;
-  final bool flagCreateChange;
+  final bool create;
   const EventDialog({
     super.key,
     required this.mainColor,
     required this.yearIndex,
     required this.dayIndex,
+    required this.elementIndex,
     required this.begin,
     required this.end,
     required this.title,
     required this.description,
-    required this.flagCreateChange,
+    required this.create,
   });
 
   @override
@@ -216,8 +223,8 @@ class _EventDialogState extends State<EventDialog> {
                                 obscureText: false,
                                 decoration: InputDecoration(
                                   contentPadding: EdgeInsets.symmetric(
-                                    vertical: size.width * 0.034,
-                                    horizontal: size.width * 0.03,
+                                    vertical: size.width * 0.028,
+                                    horizontal: size.width * 0.02,
                                   ),
                                   focusedBorder: const OutlineInputBorder(
                                     borderSide: BorderSide(
@@ -269,8 +276,8 @@ class _EventDialogState extends State<EventDialog> {
                                 obscureText: false,
                                 decoration: InputDecoration(
                                   contentPadding: EdgeInsets.symmetric(
-                                    vertical: size.width * 0.034,
-                                    horizontal: size.width * 0.03,
+                                    vertical: size.width * 0.028,
+                                    horizontal: size.width * 0.02,
                                   ),
                                   focusedBorder: const OutlineInputBorder(
                                     borderSide: BorderSide(
@@ -407,17 +414,10 @@ class _EventDialogState extends State<EventDialog> {
                             width: size.width * 0.3,
                             child: ElevatedButton(
                               onPressed: () {
-                                if (widget.flagCreateChange) {
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).pop();
-                                } else {
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).pop([false]);
-                                }
+                                Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).pop();
                               },
                               style: MayaStyle().transparentButtonStyle(
                                 Colors.amber[400],
@@ -433,43 +433,112 @@ class _EventDialogState extends State<EventDialog> {
                             width: size.width * 0.3,
                             child: ElevatedButton(
                               onPressed: () {
-                                if (widget.flagCreateChange) {
+                                if (widget.create) {
+                                  final String uuid = Uuid().v1();
+                                  final MayaData data = MayaData();
+
+                                  data.mayaData[widget.yearIndex] ??=
+                                      <int, Day>{};
+
+                                  final Day dayData;
+                                  if (data.mayaData[widget.yearIndex]![widget
+                                          .dayIndex] ==
+                                      null) {
+                                    data.mayaData[widget.yearIndex]![widget
+                                            .dayIndex] =
+                                        Day();
+                                    dayData =
+                                        data.mayaData[widget.yearIndex]![widget
+                                            .dayIndex]!;
+                                    DatabaseHandlerArrangements()
+                                        .insertArrangement(
+                                          widget.yearIndex,
+                                          widget.dayIndex,
+                                          '',
+                                        );
+                                  } else {
+                                    dayData =
+                                        data.mayaData[widget.yearIndex]![widget
+                                            .dayIndex]!;
+                                  }
+
+                                  final int eIndex = dayData.eventList.length;
+
+                                  dayData.arrangement.add(
+                                    Location('event', eIndex),
+                                  );
+
+                                  List<Map<String, dynamic>> arrangementMaps =
+                                      dayData.arrangement
+                                          .map(
+                                            (arrangement) =>
+                                                arrangement.toJson(),
+                                          )
+                                          .toList();
+
+                                  DatabaseHandlerArrangements()
+                                      .updateArrangement(
+                                        widget.yearIndex,
+                                        widget.dayIndex,
+                                        jsonEncode(arrangementMaps),
+                                      );
+
+                                  Provider.of<MayaData>(
+                                    context,
+                                    listen: false,
+                                  ).addEvent(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    uuid,
+                                    _timeBeginController.text,
+                                    _timeEndController.text,
+                                    _titleController.text,
+                                    _descriptionController.text,
+                                  );
+
+                                  DatabaseHandlerEvents().insertEvent(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    eIndex,
+                                    uuid,
+                                    _timeBeginController.text,
+                                    _timeEndController.text,
+                                    _titleController.text,
+                                    _descriptionController.text,
+                                  );
+
                                   Navigator.of(
                                     context,
                                     rootNavigator: true,
                                   ).pop();
-                                  Provider.of<DayItems>(
+                                } else {
+                                  Provider.of<MayaData>(
                                     context,
                                     listen: false,
-                                  ).add(
+                                  ).updateEvent(
                                     widget.yearIndex,
                                     widget.dayIndex,
-                                    MayaItems(
-                                      mainColor: widget.mainColor,
-                                      yearIndex: widget.yearIndex,
-                                      dayIndex: widget.dayIndex,
-                                      newListItem: true,
-                                      index: 0,
-                                    ).event(
-                                      _timeBeginController.text,
-                                      _timeEndController.text,
-                                      _titleController.text,
-                                      _descriptionController.text,
-                                    ),
+                                    widget.elementIndex!,
+                                    _timeBeginController.text,
+                                    _timeEndController.text,
+                                    _titleController.text,
+                                    _descriptionController.text,
                                   );
-                                } else {
+
+                                  DatabaseHandlerEvents().updateEvent(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    widget.elementIndex!,
+                                    _timeBeginController.text,
+                                    _timeEndController.text,
+                                    _titleController.text,
+                                    _descriptionController.text,
+                                  );
+
                                   Navigator.of(
                                     context,
                                     rootNavigator: true,
-                                  ).pop([
-                                    true,
-                                    [
-                                      _timeBeginController.text,
-                                      _timeEndController.text,
-                                      _titleController.text,
-                                      _descriptionController.text,
-                                    ],
-                                  ]);
+                                  ).pop();
                                 }
                               },
                               style: MayaStyle().transparentButtonStyle(

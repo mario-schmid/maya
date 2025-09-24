@@ -147,7 +147,7 @@ class _AlarmSetState extends State<AlarmSet> {
                             await player.setVolume(alarmSoundVolume);
                             await player.play(
                               AssetSource(
-                                MayaList()
+                                MayaList
                                     .listAlarmSoundPath[chosenAlarmSoundIndex],
                               ),
                             );
@@ -377,12 +377,12 @@ class _AlarmSetState extends State<AlarmSet> {
 
   void saveAlarmSettings() async {
     if (chosenAlarmSoundIndex == 9) {
-      SharedPrefs().saveCustomAlarmSoundPath(customAlarmSoundPath);
+      SharedPrefs.saveCustomAlarmSoundPath(customAlarmSoundPath);
     }
-    SharedPrefs().saveAlarmSoundIndex(chosenAlarmSoundIndex.toString());
-    SharedPrefs().saveGlobalAlarmSoundVolume(
+    SharedPrefs.saveAlarmSoundIndex(chosenAlarmSoundIndex.toString());
+    SharedPrefs.saveGlobalAlarmSoundVolume(
       (alarmSoundVolume * 100).toInt().toString(),
     );
-    SharedPrefs().saveAlarmSnoozeIndex(chosenAlarmSnoozeIndex.toString());
+    SharedPrefs.saveAlarmSnoozeIndex(chosenAlarmSnoozeIndex.toString());
   }
 }

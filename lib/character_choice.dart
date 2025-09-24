@@ -101,7 +101,7 @@ class _CharacterChoiceState extends State<CharacterChoice> {
                                 child: FittedBox(
                                   fit: BoxFit.cover,
                                   child:
-                                      MayaImage().imageToneWhiteFlatCenter[i < 7
+                                      MayaImage.imageToneWhiteFlatCenter[i < 7
                                           ? (i + 7) % 14
                                           : (i + 8) % 14],
                                 ),
@@ -142,7 +142,7 @@ class _CharacterChoiceState extends State<CharacterChoice> {
                                 width: size.width * 0.22,
                                 child: FittedBox(
                                   fit: BoxFit.cover,
-                                  child: MayaImage().signNahual[(i + 10) % 20],
+                                  child: MayaImage.signNahual[(i + 10) % 20],
                                 ),
                               ),
                             ),

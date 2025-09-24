@@ -299,7 +299,7 @@ class _HomeState extends State<DateCalculator> {
                           width: size.width * 0.4,
                           child: Center(
                             child: Text(
-                              '${MayaList().strTone[tone]} ${MayaList().strNahual[nahual]}',
+                              '${MayaList.strTone[tone]} ${MayaList.strNahual[nahual]}',
                               style: textStyleResult,
                             ),
                           ),
@@ -319,7 +319,7 @@ class _HomeState extends State<DateCalculator> {
                           width: size.width * 0.4,
                           child: Center(
                             child: Text(
-                              '${intHaabDate[0]} ${MayaList().strWinal[intHaabDate[1]]} $haabYear',
+                              '${intHaabDate[0]} ${MayaList.strWinal[intHaabDate[1]]} $haabYear',
                               style: textStyleResult,
                             ),
                           ),
@@ -364,7 +364,7 @@ class _HomeState extends State<DateCalculator> {
       controllerYear.text = '';
       controllerMonth.text = '';
       controllerDay.text = '';
-      Size size = GetTextSize().getTextSize(
+      Size size = getTextSize(
         'Fill in all fields correctly!'.tr,
         MayaStyle.popUpDialogBody,
       );
@@ -399,7 +399,7 @@ class _HomeState extends State<DateCalculator> {
   }
 
   void dialog() {
-    Size size = GetTextSize().getTextSize(
+    Size size = getTextSize(
       '28 ${'or'.tr} 29 ${'Days'.tr}'.tr,
       MayaStyle.popUpDialogBody,
     );

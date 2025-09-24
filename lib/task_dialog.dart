@@ -1,24 +1,31 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
+import '../data/maya_day.dart';
+import '../data/maya_location.dart';
+import '../database_handler.dart';
 import '../helper/maya_style.dart';
-import '../maya_items.dart';
-import '../providers/dayitems.dart';
+import '../providers/mayadata.dart';
 
 class TaskDialog extends StatefulWidget {
   final Color mainColor;
   final int yearIndex;
   final int dayIndex;
-  final String? task;
-  final bool flagCreateChange;
+  final int? elementIndex;
+  final String description;
+  final bool create;
   const TaskDialog({
     super.key,
     required this.mainColor,
     required this.yearIndex,
     required this.dayIndex,
-    required this.task,
-    required this.flagCreateChange,
+    required this.elementIndex,
+    required this.description,
+    required this.create,
   });
 
   @override
@@ -30,7 +37,7 @@ class _TaskDialogState extends State<TaskDialog> {
 
   @override
   void initState() {
-    _taskController.text = widget.task!;
+    _taskController.text = widget.description;
 
     super.initState();
   }
@@ -122,17 +129,10 @@ class _TaskDialogState extends State<TaskDialog> {
                             width: size.width * 0.3,
                             child: ElevatedButton(
                               onPressed: () {
-                                if (widget.flagCreateChange) {
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).pop();
-                                } else {
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).pop([false]);
-                                }
+                                Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).pop();
                               },
                               style: MayaStyle().transparentButtonStyle(
                                 Colors.indigo[400],
@@ -148,30 +148,101 @@ class _TaskDialogState extends State<TaskDialog> {
                             width: size.width * 0.3,
                             child: ElevatedButton(
                               onPressed: () {
-                                if (widget.flagCreateChange) {
+                                if (widget.create) {
+                                  final String uuid = Uuid().v1();
+                                  final MayaData data = MayaData();
+
+                                  data.mayaData[widget.yearIndex] ??=
+                                      <int, Day>{};
+
+                                  final Day dayData;
+                                  if (data.mayaData[widget.yearIndex]![widget
+                                          .dayIndex] ==
+                                      null) {
+                                    data.mayaData[widget.yearIndex]![widget
+                                            .dayIndex] =
+                                        Day();
+                                    dayData =
+                                        data.mayaData[widget.yearIndex]![widget
+                                            .dayIndex]!;
+                                    DatabaseHandlerArrangements()
+                                        .insertArrangement(
+                                          widget.yearIndex,
+                                          widget.dayIndex,
+                                          '',
+                                        );
+                                  } else {
+                                    dayData =
+                                        data.mayaData[widget.yearIndex]![widget
+                                            .dayIndex]!;
+                                  }
+
+                                  final int eIndex = dayData.taskList.length;
+
+                                  dayData.arrangement.add(
+                                    Location('task', eIndex),
+                                  );
+
+                                  List<Map<String, dynamic>> arrangementMaps =
+                                      dayData.arrangement
+                                          .map(
+                                            (arrangement) =>
+                                                arrangement.toJson(),
+                                          )
+                                          .toList();
+
+                                  DatabaseHandlerArrangements()
+                                      .updateArrangement(
+                                        widget.yearIndex,
+                                        widget.dayIndex,
+                                        jsonEncode(arrangementMaps),
+                                      );
+
+                                  Provider.of<MayaData>(
+                                    context,
+                                    listen: false,
+                                  ).addTask(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    uuid,
+                                    _taskController.text,
+                                  );
+
+                                  DatabaseHandlerTasks().insertTask(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    eIndex,
+                                    uuid,
+                                    _taskController.text,
+                                    false,
+                                  );
+
                                   Navigator.of(
                                     context,
                                     rootNavigator: true,
                                   ).pop();
-                                  Provider.of<DayItems>(
+                                } else {
+                                  Provider.of<MayaData>(
                                     context,
                                     listen: false,
-                                  ).add(
+                                  ).updateTask(
                                     widget.yearIndex,
                                     widget.dayIndex,
-                                    MayaItems(
-                                      mainColor: widget.mainColor,
-                                      yearIndex: widget.yearIndex,
-                                      dayIndex: widget.dayIndex,
-                                      newListItem: true,
-                                      index: 0,
-                                    ).task(_taskController.text, false),
+                                    widget.elementIndex!,
+                                    _taskController.text,
                                   );
-                                } else {
+
+                                  DatabaseHandlerTasks().updateTaskDescription(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    widget.elementIndex!,
+                                    _taskController.text,
+                                  );
+
                                   Navigator.of(
                                     context,
                                     rootNavigator: true,
-                                  ).pop([true, _taskController.text]);
+                                  ).pop();
                                 }
                               },
                               style: MayaStyle().transparentButtonStyle(

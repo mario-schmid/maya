@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class MayaImage {
-  final List<Image> imageToneWhiteVertical = [
+  static final List<Image> imageToneWhiteVertical = [
     Image.asset('assets/images/tones/01_white_vertical.png'),
     Image.asset('assets/images/tones/02_white_vertical.png'),
     Image.asset('assets/images/tones/03_white_vertical.png'),
@@ -17,7 +17,7 @@ class MayaImage {
     Image.asset('assets/images/tones/13_white_vertical.png'),
   ];
 
-  final List<Image> imageToneWhiteCurvedBottom = [
+  static final List<Image> imageToneWhiteCurvedBottom = [
     Image.asset('assets/images/tones/01_white_curved_bottom.png'),
     Image.asset('assets/images/tones/02_white_curved_bottom.png'),
     Image.asset('assets/images/tones/03_white_curved_bottom.png'),
@@ -33,7 +33,7 @@ class MayaImage {
     Image.asset('assets/images/tones/13_white_curved_bottom.png'),
   ];
 
-  final List<Image> imageToneWhiteCurved = [
+  static final List<Image> imageToneWhiteCurved = [
     Image.asset('assets/images/tones/01_white_curved.png'),
     Image.asset('assets/images/tones/02_white_curved.png'),
     Image.asset('assets/images/tones/03_white_curved.png'),
@@ -49,7 +49,7 @@ class MayaImage {
     Image.asset('assets/images/tones/13_white_curved.png'),
   ];
 
-  final List<Image> imageToneWhiteFlatCenter = [
+  static final List<Image> imageToneWhiteFlatCenter = [
     Image.asset('assets/images/tones/00_white_center.png'),
     Image.asset('assets/images/tones/01_white_flat_center.png'),
     Image.asset('assets/images/tones/02_white_flat_center.png'),
@@ -72,7 +72,7 @@ class MayaImage {
     Image.asset('assets/images/tones/19_white_flat_center.png'),
   ];
 
-  final List<Image> imageToneWhiteFlatBottom = [
+  static final List<Image> imageToneWhiteFlatBottom = [
     Image.asset('assets/images/tones/00_white_bottom.png'),
     Image.asset('assets/images/tones/01_white_flat_bottom.png'),
     Image.asset('assets/images/tones/02_white_flat_bottom.png'),
@@ -95,7 +95,7 @@ class MayaImage {
     Image.asset('assets/images/tones/19_white_flat_bottom.png'),
   ];
 
-  final List<Image> signNahual = [
+  static final List<Image> signNahual = [
     Image.asset('assets/images/nahuales/00_imox.png'),
     Image.asset('assets/images/nahuales/01_iq.png'),
     Image.asset('assets/images/nahuales/02_aqabal.png'),
@@ -118,7 +118,7 @@ class MayaImage {
     Image.asset('assets/images/nahuales/19_ajpu.png'),
   ];
 
-  final List<Image> trecenaMask = [
+  static final List<Image> trecenaMask = [
     Image.asset('assets/images/trecenaRed.png'),
     Image.asset('assets/images/trecenaWhite.png'),
     Image.asset('assets/images/trecenaBlue.png'),

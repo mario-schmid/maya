@@ -1,10 +1,9 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 
+import '../data/maya_alarm.dart';
 import '../database_handler.dart';
-import '../globals.dart';
 import '../providers/mayadata.dart';
 
 class AlarmRingScreen extends StatelessWidget {
@@ -85,7 +84,11 @@ class AlarmRingScreen extends StatelessWidget {
                       Alarm.stop(alarmSettings.id).then(
                         (_) => context.mounted ? Navigator.pop(context) : null,
                       );
-                      setIsActive(context, alarmSettings.id);
+                      setIsActive(
+                        context,
+                        alarmSettings.id,
+                        alarmSettings.payload!,
+                      );
                     },
                     child: const Text(
                       "Stop",
@@ -101,52 +104,25 @@ class AlarmRingScreen extends StatelessWidget {
     );
   }
 
-  void setIsActive(BuildContext context, int id) {
-    String strId = id.toString().padLeft(10, '0');
-    String strYearIndex = strId.substring(0, 3);
-    String strDayIndex = strId.substring(3, 6);
+  void setIsActive(BuildContext context, int id, String payload) {
+    final String strYearIndex = payload.substring(0, 4);
+    final String strDayIndex = payload.substring(4, 7);
 
-    int yearIndex = 5141 + int.parse(strYearIndex);
-    int dayIndex = int.parse(strDayIndex);
-    int k = 0;
-    for (
-      k = 0;
-      k < MayaData().mayaData[yearIndex]![dayIndex]!.alarmList.length;
-      k++
-    ) {
-      if (MayaData()
-                  .mayaData[yearIndex]![dayIndex]!
-                  .alarmList[k]
-                  .alarmSettings !=
-              null &&
-          MayaData()
-                  .mayaData[yearIndex]![dayIndex]!
-                  .alarmList[k]
-                  .alarmSettings!
-                  .id ==
-              id) {
-        MayaData().mayaData[yearIndex]![dayIndex]!.alarmList[k].isActive =
-            false;
-        Provider.of<MayaData>(
-          context,
-          listen: false,
-        ).setIsActive(yearIndex, dayIndex, k, false);
+    final int yearIndex = int.parse(strYearIndex);
+    final int dayIndex = int.parse(strDayIndex);
 
-        int elementIndex = 0;
-        for (
-          int i = 0;
-          i < Globals().arrayIndex[yearIndex]![dayIndex]![2].length;
-          i++
-        ) {
-          if (Globals().arrayIndex[yearIndex]![dayIndex]![2][i] == 3 &&
-              Globals().arrayIndex[yearIndex]![dayIndex]![3][i] == k) {
-            elementIndex = Globals().arrayIndex[yearIndex]![dayIndex]![4][i];
-          }
-        }
+    final MayaData data = MayaData();
+    final List<MayaAlarm> alarmList =
+        data.mayaData[yearIndex]![dayIndex]!.alarmList;
+
+    for (int k = 0; k < alarmList.length; k++) {
+      if (alarmList[k].alarmSettings.id == id) {
+        data.setIsActive(yearIndex, dayIndex, k, false);
+
         DatabaseHandlerAlarms().updateAlarmIsActive(
           yearIndex,
           dayIndex,
-          elementIndex,
+          k,
           false,
         );
       }

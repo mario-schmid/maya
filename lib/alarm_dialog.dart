@@ -1,36 +1,45 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
+import '../data/maya_day.dart';
+import '../data/maya_location.dart';
+import '../database_handler.dart';
 import '../helper/maya_list.dart';
 import '../helper/maya_style.dart';
-import '../maya_items.dart';
-import '../providers/dayitems.dart';
+import '../methods/set_stop_alarm.dart';
+import '../providers/mayadata.dart';
 import '../time_format.dart';
 
 class ADialog extends StatefulWidget {
   final Color mainColor;
   final int yearIndex;
   final int dayIndex;
+  final int? elementIndex;
   final DateTime? chosenGregorianDate;
   final AlarmSettings? alarmSettings;
   final String? alarmSoundIndex;
   final String? customAlarmSoundPath;
   final String? globalAlarmSoundVolume;
-  final bool flagCreateChange;
+  final bool create;
   const ADialog({
     super.key,
     required this.mainColor,
     required this.yearIndex,
     required this.dayIndex,
+    required this.elementIndex,
     required this.chosenGregorianDate,
     required this.alarmSettings,
     required this.alarmSoundIndex,
     required this.customAlarmSoundPath,
     required this.globalAlarmSoundVolume,
-    required this.flagCreateChange,
+    required this.create,
   });
 
   @override
@@ -71,7 +80,7 @@ class _ADialogState extends State<ADialog> {
         break;
     }
 
-    if (widget.flagCreateChange) {
+    if (widget.create) {
       initTime = TimeOfDay(hour: 13, minute: 00);
       _hour = initTime.hour.toString();
       _minute = initTime.minute.toString();
@@ -82,7 +91,7 @@ class _ADialogState extends State<ADialog> {
       vibrate = false;
       final int index = int.parse(widget.alarmSoundIndex!);
       if (index != 9) {
-        alarmSoundPath = 'assets/${MayaList().listAlarmSoundPath[index]}';
+        alarmSoundPath = 'assets/${MayaList.listAlarmSoundPath[index]}';
       } else {
         alarmSoundPath = widget.customAlarmSoundPath!;
       }
@@ -402,17 +411,10 @@ class _ADialogState extends State<ADialog> {
                             width: size.width * 0.3,
                             child: ElevatedButton(
                               onPressed: () {
-                                if (widget.flagCreateChange) {
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).pop();
-                                } else {
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).pop([false]);
-                                }
+                                Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).pop();
                               },
                               style: MayaStyle().transparentButtonStyle(
                                 Colors.red[400],
@@ -428,104 +430,172 @@ class _ADialogState extends State<ADialog> {
                             width: size.width * 0.3,
                             child: ElevatedButton(
                               onPressed: () async {
-                                if (widget.flagCreateChange) {
-                                  DateFormat dateTimeFormat = DateFormat(
-                                    "dd.MM.yyyy HH:mm",
+                                final MayaData data = MayaData();
+
+                                data.mayaData[widget.yearIndex] ??=
+                                    <int, Day>{};
+
+                                final Day dayData;
+                                if (data.mayaData[widget.yearIndex]![widget
+                                        .dayIndex] ==
+                                    null) {
+                                  data.mayaData[widget.yearIndex]![widget
+                                          .dayIndex] =
+                                      Day();
+                                  dayData =
+                                      data.mayaData[widget.yearIndex]![widget
+                                          .dayIndex]!;
+                                  DatabaseHandlerArrangements()
+                                      .insertArrangement(
+                                        widget.yearIndex,
+                                        widget.dayIndex,
+                                        '',
+                                      );
+                                } else {
+                                  dayData =
+                                      data.mayaData[widget.yearIndex]![widget
+                                          .dayIndex]!;
+                                }
+
+                                final DateFormat dateTimeFormat = DateFormat(
+                                  "dd.MM.yyyy HH:mm",
+                                );
+                                final DateFormat dateFormat = DateFormat(
+                                  "dd.MM.yyyy",
+                                );
+                                final String strDate = dateFormat.format(
+                                  dateTime,
+                                );
+                                dateTime = dateTimeFormat.parse(
+                                  '$strDate $_hour:$_minute',
+                                );
+
+                                final Random random = Random();
+                                final int id = random.nextInt(99999999);
+
+                                final AlarmSettings
+                                alarmSettings = AlarmSettings(
+                                  id: id,
+                                  payload:
+                                      '${widget.yearIndex.toString()}'
+                                      '${widget.dayIndex.toString().padLeft(3, '0')}'
+                                      '${_hour.padLeft(2, '0')}'
+                                      '${_minute.padLeft(2, '0')}',
+                                  dateTime: dateTime,
+                                  assetAudioPath: alarmSoundPath,
+                                  loopAudio: loopAudio,
+                                  vibrate: vibrate,
+                                  volumeSettings: VolumeSettings.fade(
+                                    volume: alarmSoundVolume,
+                                    fadeDuration: Duration(milliseconds: 500),
+                                  ),
+                                  notificationSettings: NotificationSettings(
+                                    title: _alarmControllerTitle.text,
+                                    body: _alarmControllerDescription.text,
+                                    stopButton: 'Stop',
+                                    icon: 'ic_stat_sign',
+                                    iconColor: Color(0xff000000),
+                                  ),
+                                  warningNotificationOnKill: true,
+                                );
+                                if (widget.create) {
+                                  final String uuid = Uuid().v1();
+                                  final int eIndex = dayData.alarmList.length;
+
+                                  dayData.arrangement.add(
+                                    Location('alarm', eIndex),
                                   );
-                                  DateFormat dateFormat = DateFormat(
-                                    "dd.MM.yyyy",
+
+                                  List<Map<String, dynamic>> arrangementMaps =
+                                      dayData.arrangement
+                                          .map(
+                                            (arrangement) =>
+                                                arrangement.toJson(),
+                                          )
+                                          .toList();
+
+                                  DatabaseHandlerArrangements()
+                                      .updateArrangement(
+                                        widget.yearIndex,
+                                        widget.dayIndex,
+                                        jsonEncode(arrangementMaps),
+                                      );
+
+                                  Provider.of<MayaData>(
+                                    context,
+                                    listen: false,
+                                  ).addAlarm(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    uuid,
+                                    alarmSettings,
                                   );
-                                  String strDate = dateFormat.format(dateTime);
-                                  dateTime = dateTimeFormat.parse(
-                                    '$strDate $_hour:$_minute',
+
+                                  setAlarm(
+                                    dayData.alarmList.last.alarmSettings,
                                   );
+
+                                  DatabaseHandlerAlarms().insertAlarm(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    eIndex,
+                                    uuid,
+                                    alarmSettings,
+                                    true,
+                                  );
+
                                   Navigator.of(
                                     context,
                                     rootNavigator: true,
                                   ).pop();
-                                  Provider.of<DayItems>(
+                                } else {
+                                  stopAlarm(
+                                    dayData
+                                        .alarmList[widget.elementIndex!]
+                                        .alarmSettings
+                                        .id,
+                                  );
+
+                                  Provider.of<MayaData>(
                                     context,
                                     listen: false,
-                                  ).add(
+                                  ).updateAlarm(
                                     widget.yearIndex,
                                     widget.dayIndex,
-                                    MayaItems(
-                                      mainColor: widget.mainColor,
-                                      yearIndex: widget.yearIndex,
-                                      dayIndex: widget.dayIndex,
-                                      newListItem: true,
-                                      index: 0,
-                                    ).alarm(
-                                      AlarmSettings(
-                                        id: int.parse(
-                                          '${(widget.yearIndex - 5141).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
-                                        ),
-                                        dateTime: dateTime,
-                                        assetAudioPath: alarmSoundPath,
-                                        loopAudio: loopAudio,
-                                        vibrate: vibrate,
-                                        volumeSettings: VolumeSettings.fade(
-                                          volume: alarmSoundVolume,
-                                          fadeDuration: Duration(
-                                            milliseconds: 500,
-                                          ),
-                                        ),
-                                        notificationSettings:
-                                            NotificationSettings(
-                                              title: _alarmControllerTitle.text,
-                                              body: _alarmControllerDescription
-                                                  .text,
-                                              stopButton: 'Stop',
-                                              icon: 'ic_stat_sign',
-                                              iconColor: Color(0xff000000),
-                                            ),
-                                        warningNotificationOnKill: true,
-                                      ),
-                                      true,
-                                    ),
+                                    widget.elementIndex!,
+                                    alarmSettings,
                                   );
-                                } else {
-                                  DateFormat dateTimeFormat = DateFormat(
-                                    "dd.MM.yyyy HH:mm",
+
+                                  Provider.of<MayaData>(
+                                    context,
+                                    listen: false,
+                                  ).setIsActive(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    widget.elementIndex!,
+                                    true,
                                   );
-                                  DateFormat dateFormat = DateFormat(
-                                    "dd.MM.yyyy",
+
+                                  DatabaseHandlerAlarms().updateAlarmSettings(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    widget.elementIndex!,
+                                    alarmSettings,
                                   );
-                                  String strDate = dateFormat.format(dateTime);
-                                  dateTime = dateTimeFormat.parse(
-                                    '$strDate $_hour:$_minute',
+
+                                  DatabaseHandlerAlarms().updateAlarmIsActive(
+                                    widget.yearIndex,
+                                    widget.dayIndex,
+                                    widget.elementIndex!,
+                                    true,
                                   );
+
+                                  setAlarm(alarmSettings);
+
                                   Navigator.of(
                                     context,
                                     rootNavigator: true,
-                                  ).pop([
-                                    true,
-                                    AlarmSettings(
-                                      id: int.parse(
-                                        '${(widget.yearIndex - 5141).toString()}${widget.dayIndex.toString().padLeft(3, '0')}${_hour.padLeft(2, '0')}${_minute.padLeft(2, '0')}',
-                                      ),
-                                      dateTime: dateTime,
-                                      assetAudioPath: alarmSoundPath,
-                                      loopAudio: loopAudio,
-                                      vibrate: vibrate,
-                                      volumeSettings: VolumeSettings.fade(
-                                        volume: alarmSoundVolume,
-                                        fadeDuration: Duration(
-                                          milliseconds: 500,
-                                        ),
-                                      ),
-                                      notificationSettings:
-                                          NotificationSettings(
-                                            title: _alarmControllerTitle.text,
-                                            body: _alarmControllerDescription
-                                                .text,
-                                            stopButton: 'Stop',
-                                            icon: 'ic_stat_sign',
-                                            iconColor: Color(0xff000000),
-                                          ),
-                                      warningNotificationOnKill: true,
-                                    ),
-                                  ]);
+                                  ).pop();
                                 }
                               },
                               style: MayaStyle().transparentButtonStyle(

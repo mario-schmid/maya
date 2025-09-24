@@ -71,7 +71,7 @@ class _ColorPickerState extends State<ColorPicker> {
                   child: ElevatedButton(
                     onPressed: () {
                       Navigator.of(context, rootNavigator: true).pop(mainColor);
-                      SharedPrefs().saveMainColor(
+                      SharedPrefs.saveMainColor(
                         '0x${mainColor.toARGB32().toRadixString(16)}',
                       );
                     },

@@ -8,9 +8,9 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../helper/maya_image.dart';
 import '../helper/maya_list.dart';
+import '../listview_builder.dart';
 import '../maya_cross_container.dart';
-import '../methods/update_list.dart';
-import '../providers/dayitems.dart';
+import '../providers/mayadata.dart';
 import '../selection_dialog.dart';
 
 class TheYear extends StatefulWidget {
@@ -172,7 +172,7 @@ class _TheYearState extends State<TheYear> {
               decoration: tableBoxDecoration,
               child: Center(
                 child: Text(
-                  MayaList().strWinal[winalNr % 19],
+                  MayaList.strWinal[winalNr % 19],
                   style: tableTextStyle,
                 ),
               ),
@@ -212,10 +212,10 @@ class _TheYearState extends State<TheYear> {
                     const SizedBox(width: 4),
                     SizedBox(
                       width: 26,
-                      child: MayaImage().imageToneWhiteVertical[tone],
+                      child: MayaImage.imageToneWhiteVertical[tone],
                     ),
                     const SizedBox(width: 4),
-                    SizedBox(width: 62, child: MayaImage().signNahual[nahual]),
+                    SizedBox(width: 62, child: MayaImage.signNahual[nahual]),
                     const SizedBox(width: 4),
                   ],
                 ),
@@ -296,28 +296,27 @@ class _TheYearState extends State<TheYear> {
         ),
         SizedBox(
           width: size.width,
-          child: Consumer<DayItems>(
+          child: Consumer<MayaData>(
             builder: (context, data, child) {
-              int cYear = (widget.chosenYear + dayIndex / 365).toInt();
-              if (data.dayItems.containsKey(cYear)) {
-                if (data.dayItems[cYear]!.containsKey(dayIndex % 365)) {
-                  return ReorderableListView(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: data.dayItems[cYear]![dayIndex % 365]!,
-                    onReorder: (int oldIndex, int newIndex) {
-                      setState(() {
-                        updateList(oldIndex, newIndex, cYear, dayIndex % 365);
-                      });
-                    },
+              final int cYear = (widget.chosenYear + dayIndex / 365).toInt();
+              final int cDay = dayIndex % 365;
+
+              if (data.mayaData.containsKey(cYear)) {
+                if (data.mayaData[cYear]!.containsKey(cDay)) {
+                  return listViewBuilder(
+                    EdgeInsets.zero,
+                    NeverScrollableScrollPhysics(),
+                    size,
+                    widget.mainColor,
+                    cYear,
+                    cDay,
+                    data,
                   );
                 } else {
-                  //TODO: maybe change
-                  return const SizedBox();
+                  return const SizedBox.shrink();
                 }
               } else {
-                //TODO: maybe change
-                return const SizedBox();
+                return const SizedBox.shrink();
               }
             },
           ),
@@ -365,6 +364,7 @@ class _TheYearState extends State<TheYear> {
                       padding: const EdgeInsets.only(top: 0),
                       scrollDirection: Axis.vertical,
                       itemScrollController: _itemScrollController,
+                      // TODO: remove by the way!
                       //itemPositionsListener: _itemPositionsListener,
                       itemCount: 445,
                       itemBuilder: (context, dayIndex) {

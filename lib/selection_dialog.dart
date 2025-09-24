@@ -59,11 +59,12 @@ Center selectionDialog(
                           mainColor: mainColor,
                           yearIndex: yearIndex,
                           dayIndex: dayIndex,
+                          elementIndex: null,
                           begin: '',
                           end: '',
                           title: '',
                           description: '',
-                          flagCreateChange: true,
+                          create: true,
                         );
                       },
                     );
@@ -102,8 +103,9 @@ Center selectionDialog(
                           mainColor: mainColor,
                           yearIndex: yearIndex,
                           dayIndex: dayIndex,
-                          note: '',
-                          flagCreateChange: true,
+                          elementIndex: null,
+                          entry: '',
+                          create: true,
                         );
                       },
                     );
@@ -142,8 +144,9 @@ Center selectionDialog(
                           mainColor: mainColor,
                           yearIndex: yearIndex,
                           dayIndex: dayIndex,
-                          task: '',
-                          flagCreateChange: true,
+                          elementIndex: null,
+                          description: '',
+                          create: true,
                         );
                       },
                     );
@@ -175,12 +178,12 @@ Center selectionDialog(
                   splashColor: Colors.red[600],
                   onPressed: () async {
                     String customAlarmSoundPath =
-                        (await SharedPrefs().readCustomAlarmSoundPath())
+                        (await SharedPrefs.readCustomAlarmSoundPath())
                             .toString();
                     String alarmSoundIndex =
-                        (await SharedPrefs().readAlarmSoundIndex()).toString();
+                        (await SharedPrefs.readAlarmSoundIndex()).toString();
                     String globalAlarmSoundVolume =
-                        (await SharedPrefs().readGlobalAlarmSoundVolume())
+                        (await SharedPrefs.readGlobalAlarmSoundVolume())
                             .toString();
 
                     if (!context.mounted) return;
@@ -192,9 +195,11 @@ Center selectionDialog(
                           mainColor: mainColor,
                           yearIndex: yearIndex,
                           dayIndex: dayIndex,
+                          elementIndex: null,
                           chosenGregorianDate: dateTime,
                           alarmSettings: alarm_prefix.AlarmSettings(
                             id: 0,
+                            payload: '',
                             dateTime: dateTime,
                             assetAudioPath: '',
                             loopAudio: true,
@@ -216,7 +221,7 @@ Center selectionDialog(
                           alarmSoundIndex: alarmSoundIndex,
                           customAlarmSoundPath: customAlarmSoundPath,
                           globalAlarmSoundVolume: globalAlarmSoundVolume,
-                          flagCreateChange: true,
+                          create: true,
                         );
                       },
                     );

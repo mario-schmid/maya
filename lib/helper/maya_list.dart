@@ -1,5 +1,5 @@
 class MayaList {
-  final List<String> strTone = [
+  static final List<String> strTone = [
     // own        // alicia     // maya tecum
     "Jun", // Jun        // Jun
     "Kab'", // Keb'       // Kab'
@@ -16,7 +16,7 @@ class MayaList {
     "Oxlajuj", // Oxlajuj    // Oxlajuj
   ];
 
-  final List<String> strNahual = [
+  static final List<String> strNahual = [
     // own      // alicia     // maya tecum
     "Imox", // Imox       // Imox,      IMIX
     "Iq'", // Iq'        // Iq'        IQ'
@@ -40,7 +40,7 @@ class MayaList {
     "Ajpu", // Ajpu       // Ajpu       AJAW
   ];
 
-  final List<String> strWinal = [
+  static final List<String> strWinal = [
     // maya tecum
     "Pop'", //
     "Wo'", // Uo
@@ -63,7 +63,7 @@ class MayaList {
     "Wayeb", // Wayeb'
   ];
 
-  List<String> listAlarmSoundPath = [
+  static final List<String> listAlarmSoundPath = [
     'audio/default.mp3',
     'audio/alarmsound_2.mp3',
     'audio/alarmsound_3.mp3',

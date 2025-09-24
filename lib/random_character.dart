@@ -90,10 +90,10 @@ class _RandomCharacterState extends State<RandomCharacter>
                       children: [
                         SizedBox(
                           width: size.width * 0.3 / 1.142857143,
-                          child: MayaImage().imageToneWhiteCurved[widget.tone],
+                          child: MayaImage.imageToneWhiteCurved[widget.tone],
                         ),
                         SizedBox(height: size.width * 0.01),
-                        MayaImage().signNahual[widget.nahual],
+                        MayaImage.signNahual[widget.nahual],
                       ],
                     ),
                   ),
