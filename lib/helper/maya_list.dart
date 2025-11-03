@@ -41,7 +41,7 @@ class MayaList {
   ];
 
   static final List<String> strWinal = [
-    // maya tecum
+    // (maya tecum)
     "Pop'", //
     "Wo'", // Uo
     "Zip'", // Sip'
@@ -52,9 +52,9 @@ class MayaList {
     "Mol", //
     "Chen", // Ch'en
     "Yax", //
-    "Zak", // Sak, Saq
-    "Keh", // Ceh, Sej
-    "Mak", // Mac
+    "Saq", // Zak, Sak, (Saq)
+    "Cej", // Keh, Ceh, Sej, (Cej)
+    "Mak", // Mac (Mak)
     "Kankin", // K'ank'in
     "Muan", // Muwan
     "Pax", //
