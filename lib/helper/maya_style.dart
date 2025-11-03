@@ -54,12 +54,8 @@ class MayaStyle {
       foregroundColor: const WidgetStatePropertyAll(Colors.white),
       backgroundColor: WidgetStateProperty.all(color?.withValues(alpha: 0.5)),
       shadowColor: WidgetStateProperty.all(Colors.transparent),
-      side: WidgetStateProperty.all(
-        const BorderSide(color: Colors.white, width: 1),
-      ),
-      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+      side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
+      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
       textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 18)),
       overlayColor: WidgetStateProperty.all(color),
     );
@@ -72,35 +68,23 @@ class MayaStyle {
       foregroundColor: const WidgetStatePropertyAll(Colors.white),
       backgroundColor: WidgetStateProperty.all(Colors.transparent),
       shadowColor: WidgetStateProperty.all(Colors.transparent),
-      side: WidgetStateProperty.all(
-        const BorderSide(color: Colors.white, width: 1),
-      ),
-      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+      side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
+      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
       textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 18)),
       overlayColor: WidgetStateProperty.all(overlayColor),
     );
   }
 
   // EvaluationButtons for color, image and alarm
-  ButtonStyle settingsButtonStyleCarrot(Size size, Color mainColor) {
+  ButtonStyle settingsButtonStyleCarrot(Size size, Color mainColor, double celery) {
     return ButtonStyle(
       minimumSize: WidgetStateProperty.all(Size.zero),
       padding: WidgetStateProperty.all(EdgeInsets.zero),
       foregroundColor: const WidgetStatePropertyAll(Colors.white),
-      backgroundColor: WidgetStateProperty.all(
-        mainColor.withValues(alpha: 0.5),
-      ),
+      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
       shadowColor: WidgetStateProperty.all(Colors.transparent),
-      side: WidgetStateProperty.all(
-        const BorderSide(color: Colors.white, width: 1),
-      ),
-      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(size.width * 0.01),
-        ),
-      ),
+      side: WidgetStateProperty.all(BorderSide(color: Colors.white, width: 0.002 * celery)),
+      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(0.01 * celery))),
       overlayColor: WidgetStateProperty.all(mainColor),
     );
   }
@@ -109,21 +93,11 @@ class MayaStyle {
   ButtonStyle settingsButtonStyleRadish(Size size, Color mainColor) {
     return ButtonStyle(
       foregroundColor: const WidgetStatePropertyAll(Colors.white),
-      backgroundColor: WidgetStateProperty.all(
-        mainColor.withValues(alpha: 0.5),
-      ),
+      backgroundColor: WidgetStateProperty.all(mainColor.withValues(alpha: 0.5)),
       shadowColor: WidgetStateProperty.all(Colors.transparent),
-      side: WidgetStateProperty.all(
-        const BorderSide(color: Colors.white, width: 1),
-      ),
-      shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(size.width * 0.02),
-        ),
-      ),
-      textStyle: WidgetStateProperty.all(
-        TextStyle(fontSize: size.width * 0.046),
-      ),
+      side: WidgetStateProperty.all(const BorderSide(color: Colors.white, width: 1)),
+      shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.width * 0.02))),
+      textStyle: WidgetStateProperty.all(TextStyle(fontSize: size.width * 0.046)),
       overlayColor: WidgetStateProperty.all(mainColor),
     );
   }
