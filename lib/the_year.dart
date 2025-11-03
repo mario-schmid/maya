@@ -70,6 +70,7 @@ class _TheYearState extends State<TheYear> {
   late DateTime gregorianDate;
 
   final ItemScrollController _itemScrollController = ItemScrollController();
+  // TODO: remove by the way
   /*final ItemPositionsListener _itemPositionsListener =
       ItemPositionsListener.create();*/
 
@@ -78,7 +79,8 @@ class _TheYearState extends State<TheYear> {
     initializeDateFormatting();
     String languageCode = Get.locale.toString();
     dateFormat = DateFormat("E dd.MM.yyyy", languageCode);
-
+    
+    // TODO: remove by the way
     /*_itemPositionsListener.itemPositions.addListener(() {
       int itemPositionsFirst =
           _itemPositionsListener.itemPositions.value.first.index;
