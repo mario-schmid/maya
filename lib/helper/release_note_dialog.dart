@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:markdown_widget/markdown_widget.dart';
 
 class ReleaseNoteDialog {
+  // TODO: make it static
   AlertDialog alertDialog(Size size, Color mainColor, String version) {
     return AlertDialog(
       contentPadding: EdgeInsets.zero,
