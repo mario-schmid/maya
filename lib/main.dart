@@ -1233,7 +1233,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     final double statusBarHeight = MediaQuery.of(context).viewPadding.top;
     final double navigationBarHeight = MediaQuery.of(context).padding.bottom;
 
-    final double minAspectRatio = 18 / 37;
+    final double minAspectRatio = 18 / 38;
     final double celery = size.width / size.height <= minAspectRatio ? size.width : size.height * minAspectRatio;
     //
     final Size sizeSettings = Size(0.046 * celery, 0.3 * celery);
