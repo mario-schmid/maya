@@ -55,9 +55,9 @@ class MayaList {
     "Saq", // Zak, Sak, (Saq)
     "Cej", // Keh, Ceh, Sej, (Cej)
     "Mak", // Mac (Mak)
-    "Kankin", // K'ank'in
-    "Muan", // Muwan
-    "Pax", //
+    "Kankin", // K'ank'in (Kankin, Kanq'ij)
+    "Muwan", // Muan (Muwan)
+    "Pax", // (Pax)
     "Kayab", // K'ay'ab, K'ayab'
     "Kumku", // K'umku', Kumk'u, Cumku, C'umku', Cumk'u
     "Wayeb", // Wayeb'
