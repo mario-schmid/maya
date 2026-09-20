@@ -2100,14 +2100,9 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
         seasons[index + 1]['spring'],
       ];
 
-      List<DateTime> dateTimeSolsticesEquinoxes = [
-        dateTimeformatSeasons.parse(strDateTimeSeasons[0]),
-        dateTimeformatSeasons.parse(strDateTimeSeasons[1]),
-        dateTimeformatSeasons.parse(strDateTimeSeasons[2]),
-        dateTimeformatSeasons.parse(strDateTimeSeasons[3]),
-        dateTimeformatSeasons.parse(strDateTimeSeasons[4]),
-        dateTimeformatSeasons.parse(strDateTimeSeasons[5]),
-      ];
+      List<DateTime> dateTimeSolsticesEquinoxes = strDateTimeSeasons
+          .map((str) => dateTimeformatSeasons.parseUtc(str).toLocal())
+          .toList();
 
       List<Duration> durations = [
         nowSeasons.difference(dateTimeSolsticesEquinoxes[1]),
