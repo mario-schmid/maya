@@ -14,13 +14,12 @@ class ColorPicker extends StatefulWidget {
 }
 
 class _ColorPickerState extends State<ColorPicker> {
-  late Color mainColor;
+  late Color chosenColor;
   final CircleColorPickerController _controller = CircleColorPickerController();
 
   @override
   void initState() {
-    mainColor = widget.mainColor;
-    _controller.color = mainColor;
+    _controller.color = widget.mainColor;
     super.initState();
   }
 
@@ -36,7 +35,7 @@ class _ColorPickerState extends State<ColorPicker> {
           children: [
             CircleColorPicker(
               controller: _controller,
-              onEnded: (color) => mainColor = color,
+              onEnded: (color) => chosenColor = color,
               size: Size(size.width * 0.8, size.width * 0.8),
               strokeWidth: size.width * 0.03,
               thumbSize: size.width * 0.14,
@@ -70,9 +69,12 @@ class _ColorPickerState extends State<ColorPicker> {
                   width: size.width * 0.35,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.of(context, rootNavigator: true).pop(mainColor);
+                      Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).pop(chosenColor);
                       SharedPrefs.saveMainColor(
-                        '0x${mainColor.toARGB32().toRadixString(16)}',
+                        '0x${chosenColor.toARGB32().toRadixString(16)}',
                       );
                     },
                     style: MayaStyle().settingsButtonStyleRadish(

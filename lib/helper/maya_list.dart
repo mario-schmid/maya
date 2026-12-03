@@ -31,7 +31,7 @@ class MayaList {
     "B'atz'", // B'atz'     CHUEN
     "E", // E          EB'
     "Aj", // Aj         // Aj         B'EN
-    "Ix", // I'x        // I'x        B'ALAM
+    "I'x", // I'x        // I'x        B'ALAM
     "Tz'ikin", // Tz'ikin    // Tz'ikin    MEN
     "Ajmaq", // Ajmaq      // Ajmaq      KI'B'
     "No'j", // No'j       // N'oj       KAB'AN
@@ -42,24 +42,24 @@ class MayaList {
 
   static final List<String> strWinal = [
     // (maya tecum)
-    "Pop'", //
+    "Pop", //
     "Wo'", //
     "Sip", //
     "Sotz'", //
-    "Tz'ek'", //
+    "Tz'ek", //
     "Xul", //
     "Yaxk'in", //
     "Mol", //
     "Ch'en", //
     "Yax", //
-    "Sak'", //
+    "Sak", //
     "Cej", //
     "Mak", //
     "Kank'in", //
     "Muwan", //
     "Pax", //
     "K'ayab", //
-    "Kumk'u'", //
+    "Kumk'u", //
     "Wayeb'", //
   ];
 

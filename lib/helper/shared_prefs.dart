@@ -1,14 +1,15 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPrefs {
-  static void removeKey(String key) async {
+  static Future<bool> removeKey(String key) async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.containsKey(key)) {
-      prefs.remove(key);
+      return await prefs.remove(key);
     }
+    return false;
   }
 
   static Future<bool> versionChanged(String currentVersion) async {
@@ -18,21 +19,21 @@ class SharedPrefs {
 
     if (lastSavedVersion != null) {
       if (lastSavedVersion != currentVersion) {
-        saveVersion(currentVersion);
+        await saveVersion(currentVersion);
         return true;
       } else {
         return false;
       }
     } else {
-      saveVersion(currentVersion);
+      await saveVersion(currentVersion);
       return false;
     }
   }
 
-  static void saveVersion(String currentVersion) async {
+  static Future<bool> saveVersion(String currentVersion) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'version';
-    prefs.setString(key, currentVersion);
+    return await prefs.setString(key, currentVersion);
   }
 
   static Future<String> readHelpIcon() async {
@@ -41,10 +42,10 @@ class SharedPrefs {
     return prefs.getString(key) ?? 'true';
   }
 
-  static void saveHelpIcon(String isHelpIcon) async {
+  static Future<bool> saveHelpIcon(String isHelpIcon) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'helpicon';
-    prefs.setString(key, isHelpIcon);
+    return await prefs.setString(key, isHelpIcon);
   }
 
   static Future<String> readLanguage() async {
@@ -53,10 +54,10 @@ class SharedPrefs {
     return prefs.getString(key) ?? 'en_GB';
   }
 
-  static void saveLanguage(String language) async {
+  static Future<bool> saveLanguage(String language) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'language';
-    prefs.setString(key, language);
+    return await prefs.setString(key, language);
   }
 
   static Future<String> readTimeFormat() async {
@@ -65,10 +66,10 @@ class SharedPrefs {
     return prefs.getString(key) ?? 'h:mm a';
   }
 
-  static void saveTimeFormat(String timeFormat) async {
+  static Future<bool> saveTimeFormat(String timeFormat) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'timeformat';
-    prefs.setString(key, timeFormat);
+    return await prefs.setString(key, timeFormat);
   }
 
   static Future<String> readMainColor() async {
@@ -77,10 +78,10 @@ class SharedPrefs {
     return prefs.getString(key) ?? '0xff8800ff';
   }
 
-  static void saveMainColor(String mainColor) async {
+  static Future<bool> saveMainColor(String mainColor) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'mainColor';
-    prefs.setString(key, mainColor);
+    return await prefs.setString(key, mainColor);
   }
 
   static Future<String> readThemeNahuales() async {
@@ -89,15 +90,15 @@ class SharedPrefs {
     return prefs.getString(key) ?? 'default';
   }
 
-  static void saveThemeNahuales(String themeNahuales) async {
+  static Future<bool> saveThemeNahuales(String themeNahuales) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'themeNahuales';
-    prefs.setString(key, themeNahuales);
+    return await prefs.setString(key, themeNahuales);
   }
 
-  static void deleteMainColor() async {
+  static Future<bool> deleteMainColor() async {
     final prefs = await SharedPreferences.getInstance();
-    prefs.remove('mainColor');
+    return await prefs.remove('mainColor');
   }
 
   static Future<ImageProvider> readBgFilePath() async {
@@ -111,21 +112,23 @@ class SharedPrefs {
     }
   }
 
-  static void saveBgFilePath(String bgFilePath) async {
+  static Future<bool> saveBgFilePath(String bgFilePath) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'bgFilePath';
-    prefs.setString(key, bgFilePath);
+    return await prefs.setString(key, bgFilePath);
   }
 
-  static void deleteBgImagePath() async {
+  static Future<bool> deleteBgImagePath() async {
     final prefs = await SharedPreferences.getInstance();
-    prefs.remove('bgFilePath');
+    return await prefs.remove('bgFilePath');
   }
 
-  static void saveCustomAlarmSoundPath(String customAlarmSoundPath) async {
+  static Future<bool> saveCustomAlarmSoundPath(
+    String customAlarmSoundPath,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'customAlarmSoundPath';
-    prefs.setString(key, customAlarmSoundPath);
+    return await prefs.setString(key, customAlarmSoundPath);
   }
 
   static Future<String> readCustomAlarmSoundPath() async {
@@ -134,17 +137,17 @@ class SharedPrefs {
     String customAlarmSoundPath = prefs.getString(key) ?? '';
     if (customAlarmSoundPath != '' &&
         !await File(customAlarmSoundPath).exists()) {
-      saveAlarmSoundIndex('0');
+      await saveAlarmSoundIndex('0');
       return '';
     } else {
       return customAlarmSoundPath;
     }
   }
 
-  static void saveAlarmSoundIndex(String alarmSoundIndex) async {
+  static Future<bool> saveAlarmSoundIndex(String alarmSoundIndex) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'alarmSoundIndex';
-    prefs.setString(key, alarmSoundIndex);
+    return await prefs.setString(key, alarmSoundIndex);
   }
 
   static Future<String> readAlarmSoundIndex() async {
@@ -153,10 +156,12 @@ class SharedPrefs {
     return prefs.getString(key) ?? '0';
   }
 
-  static void saveGlobalAlarmSoundVolume(String globalAlarmSoundVolume) async {
+  static Future<bool> saveGlobalAlarmSoundVolume(
+    String globalAlarmSoundVolume,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'globalAlarmSoundVolume';
-    prefs.setString(key, globalAlarmSoundVolume.toString());
+    return await prefs.setString(key, globalAlarmSoundVolume.toString());
   }
 
   static Future<String> readGlobalAlarmSoundVolume() async {
@@ -165,22 +170,25 @@ class SharedPrefs {
     return prefs.getString(key) ?? '60';
   }
 
-  static void saveAlarmSnoozeIndex(String alarmSnoozeIndex) async {
+  static Future<bool> saveAlarmSnoozeIndex(int alarmSnoozeIndex) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'alarmSnoozeIndex';
-    prefs.setString(key, alarmSnoozeIndex);
+    return await prefs.setInt(key, alarmSnoozeIndex);
   }
 
-  static Future<String> readAlarmSnoozeIndex() async {
+  static Future<int> readAlarmSnoozeIndex() async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'alarmSnoozeIndex';
-    return prefs.getString(key) ?? '1';
+    return prefs.getInt(key) ?? 4;
   }
 
-  // TODO: remove at 01.06.1026
-  static void deleteAdjustDatabase() async {
+  // TODO: remove at 01.06.2026
+  static Future<bool> deleteAdjustDatabase() async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'databaseAdjustment';
-    prefs.containsKey(key) ? prefs.remove('databaseAdjustment') : null;
+    if (prefs.containsKey(key)) {
+      return await prefs.remove(key);
+    }
+    return false;
   }
 }

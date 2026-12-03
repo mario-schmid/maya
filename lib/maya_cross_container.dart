@@ -79,7 +79,10 @@ Container mayaCrossContainer(
           children: [
             RotatedBox(
               quarterTurns: -1,
-              child: Text('masculine'.tr, style: textStyle),
+              child: Text(
+                'masculine'.tr,
+                style: textStyle,
+              ), // FIXME: Right Hand
             ),
             Container(
               decoration: boxDecoration,
@@ -154,7 +157,7 @@ Container mayaCrossContainer(
             ),
             RotatedBox(
               quarterTurns: 1,
-              child: Text('feminine'.tr, style: textStyle),
+              child: Text('feminine'.tr, style: textStyle), // FIXME: Left Hand
             ),
           ],
         ),
@@ -187,13 +190,14 @@ Container mayaCrossContainer(
 
 List<int> getDirectionTones(int tone) {
   return [(tone + 5) % 13, (tone + 8) % 13, (tone + 7) % 13, (tone + 6) % 13];
+  // FIXME: return [(tone + 5) % 13, (tone + 8) % 13, (tone + 6) % 13, (tone + 7) % 13];
 }
 
 List<int> getDirectionsNahuales(int nahual) {
   return [
     (nahual + 12) % 20,
     (nahual + 8) % 20,
-    (nahual + 14) % 20,
-    (nahual + 6) % 20,
+    (nahual + 14) % 20, // FIXME: (nahual + 6) % 20
+    (nahual + 6) % 20, // FIXME: (nahual + 14) % 20
   ];
 }

@@ -15,10 +15,10 @@ class LocaleString extends Translations {
       'east': 'east',
       'south': 'south',
       //
-      'Past': 'Past',
-      'Future': 'Future',
-      'feminine': 'feminine',
-      'masculine': 'masculine',
+      'Past': 'Past', // FIXME: Conception
+      'Future': 'Future', // FIXME: Destination
+      'feminine': 'feminine', // FIXME: Left Hand
+      'masculine': 'masculine', // FIXME: Right Hand
       //
       'Hours': 'Hours',
       //
@@ -101,10 +101,10 @@ class LocaleString extends Translations {
       'south': 'Süden',
       'east': 'Osten',
       //
-      'Past': 'Vergangenheit',
-      'Future': 'Zukunft',
-      'feminine': 'weiblich',
-      'masculine': 'männlich',
+      'Past': 'Vergangenheit', // FIXME: Empfängnis
+      'Future': 'Zukunft', // FIXME: Schicksal, Bestimmung
+      'feminine': 'weiblich', // FIXME: Linke Hand
+      'masculine': 'männlich', // FIXME: Rechte Hand
       //
       'Hours': 'Stunden',
       //
@@ -159,8 +159,7 @@ class LocaleString extends Translations {
       //
       'NotificationOnAppKillContentTitle':
           'Möglicherweise klingelt Ihr Alarm nicht!',
-      'NotificationOnAppKillContentBody':
-          'Du hast die App getötet. Bitte öffnen Sie erneut, damit Dein Alarm klingeln kann.',
+      'NotificationOnAppKillContentBody': 'Du hast die App getötet. Bitte öffnen Sie erneut, damit Dein Alarm klingeln kann.',
       //
       'Invalid File Format!': 'Ungültiges Dateiformat!',
       'Only jpeg/jpg and png files are allowed!':
@@ -188,10 +187,10 @@ class LocaleString extends Translations {
       'east': 'eat',
       'south': 'sud',
       //
-      'Past': 'Passé',
-      'Future': 'Avenir',
-      'feminine': 'féminin',
-      'masculine': 'masculin',
+      'Past': 'Passé', // FIXME: Conception
+      'Future': 'Avenir', // FIXME: Destinée
+      'feminine': 'féminin', // FIXME: Main gauche
+      'masculine': 'masculin', // FIXME: Main droite
       //
       'Hours': 'Heures',
       //
@@ -246,8 +245,7 @@ class LocaleString extends Translations {
       'The year from 1601 to 2099': "L'année de 1601 à 2099",
       //
       'NotificationOnAppKillContentTitle': 'Votre alarme peut ne pas sonner!',
-      'NotificationOnAppKillContentBody.':
-          "Vous avez tué l'application. Veuillez rouvrir pour que votre alarme puisse sonner.",
+      'NotificationOnAppKillContentBody.': "Vous avez tué l'application. Veuillez rouvrir pour que votre alarme puisse sonner.",
       //
       'Invalid File Format!': 'Format de fichier invalide!',
       'Only jpeg/jpg and png files are allowed!':
@@ -255,8 +253,7 @@ class LocaleString extends Translations {
       'Only mp3, ogg or wav files are allowed!':
           'Seuls les fichiers mp3, ogg ou wav sont autorisés!',
       //
-      'Please restart the app to restore all data!':
-          "Veuillez redémarrer l'application pour restaurer toutes les données!",
+      'Please restart the app to restore all data!': "Veuillez redémarrer l'application pour restaurer toutes les données!",
       //
       'Username': "nom d'utilisateur",
       'Password': 'mot de passe',
@@ -275,10 +272,10 @@ class LocaleString extends Translations {
       'east': 'este',
       'south': 'sur',
       //
-      'Past': 'Pasado',
-      'Future': 'Futuro',
-      'feminine': 'femenino',
-      'masculine': 'masculino',
+      'Past': 'Pasado', // FIXME: Concepciòn
+      'Future': 'Futuro', // FIXME: Destino
+      'feminine': 'femenino', // FIXME: Mano izquierda
+      'masculine': 'masculino', // FIXME: Mano derecha
       //
       'Hours': 'Horas',
       //
