@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Keeps resources that are only referenced by name at runtime.
+
+  The alarm package resolves the notification icon via
+  Resources.getIdentifier("ic_stat_sign", "drawable", ...). The resource
+  shrinker cannot see that static reference and removes the icon from release
+  builds, so the package falls back to the launcher icon (rendered as a plain
+  white circle in the status bar).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_sign" />
