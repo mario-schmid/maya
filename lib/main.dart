@@ -16,6 +16,7 @@ import 'package:moon_phase/moon_phase.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../alarm_settings.dart';
@@ -39,6 +40,8 @@ import '../helper/maya_list.dart';
 import '../helper/maya_style.dart';
 import '../helper/release_note_dialog.dart';
 import '../helper/shared_prefs.dart';
+import '../methods/alarm_snooze_guard.dart';
+import '../methods/deactivate_alarm.dart';
 import '../methods/get_delta_year.dart';
 import '../methods/get_kin_number.dart';
 import '../methods/get_nahual.dart';
@@ -252,8 +255,12 @@ Future<void> main() async {
 
   PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
-  bool isHelpIcon = bool.parse(await SharedPrefs.readHelpIcon());
-  Color mainColor = Color(int.parse(await SharedPrefs.readMainColor()));
+  bool isHelpIcon = bool.parse(
+    await SharedPrefs.readHelpIcon(),
+  ); // FIXME: Future<bool>
+  Color mainColor = Color(
+    int.parse(await SharedPrefs.readMainColor()),
+  ); // FIXME: Future<Color>
   String themeNahuales = await SharedPrefs.readThemeNahuales();
   ImageProvider backgroundImage = await SharedPrefs.readBgFilePath();
 
@@ -333,7 +340,8 @@ class Home extends StatefulWidget {
   State<Home> createState() => _HomeState();
 }
 
-class _HomeState extends State<Home> with TickerProviderStateMixin {
+class _HomeState extends State<Home>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late Timer _timer;
   late PackageInfo packageInfo;
   late bool isHelpIcon;
@@ -436,12 +444,18 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
 
   static StreamSubscription<dynamic>? subscription;
 
+  static Set<maya_alarm.AlarmSettings>? _prevRingingAlarms;
+
+  final Map<int, Route<void>> _ringScreenRoutes = {};
+
   /* ------------------------------------------------------------------------ */
   /* initState                                                                */
   /*                                                                          */
   @override
   void initState() {
     super.initState();
+
+    WidgetsBinding.instance.addObserver(this);
 
     packageInfo = widget.packageInfo;
     isHelpIcon = widget.isHelpIcon;
@@ -466,6 +480,11 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
           ),
         );
       }*/
+
+      checkAndroidNotificationPermission();
+      if (maya_alarm.Alarm.android) {
+        await checkAndroidScheduleExactAlarmPermission();
+      }
     });
 
     _timer = Timer.periodic(const Duration(seconds: 10), (timer) {
@@ -474,22 +493,72 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
       }
     });
 
-    if (maya_alarm.Alarm.android) {
-      checkAndroidNotificationPermission();
-      checkAndroidScheduleExactAlarmPermission();
-    }
+    subscription ??= maya_alarm.Alarm.ringing.listen((alarmSet) async {
+      final Set<maya_alarm.AlarmSettings>? prev = _prevRingingAlarms;
+      _prevRingingAlarms = alarmSet.alarms;
 
-    subscription ??= maya_alarm.Alarm.ringing.listen((alarmSet) {
       for (final alarm in alarmSet.alarms) {
+        if (prev != null && prev.any((a) => a.id == alarm.id)) continue;
         navigateToRingScreen(alarm);
+      }
+
+      if (prev == null) return;
+
+      for (final alarm in prev) {
+        if (alarmSet.containsId(alarm.id)) continue;
+
+        await Future<void>.delayed(const Duration(seconds: 1));
+
+        if (wasAlarmSnoozedRecently(alarm.id)) {
+          final maya_alarm.AlarmSettings? snoozedSettings = snoozedSettingsFor(
+            alarm.id,
+          );
+          if (snoozedSettings != null &&
+              await maya_alarm.Alarm.getAlarm(alarm.id) == null) {
+            try {
+              await maya_alarm.Alarm.set(alarmSettings: snoozedSettings);
+            } on Object {
+              // Keep the guard: without a restored record this must still not
+              // look like a stop.
+            }
+          }
+          if (!mounted) continue;
+          await setAlarmActiveById(context, alarm.id, true);
+          continue;
+        }
+
+        if (await maya_alarm.Alarm.getAlarm(alarm.id) != null) continue;
+
+        if (!mounted) continue;
+        await deactivateAlarmById(context, alarm.id);
+
+        if (!mounted) continue;
+        final Route<void>? ringRoute = _ringScreenRoutes.remove(alarm.id);
+        if (ringRoute != null && ringRoute.isActive) {
+          Navigator.of(context).removeRoute(ringRoute);
+        }
       }
     });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncAlarmsOnResume();
+    }
+  }
+
+  Future<void> _syncAlarmsOnResume() async {
+    await maya_alarm.Alarm.checkAlarm();
+    if (!mounted) return;
+    await _reconcileAlarmActiveStates();
   }
 
   /*                                                                          */
@@ -500,13 +569,77 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
     await loadTimeFormat();
     await loadSeasonsFromAssets('assets/seasons.json');
     await loadData();
+    await _reconcileAlarmActiveStates();
 
     if (mounted) {
-      setState(() {
-        // Aktualisiert die UI sofort, sobald alles geladen ist!
-      });
+      setState(() {});
     }
   }
+
+  /* ------------------------------------------------------------------------ */
+  /* reconcileAlarmActiveStates                                               */
+  /*                                                                          */
+
+  Future<void> _reconcileAlarmActiveStates() async {
+    final MayaData data = Provider.of<MayaData>(context, listen: false);
+
+    final List<maya_alarm.AlarmSettings> scheduled =
+        await maya_alarm.Alarm.getAlarms();
+    final Map<int, maya_alarm.AlarmSettings> scheduledById =
+        <int, maya_alarm.AlarmSettings>{
+          for (final maya_alarm.AlarmSettings alarm in scheduled)
+            alarm.id: alarm,
+        };
+    final DateTime now = DateTime.now();
+    final Map<int, bool> ringingById = <int, bool>{};
+
+    for (final MapEntry<int, Map<int, Day>> yearEntry
+        in data.mayaData.entries) {
+      for (final MapEntry<int, Day> dayEntry in yearEntry.value.entries) {
+        final List<MayaAlarm> alarmList = dayEntry.value.alarmList;
+
+        for (int k = 0; k < alarmList.length; k++) {
+          final maya_alarm.AlarmSettings alarmSettings =
+              alarmList[k].alarmSettings;
+          final maya_alarm.AlarmSettings? stored =
+              scheduledById[alarmSettings.id];
+
+          final bool recentlySnoozed = wasAlarmSnoozedRecently(
+            alarmSettings.id,
+          );
+          bool isScheduled = stored != null || recentlySnoozed;
+
+          if (isScheduled &&
+              !recentlySnoozed &&
+              stored != null &&
+              !stored.dateTime.isAfter(now)) {
+            bool? ringing = ringingById[alarmSettings.id];
+            if (ringing == null) {
+              ringing = await maya_alarm.Alarm.isRinging(alarmSettings.id);
+              ringingById[alarmSettings.id] = ringing;
+            }
+            isScheduled = ringing;
+          }
+
+          if (alarmList[k].isActive == isScheduled) continue;
+
+          data.setIsActive(yearEntry.key, dayEntry.key, k, isScheduled);
+          await DatabaseHandlerAlarms().updateAlarmIsActive(
+            yearEntry.key,
+            dayEntry.key,
+            k,
+            isScheduled,
+          );
+        }
+      }
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  /*                                                                          */
+  /* reconcileAlarmActiveStates - END                                         */
+  /* ------------------------------------------------------------------------ */
 
   /* ------------------------------------------------------------------------ */
   /* loadData                                                                 */
@@ -586,8 +719,14 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
               title: alarm['notificationTitle'],
               body: alarm['notificationBody'],
               stopButton: 'Stop',
+              androidSnoozeButton: 'Snooze',
               icon: 'ic_stat_sign',
               iconColor: Color(0xff000000),
+            ),
+            androidSnoozeDuration: Duration(
+              minutes:
+                  alarm['androidSnoozeDuration'] ??
+                  5, //FIXME überprüfen ob der fallback nötig ist
             ),
             warningNotificationOnKill: alarm['warningNotificationOnKill'] == 0
                 ? false
@@ -700,20 +839,24 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
   Future<void> navigateToRingScreen(
     maya_alarm.AlarmSettings alarmSettings,
   ) async {
-    String alarmSnoozeIndex = await SharedPrefs.readAlarmSnoozeIndex();
+    final int alarmSnoozeIndex = await SharedPrefs.readAlarmSnoozeIndex();
 
     if (!mounted) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AlarmRingScreen(
-          mainColor: mainColor,
-          backgroundImage: backgroundImage,
-          alarmSnoozeIndex: alarmSnoozeIndex,
-          alarmSettings: alarmSettings,
-        ),
+    final Route<void> route = MaterialPageRoute<void>(
+      builder: (context) => AlarmRingScreen(
+        mainColor: mainColor,
+        backgroundImage: backgroundImage,
+        alarmSnoozeIndex: alarmSnoozeIndex,
+        alarmSettings: alarmSettings,
       ),
     );
+    _ringScreenRoutes[alarmSettings.id] = route;
+
+    await Navigator.push(context, route);
+
+    if (_ringScreenRoutes[alarmSettings.id] == route) {
+      _ringScreenRoutes.remove(alarmSettings.id);
+    }
   }
 
   /*                                                                          */
@@ -1307,7 +1450,7 @@ class _HomeState extends State<Home> with TickerProviderStateMixin {
                           (await SharedPrefs.readAlarmSoundIndex());
                       final String globalAlarmSoundVolume =
                           (await SharedPrefs.readGlobalAlarmSoundVolume());
-                      final String alarmSnoozeIndex =
+                      final int alarmSnoozeIndex =
                           (await SharedPrefs.readAlarmSnoozeIndex());
 
                       if (!context.mounted) return;
@@ -3397,6 +3540,10 @@ Future<void> checkAndroidNotificationPermission() async {
     final res = await Permission.notification.request();
     debugPrint(
       'Notification permission ${res.isGranted ? '' : 'not '}granted.',
+    );
+  } else if (status.isPermanentlyDenied) {
+    debugPrint(
+      'Notification permission permanently denied. User must enable in settings.',
     );
   }
 }

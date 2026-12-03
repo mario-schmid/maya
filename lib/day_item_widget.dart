@@ -461,6 +461,7 @@ class DayItemWidget {
               alarmSoundIndex: null,
               customAlarmSoundPath: null,
               globalAlarmSoundVolume: null,
+              globalAlarmSnoozeIndex: null,
               create: false,
             ),
           );
@@ -518,34 +519,29 @@ class DayItemWidget {
                 ),
                 Padding(
                   padding: EdgeInsets.only(left: size.width * 0.014),
-                  child: Transform.scale(
-                    scale: 2,
-                    child: Checkbox(
-                      shape: const CircleBorder(),
-                      side: const BorderSide(color: Colors.white),
-                      activeColor: Colors.blue,
-                      checkColor: Colors.white,
-                      value: isActive,
-                      onChanged: (bool? value) {
-                        data.setIsActive(
-                          yearIndex,
-                          dayIndex,
-                          elementIndex,
-                          value,
-                        );
-                        _dbHandlerAlarms.updateAlarmIsActive(
-                          yearIndex,
-                          dayIndex,
-                          elementIndex,
-                          value!,
-                        );
-                        if (value) {
-                          setAlarm(alarmSettings);
-                        } else {
-                          stopAlarm(alarmSettings.id);
-                        }
-                      },
-                    ),
+                  child: Switch(
+                    inactiveThumbColor: Colors.blue,
+                    activeThumbColor: Colors.white,
+                    value: isActive,
+                    onChanged: (bool? value) {
+                      data.setIsActive(
+                        yearIndex,
+                        dayIndex,
+                        elementIndex,
+                        value,
+                      );
+                      _dbHandlerAlarms.updateAlarmIsActive(
+                        yearIndex,
+                        dayIndex,
+                        elementIndex,
+                        value!,
+                      );
+                      if (value) {
+                        setAlarm(alarmSettings);
+                      } else {
+                        stopAlarm(alarmSettings.id);
+                      }
+                    },
                   ),
                 ),
               ],

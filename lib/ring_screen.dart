@@ -1,15 +1,18 @@
+import 'dart:async';
+
 import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
-import '../data/maya_alarm.dart';
-import '../database_handler.dart';
+import '../methods/alarm_snooze_guard.dart';
+import '../methods/deactivate_alarm.dart';
 import '../providers/mayadata.dart';
 
 class AlarmRingScreen extends StatelessWidget {
   final Color mainColor;
   final ImageProvider backgroundImage;
-  final String alarmSnoozeIndex;
+  final int alarmSnoozeIndex;
   final AlarmSettings alarmSettings;
 
   const AlarmRingScreen({
@@ -19,6 +22,62 @@ class AlarmRingScreen extends StatelessWidget {
     required this.alarmSnoozeIndex,
     required this.alarmSettings,
   });
+
+  Future<void> _snooze(BuildContext context) async {
+    final DateTime now = DateTime.now();
+    final AlarmSettings snoozedSettings = alarmSettings.copyWith(
+      dateTime: DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour,
+        now.minute,
+        0,
+        0,
+      ).add(
+        alarmSettings.androidSnoozeDuration ??
+            Duration(minutes: alarmSnoozeIndex + 1), //FIXME: fallback in späterem release möglicherweise entfernen (erstellt: 07.15.5154), da nur für alte alarme gültig
+      ),
+    );
+    final int alarmId = alarmSettings.id;
+    final MayaData data = Provider.of<MayaData>(context, listen: false);
+
+    // A snooze keeps the alarm armed, so the switch must stay on. The guard
+    // also protects it from the delayed stop report of the same-id re-set.
+    markAlarmSnoozed(alarmId, snoozedSettings);
+
+    try {
+      await Alarm.set(alarmSettings: snoozedSettings);
+    } on Object {
+      clearAlarmSnoozed(alarmId);
+      if (!context.mounted) return;
+      await deactivateAlarmById(context, alarmId);
+      if (context.mounted) Navigator.pop(context);
+      return;
+    }
+
+    await setAlarmActiveState(data, alarmId, true);
+
+    if (context.mounted) Navigator.pop(context);
+
+    // The stop of the ringing alarm is reported asynchronously and can remove
+    // the record Alarm.set() has just saved. Re-store it once the callbacks
+    // have settled – the alarm itself is still armed natively.
+    unawaited(_repairSnoozedAlarm(snoozedSettings));
+  }
+
+  Future<void> _repairSnoozedAlarm(AlarmSettings snoozedSettings) async {
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+
+    if (await Alarm.getAlarm(snoozedSettings.id) != null) return;
+
+    try {
+      await Alarm.set(alarmSettings: snoozedSettings);
+    } on Object {
+      // Leave the guard in place so the listener does not switch the alarm off
+      // for a record that could not be restored right now.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +101,7 @@ class AlarmRingScreen extends StatelessWidget {
                   ),
                   Text(
                     alarmSettings.notificationSettings.body,
-                    style: const TextStyle(color: Colors.white, fontSize: 18),
+                    style: const TextStyle(color: Colors.white70, fontSize: 18),
                   ),
                 ],
               ),
@@ -52,46 +111,20 @@ class AlarmRingScreen extends StatelessWidget {
                 children: [
                   RawMaterialButton(
                     onPressed: () {
-                      final now = DateTime.now();
-                      Alarm.set(
-                        alarmSettings: alarmSettings.copyWith(
-                          dateTime:
-                              DateTime(
-                                now.year,
-                                now.month,
-                                now.day,
-                                now.hour,
-                                now.minute,
-                                0,
-                                0,
-                              ).add(
-                                Duration(
-                                  minutes: int.parse(alarmSnoozeIndex) + 1,
-                                ),
-                              ),
-                        ),
-                      ).then(
+                      Alarm.stop(alarmSettings.id).then(
                         (_) => context.mounted ? Navigator.pop(context) : null,
                       );
+                      deactivateAlarmById(context, alarmSettings.id);
                     },
                     child: const Text(
-                      "Snooze",
+                      "Stop",
                       style: TextStyle(color: Colors.white, fontSize: 20),
                     ),
                   ),
                   RawMaterialButton(
-                    onPressed: () {
-                      Alarm.stop(alarmSettings.id).then(
-                        (_) => context.mounted ? Navigator.pop(context) : null,
-                      );
-                      setIsActive(
-                        context,
-                        alarmSettings.id,
-                        alarmSettings.payload!,
-                      );
-                    },
+                    onPressed: () => _snooze(context),
                     child: const Text(
-                      "Stop",
+                      "Snooze",
                       style: TextStyle(color: Colors.white, fontSize: 20),
                     ),
                   ),
@@ -102,30 +135,5 @@ class AlarmRingScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void setIsActive(BuildContext context, int id, String payload) {
-    final String strYearIndex = payload.substring(0, 4);
-    final String strDayIndex = payload.substring(4, 7);
-
-    final int yearIndex = int.parse(strYearIndex);
-    final int dayIndex = int.parse(strDayIndex);
-
-    final MayaData data = MayaData();
-    final List<MayaAlarm> alarmList =
-        data.mayaData[yearIndex]![dayIndex]!.alarmList;
-
-    for (int k = 0; k < alarmList.length; k++) {
-      if (alarmList[k].alarmSettings.id == id) {
-        data.setIsActive(yearIndex, dayIndex, k, false);
-
-        DatabaseHandlerAlarms().updateAlarmIsActive(
-          yearIndex,
-          dayIndex,
-          k,
-          false,
-        );
-      }
-    }
   }
 }

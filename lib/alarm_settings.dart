@@ -13,7 +13,7 @@ class AlarmSet extends StatefulWidget {
   final String alarmSoundIndex;
   final String customAlarmSoundPath;
   final String globalAlarmSoundVolume;
-  final String alarmSnoozeIndex;
+  final int alarmSnoozeIndex;
   const AlarmSet({
     super.key,
     required this.backgroundImage,
@@ -79,7 +79,7 @@ class _AlarmSetState extends State<AlarmSet> {
   void initState() {
     alarmSoundIndex = int.parse(widget.alarmSoundIndex);
     alarmSoundVolume = double.parse(widget.globalAlarmSoundVolume) / 100;
-    alarmSnoozeIndex = int.parse(widget.alarmSnoozeIndex);
+    alarmSnoozeIndex = widget.alarmSnoozeIndex;
 
     chosenAlarmSoundIndex = alarmSoundIndex;
     chosenAlarmSnoozeIndex = alarmSnoozeIndex;
@@ -391,6 +391,6 @@ class _AlarmSetState extends State<AlarmSet> {
     SharedPrefs.saveGlobalAlarmSoundVolume(
       (alarmSoundVolume * 100).toInt().toString(),
     );
-    SharedPrefs.saveAlarmSnoozeIndex(chosenAlarmSnoozeIndex.toString());
+    SharedPrefs.saveAlarmSnoozeIndex(chosenAlarmSnoozeIndex);
   }
 }

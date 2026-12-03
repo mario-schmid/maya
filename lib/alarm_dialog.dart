@@ -27,6 +27,7 @@ class ADialog extends StatefulWidget {
   final String? alarmSoundIndex;
   final String? customAlarmSoundPath;
   final String? globalAlarmSoundVolume;
+  final int? globalAlarmSnoozeIndex;
   final bool create;
   const ADialog({
     super.key,
@@ -39,6 +40,7 @@ class ADialog extends StatefulWidget {
     required this.alarmSoundIndex,
     required this.customAlarmSoundPath,
     required this.globalAlarmSoundVolume,
+    required this.globalAlarmSnoozeIndex,
     required this.create,
   });
 
@@ -59,6 +61,7 @@ class _ADialogState extends State<ADialog> {
 
   late String alarmSoundPath;
   late double alarmSoundVolume;
+  late Duration alarmSnoozeDuration;
 
   final _alarmControllerTitle = TextEditingController();
   final _alarmControllerDescription = TextEditingController();
@@ -96,6 +99,9 @@ class _ADialogState extends State<ADialog> {
         alarmSoundPath = widget.customAlarmSoundPath!;
       }
       alarmSoundVolume = double.parse(widget.globalAlarmSoundVolume!) / 100;
+      alarmSnoozeDuration = Duration(
+        minutes: widget.globalAlarmSnoozeIndex! + 1,
+      );
       _alarmControllerTitle.text = '';
       _alarmControllerDescription.text = '';
     } else {
@@ -112,6 +118,7 @@ class _ADialogState extends State<ADialog> {
       vibrate = widget.alarmSettings!.vibrate;
       alarmSoundPath = widget.alarmSettings!.assetAudioPath!;
       alarmSoundVolume = widget.alarmSettings!.volumeSettings.volume!;
+      alarmSnoozeDuration = widget.alarmSettings!.androidSnoozeDuration!;
       _alarmControllerTitle.text =
           widget.alarmSettings!.notificationSettings.title;
       _alarmControllerDescription.text =
@@ -129,9 +136,8 @@ class _ADialogState extends State<ADialog> {
           initialTime: initTime,
           builder: (context, Widget? child) {
             return MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(alwaysUse24HourFormat: false),
+              data: MediaQuery.of(context)
+                  .copyWith(alwaysUse24HourFormat: false),
               child: child!,
             );
           },
@@ -153,9 +159,8 @@ class _ADialogState extends State<ADialog> {
           initialTime: initTime,
           builder: (context, Widget? child) {
             return MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(alwaysUse24HourFormat: true),
+              data: MediaQuery.of(context)
+                  .copyWith(alwaysUse24HourFormat: true),
               child: child!,
             );
           },
@@ -193,7 +198,8 @@ class _ADialogState extends State<ADialog> {
         body: Align(
           alignment: const Alignment(0, -0.9),
           child: Container(
-            height: size.width * 1.1,
+            height:
+                size.width * 1.186, //FIXME: überprüfe ob korrekt, dann addiere
             width: size.width * 0.9,
             decoration: BoxDecoration(
               image: const DecorationImage(
@@ -213,7 +219,7 @@ class _ADialogState extends State<ADialog> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(bottom: size.width * 0.028),
+                      padding: EdgeInsets.only(bottom: size.width * 0.022),
                       child: GestureDetector(
                         onTap: () {
                           _selectTime(context);
@@ -238,7 +244,7 @@ class _ADialogState extends State<ADialog> {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.only(bottom: size.width * 0.028),
+                      padding: EdgeInsets.only(bottom: size.width * 0.022),
                       child: SizedBox(
                         height: size.width * 0.14,
                         child: TextField(
@@ -277,7 +283,7 @@ class _ADialogState extends State<ADialog> {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.only(bottom: size.width * 0.028),
+                      padding: EdgeInsets.only(bottom: size.width * 0.022),
                       child: SizedBox(
                         height: size.width * 0.21,
                         child: TextField(
@@ -352,7 +358,7 @@ class _ADialogState extends State<ADialog> {
                       ),
                     ),
                     SizedBox(
-                      height: size.width * 0.116,
+                      height: size.width * 0.11,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -393,6 +399,35 @@ class _ADialogState extends State<ADialog> {
                           ),
                           Text(
                             '${(alarmSoundVolume * 100).toInt()} %',
+                            style: getTextStyle(size),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: size.width * 0.11,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Snooze', style: getTextStyle(size)),
+                          Expanded(
+                            child: Slider(
+                              activeColor: Colors.indigo[400],
+                              min: 1.0,
+                              max: 10.0,
+                              divisions: 8,
+                              value: alarmSnoozeDuration.inMinutes.toDouble(),
+                              onChanged: (value) {
+                                setState(() {
+                                  alarmSnoozeDuration = Duration(
+                                    minutes: value.toInt(),
+                                  );
+                                });
+                              },
+                            ),
+                          ),
+                          Text(
+                            '${alarmSnoozeDuration.inMinutes} min',
                             style: getTextStyle(size),
                           ),
                         ],
@@ -476,11 +511,7 @@ class _ADialogState extends State<ADialog> {
                                 final AlarmSettings
                                 alarmSettings = AlarmSettings(
                                   id: id,
-                                  payload:
-                                      '${widget.yearIndex.toString()}'
-                                      '${widget.dayIndex.toString().padLeft(3, '0')}'
-                                      '${_hour.padLeft(2, '0')}'
-                                      '${_minute.padLeft(2, '0')}',
+                                  payload: 'payload',
                                   dateTime: dateTime,
                                   assetAudioPath: alarmSoundPath,
                                   loopAudio: loopAudio,
@@ -493,9 +524,11 @@ class _ADialogState extends State<ADialog> {
                                     title: _alarmControllerTitle.text,
                                     body: _alarmControllerDescription.text,
                                     stopButton: 'Stop',
+                                    androidSnoozeButton: "Snooze",
                                     icon: 'ic_stat_sign',
                                     iconColor: Color(0xff000000),
                                   ),
+                                  androidSnoozeDuration: alarmSnoozeDuration,
                                   warningNotificationOnKill: true,
                                 );
                                 if (widget.create) {

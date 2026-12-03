@@ -445,29 +445,28 @@ class DatabaseHandlerAlarms {
       join(path, 'alarms.db'),
       onCreate: (database, version) async {
         await database.execute(
-          "CREATE TABLE alarms(yearIndex INTEGER NOT NULL, dayIndex INTEGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, id INTEGER NOT NULL, payload TEXT NOT NULL, dateTime TEXT NOT NULL, assetAudioPath TEXT NOT NULL, loopAudio INTEGER NOT NULL, vibrate INTEGER NOT NULL, volume STRING NOT NULL, notificationTitle TEXT NOT NULL, notificationBody TEXT NOT NULL, warningNotificationOnKill INTEGER NOT NULL, isActive INTEGER NOT NULL)",
+          "CREATE TABLE alarms(yearIndex INTEGER NOT NULL, dayIndex INTEGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, id INTEGER NOT NULL, payload TEXT NOT NULL, dateTime TEXT NOT NULL, assetAudioPath TEXT NOT NULL, loopAudio INTEGER NOT NULL, vibrate INTEGER NOT NULL, volume STRING NOT NULL, notificationTitle TEXT NOT NULL, notificationBody TEXT NOT NULL, alarmSnoozeDuration INTEGER NOT NULL, warningNotificationOnKill INTEGER NOT NULL, isActive INTEGER NOT NULL)",
         );
       },
       onUpgrade: (database, oldVersion, newVersion) async {
-        // old version: 1
-        if (oldVersion < 2) {
+        // old version: 2
+        if (oldVersion < 3) {
           await database.transaction((txn) async {
             await txn.execute(
-              """CREATE TABLE alarms_new(yearIndex INTEGER NOT NULL, dayIndex INTEGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, id INTEGER NOT NULL, payload TEXT NOT NULL, dateTime TEXT NOT NULL, assetAudioPath TEXT NOT NULL, loopAudio INTEGER NOT NULL, vibrate INTEGER NOT NULL, volume STRING NOT NULL, notificationTitle TEXT NOT NULL, notificationBody TEXT NOT NULL, warningNotificationOnKill INTEGER NOT NULL, isActive INTEGER NOT NULL)""",
+              """CREATE TABLE alarms_new(yearIndex INTEGER NOT NULL, dayIndex INTEGER NOT NULL, elementIndex INTEGER NOT NULL, uuid TEXT PRIMARY KEY, id INTEGER NOT NULL, payload TEXT NOT NULL, dateTime TEXT NOT NULL, assetAudioPath TEXT NOT NULL, loopAudio INTEGER NOT NULL, vibrate INTEGER NOT NULL, volume STRING NOT NULL, notificationTitle TEXT NOT NULL, notificationBody TEXT NOT NULL, alarmSnoozeDuration INTEGER NOT NULL, warningNotificationOnKill INTEGER NOT NULL, isActive INTEGER NOT NULL)""",
             );
 
             List<Map<String, dynamic>> oldItems = await txn.query('alarms');
 
-            Uuid uuid = Uuid();
+            Duration alarmSnoozeDuration = Duration(minutes: 5);
             for (var oldItem in oldItems) {
-              final String newId = uuid.v4();
               await txn.insert('alarms_new', {
                 'yearIndex': oldItem['yearIndex'],
                 'dayIndex': oldItem['dayIndex'],
                 'elementIndex': oldItem['elementIndex'],
-                'uuid': newId,
+                'uuid': oldItem['uuid'],
                 'id': oldItem['id'],
-                'payload': (oldItem['id'] + 51410000000).toString(),
+                'payload': oldItem['id'],
                 'dateTime': oldItem['dateTime'],
                 'assetAudioPath': oldItem['assetAudioPath'],
                 'loopAudio': oldItem['loopAudio'],
@@ -475,8 +474,9 @@ class DatabaseHandlerAlarms {
                 'volume': oldItem['volume'],
                 'notificationTitle': oldItem['notificationTitle'],
                 'notificationBody': oldItem['notificationBody'],
+                'alarmSnoozeDuration': alarmSnoozeDuration.inMinutes,
                 'warningNotificationOnKill':
-                    oldItem['enableNotificationOnKill'],
+                    oldItem['warningNotificationOnKill'],
                 'isActive': oldItem['isActive'],
               });
             }
@@ -487,7 +487,7 @@ class DatabaseHandlerAlarms {
           });
         }
       },
-      version: 2,
+      version: 3,
     );
   }
 
@@ -516,6 +516,7 @@ class DatabaseHandlerAlarms {
       'volume': alarmSettings.volumeSettings.volume.toString(),
       'notificationTitle': alarmSettings.notificationSettings.title,
       'notificationBody': alarmSettings.notificationSettings.body,
+      'alarmSnoozeDuration': alarmSettings.androidSnoozeDuration!.inMinutes,
       'warningNotificationOnKill': alarmSettings.warningNotificationOnKill
           ? 1
           : 0,
@@ -544,6 +545,7 @@ class DatabaseHandlerAlarms {
         'volume': alarmSettings.volumeSettings.volume.toString(),
         'notificationTitle': alarmSettings.notificationSettings.title,
         'notificationBody': alarmSettings.notificationSettings.body,
+        'alarmSnoozeDuration': alarmSettings.androidSnoozeDuration!.inMinutes,
         'warningNotificationOnKill': alarmSettings.warningNotificationOnKill
             ? 1
             : 0,
@@ -573,6 +575,8 @@ class DatabaseHandlerAlarms {
         'notificationTitle':
             elements['alarmSettings'].notificationSettings.title,
         'notificationBody': elements['alarmSettings'].notificationSettings.body,
+        'alarmSnoozeDuration':
+            elements['alarmSettings'].androidSnoozeDuration!.inMinutes,
         'warningNotificationOnKill':
             elements['alarmSettings'].warningNotificationOnKill ? 1 : 0,
         'isActive': elements['isActive'],

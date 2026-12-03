@@ -185,6 +185,8 @@ Center selectionDialog(
                     String globalAlarmSoundVolume =
                         (await SharedPrefs.readGlobalAlarmSoundVolume())
                             .toString();
+                    int globalAlarmSnoozeIndex =
+                        (await SharedPrefs.readAlarmSnoozeIndex());
 
                     if (!context.mounted) return;
                     Navigator.of(context, rootNavigator: true).pop();
@@ -213,6 +215,7 @@ Center selectionDialog(
                                   title: '',
                                   body: '',
                                   stopButton: 'Stop',
+                                  androidSnoozeButton: 'Snooze',
                                   icon: 'ic_stat_sign',
                                   iconColor: Color(0xff000000),
                                 ),
@@ -221,6 +224,7 @@ Center selectionDialog(
                           alarmSoundIndex: alarmSoundIndex,
                           customAlarmSoundPath: customAlarmSoundPath,
                           globalAlarmSoundVolume: globalAlarmSoundVolume,
+                          globalAlarmSnoozeIndex: globalAlarmSnoozeIndex,
                           create: true,
                         );
                       },
