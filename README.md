@@ -32,11 +32,6 @@
   <table border="0">
     <tr>
       <td>
-        <a href="https://files.morgenfrost.com/maya_v1.3.5.apk">
-            <img src=".gitassets/images/download-apk.png" width="100%">
-        </a>
-      </td>
-      <td>
         <a href="https://play.google.com/store/apps/details?id=com.software.maya">
             <img src=".gitassets/images/get_it_on_google-play-store.png" width="100%">
         </a>
