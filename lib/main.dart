@@ -54,6 +54,7 @@ import '../ring_screen.dart';
 import '../the_day.dart';
 import '../the_year.dart';
 import '../time_format.dart';
+import '../donation_dialog.dart';
 
 Future<void> main() async {
   /* -------------------------------------------------------------------------- */
@@ -85,13 +86,11 @@ Future<void> main() async {
     'assets/images/plasma.png',
     //
     'assets/images/icons/buy-me-a-coffee.png',
+    'assets/images/icons/donate.png',
     'assets/images/icons/kofi.png',
     'assets/images/icons/liberapay.png',
-    'assets/images/icons/mastodon.png',
-    'assets/images/icons/matrix.png',
     'assets/images/icons/patreon.png',
     'assets/images/icons/paypal.png',
-    'assets/images/icons/pixelfed.png',
     'assets/images/icons/sign.png',
     //
     'assets/images/moon_pattern.png',
@@ -1113,12 +1112,10 @@ class _HomeState extends State<Home>
     final double settingButtonsWidth = 0.2 * celery;
     final double settingIconSize = 0.08 * celery;
 
-    final double space = 1.95 * celery;
+    final double space = (1.95 - 0.17) * celery;
 
-    final EdgeInsets paddingSocialButtons = EdgeInsets.all(0.01 * celery);
-    final double sizeSocialButtons = 0.13 * celery;
-    final double borderWidthSocialButtons = 0.003 * celery;
-    final EdgeInsets paddingIconSocialButtons = EdgeInsets.all(0.017 * celery);
+    final EdgeInsets paddingDonationButton = EdgeInsets.all(0.01 * celery);
+    final double sizeDonationButton = 0.11 * celery;
 
     final double sizeGitLabIcon = 0.06 * celery;
 
@@ -1521,197 +1518,17 @@ class _HomeState extends State<Home>
               height:
                   size.height - statusBarHeight - navigationBarHeight - space,
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl('https://pixelfed.social/@morgenfrost');
-                      },
-                      icon: Image.asset('assets/images/icons/pixelfed.png'),
-                    ),
-                  ),
+            Padding(
+              padding: paddingDonationButton,
+              child: SizedBox(
+                height: sizeDonationButton,
+                child: IconButton(
+                  onPressed: () =>
+                      showDonationDialog(context, widget.mainColor),
+                  icon: Image.asset('assets/images/icons/donate.png'),
+                  tooltip: 'Support me',
                 ),
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl('https://mastodon.social/@morgenfrost');
-                      },
-                      icon: Image.asset('assets/images/icons/mastodon.png'),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl(
-                          'https://matrix.to/#/@morgenfrost:matrix.org',
-                        );
-                      },
-                      icon: Image.asset('assets/images/icons/matrix.png'),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl('https://www.patreon.com/c/morgenfrost');
-                      },
-                      icon: Image.asset('assets/images/icons/patreon.png'),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl(
-                          'https://www.paypal.com/donate/?hosted_button_id=L4F6W8ATK42K2',
-                        );
-                      },
-                      icon: Image.asset('assets/images/icons/paypal.png'),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl('https://buymeacoffee.com/morgenfrost');
-                      },
-                      icon: Image.asset(
-                        'assets/images/icons/buy-me-a-coffee.png',
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl('https://ko-fi.com/morgenfrost');
-                      },
-                      icon: Image.asset('assets/images/icons/kofi.png'),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: paddingSocialButtons,
-                  child: Container(
-                    height: sizeSocialButtons,
-                    width: sizeSocialButtons,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mainColor.withValues(alpha: 0.5),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: borderWidthSocialButtons,
-                      ),
-                    ),
-                    child: IconButton(
-                      padding: paddingIconSocialButtons,
-                      onPressed: () {
-                        _launchUrl('https://de.liberapay.com/morgenfrost');
-                      },
-                      icon: Image.asset('assets/images/icons/liberapay.png'),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
             SizedBox(height: size03),
             Row(
